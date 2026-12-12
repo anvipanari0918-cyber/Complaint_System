@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-11 · **Current phase:** 6: Advanced features done (111 API tests and 40 browser tests pass); next is Phase 7 (user acceptance testing, deployment). Website redesigned as an independent product (Ice Blue + Tangerine). Open items: check of the AICTE/UGC citations (team to upload the two PDFs), M1/M2/M3 approvals, GitHub repository
+**Last updated:** 2026-12-12 · **Current phase:** 6: Advanced features done (111 API tests and 40 browser tests pass); next is Phase 7 (user acceptance testing, deployment). Website redesigned as an independent product (Ice Blue + Tangerine). Open items: check of the AICTE/UGC citations (team to upload the two PDFs), M1/M2/M3 approvals
 
 | Phase | Done / Total |
 | --- | --- |
@@ -69,7 +69,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Assignment of complaints to staff (automatic by category, manual by admin)
 - [x] API tests with Jest + Supertest: 77 tests, all pass; 95% statement coverage (2026-12-10)
 - [x] Update report Chapter 5 (implementation: backend) and Chapter 6 (backend test results)
-- [ ] *(Team)* Create the GitHub repository, make the first commit and push
+- [x] *(Team)* Create the GitHub repository, make the first commit and push (github.com/anvipanari0918-cyber/Complaint_System, 2026-12-12)
 
 ## Phase 5: Frontend & user modules (2027-02-01 → 2027-02-21)
 
