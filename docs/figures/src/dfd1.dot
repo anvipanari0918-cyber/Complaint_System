@@ -1,0 +1,62 @@
+// Level 1 DFD (report §4.3.2). Positions fixed by hand (neato) for a compact layout.
+// External entities marked * are drawn twice to avoid long crossing lines (standard DFD practice).
+digraph dfd1 {
+  graph [layout=neato, fontname="Liberation Sans", pad=0.25, splines=true, overlap=false, sep="+6"];
+  node  [fontname="Liberation Sans", fontsize=10, pin=true];
+  edge  [fontname="Liberation Sans", fontsize=8.5, color="#5b6b7f"];
+
+  node [shape=box, style=filled, fillcolor="#f4f4f4", width=0.95, height=0.4];
+  admin1  [label="Admin",    pos="0.6,7.6!"];
+  student [label="Student",  pos="0.6,3.8!"];
+  admin2  [label="Admin*",   pos="0.6,0.6!"];
+  staff   [label="Staff",    pos="11.4,7.6!"];
+  admin3  [label="Admin*",   pos="11.9,3.4!"];
+  student2[label="Student*", pos="5.2,-2.2!"];
+  staff2  [label="Staff*",   pos="7.4,-2.2!"];
+  email   [label="Email\nservice", pos="9.8,-2.2!"];
+
+  node [shape=circle, style=filled, fillcolor="#eef4fb", color="#5b6b7f", width=1.05, fixedsize=true];
+  p1 [label="1.0\nManage\naccounts",     pos="0.6,5.9!"];
+  p2 [label="2.0\nRegister\ncomplaint",  pos="3.2,5.2!"];
+  p3 [label="3.0\nAssign\ncomplaint",    pos="3.2,1.4!"];
+  p4 [label="4.0\nUpdate\nstatus",       pos="8.6,7.6!"];
+  p5 [label="5.0\nSend\nnotifications", pos="7.4,-0.6!"];
+  p6 [label="6.0\nEscalate\noverdue",    pos="5.6,1.0!"];
+  p7 [label="7.0\nCollect\nfeedback",    pos="3.2,-0.9!"];
+  p8 [label="8.0\nGenerate\nreports",    pos="9.4,3.4!"];
+
+  node [shape=record, style=filled, fillcolor="#fdf5e8", color="#c9a96b", width=1.7, height=0.36, fixedsize=true];
+  d1 [label="D1 | Users",              pos="3.2,7.6!"];
+  d4 [label="D4 | Categories & SLA",   pos="3.2,3.3!"];
+  d2 [label="D2 | Complaints",         pos="6.0,3.3!"];
+  d3 [label="D3 | Status history",     pos="8.6,5.5!"];
+  d6 [label="D6 | Feedback",           pos="5.4,-0.9!", width=1.4];
+  d5 [label="D5 | Notifications",      pos="9.8,-0.6!"];
+
+  admin1 -> p1 [label="staff accounts"];
+  student -> p1 [label="registration"];
+  p1 -> d1;
+  student -> p2 [label="complaint details"];
+  p2 -> student [label="complaint ID"];
+  d4 -> p2 [label="priority,\ndeadline"];
+  p2 -> d2 [label="new complaint"];
+  d4 -> p3 [label="category → staff"];
+  d2 -> p3 [label="unassigned / assignee", dir=both];
+  admin2 -> p3 [label="reassign"];
+  staff -> p4 [label="status, remark"];
+  p4 -> d2 [label="new status"];
+  p4 -> d3 [label="log change"];
+  d2 -> p6 [label="overdue / escalated", dir=both];
+  p6 -> d3 [label="log change"];
+  p3 -> p5 [label="assigned"];
+  p6 -> p5 [label="escalated"];
+  p4 -> p5 [label="changed"];
+  p5 -> d5;
+  p5 -> email [label="emails"];
+  p5 -> student2 [label="alerts"];
+  p5 -> staff2 [label="alerts"];
+  student -> p7 [label="rating"];
+  p7 -> d6;
+  d2 -> p8; d3 -> p8; d6 -> p8;
+  p8 -> admin3 [label="dashboard,\nCSV / PDF"];
+}

@@ -1,0 +1,127 @@
+# CampusVoice: TODO
+
+**Last updated:** 2026-12-11 · **Current phase:** 6: Advanced features done (111 API tests and 40 browser tests pass); next is Phase 7 (user acceptance testing, deployment). Website redesigned as an independent product (Ice Blue + Tangerine). Open items: check of the AICTE/UGC citations (team to upload the two PDFs), M1/M2/M3 approvals, GitHub repository
+
+| Phase | Done / Total |
+| --- | --- |
+| 1. Ideation & literature review | 9 / 10 |
+| 2. Requirements & analysis | 9 / 12 |
+| 3. System design | 8 / 9 |
+| 4. Setup & backend core | 11 / 12 |
+| 5. Frontend & user modules | 12 / 12 |
+| 6. Advanced features | 12 / 12 |
+| 7. Testing & deployment | 1 / 9 |
+| 8. Report & presentation | 0 / 9 |
+
+How to use: tick a box when the task is done, update the counts above, and update the
+matching report chapter in `docs/chapters/`.
+
+## Phase 1: Ideation & literature review (2026-12-07 → 2026-12-13)
+
+- [x] Define the problem statement
+- [x] Choose the project domain and name (CampusVoice)
+- [x] List core modules and features
+- [x] Collect 20+ research papers from 2019–2026 (21 found)
+- [x] Write the literature review with research gaps
+- [x] Set up the project folder, plan, TODO and report skeleton
+- [x] Confirm full citation details for paper 6 (Anusiuba et al.) from the university repository record
+- [x] Write the project synopsis (`docs/synopsis.typ` → `docs/synopsis.pdf`)
+- [x] Share project details between report and synopsis (`docs/project-info.typ`)
+- [ ] *(Deferred: team will provide later)* Fill in names, roll numbers, guide and college in `docs/project-info.typ`, then submit the synopsis and literature review to the guide for approval (Milestone M1)
+
+## Phase 2: Requirements & analysis (2026-12-14 → 2026-12-27)
+
+- [x] Base the requirements on the literature review and the AICTE 2019 and UGC 2023 grievance regulations; no survey (team decision 2026-12-11, report §3.1)
+- [x] Describe the existing system and the proposed system (report §3.2–3.3)
+- [x] Define user classes (report §3.4)
+- [x] Write functional requirements with MoSCoW priorities: 33 requirements (report §3.5)
+- [x] Write business rules: complaint ID, status transitions, deadlines, anonymity (report §3.6)
+- [x] Write non-functional requirements with measurable targets (report §3.7)
+- [x] Feasibility study: technical, economic, operational, schedule (report §3.8)
+- [x] Compare tech stacks and recommend one (report §3.9)
+- [x] Define hardware and software requirements (report §3.10) and compile the standalone SRS (`docs/srs.pdf`)
+- [ ] Team confirms the tech stack (React + Node.js/Express + MySQL) and the business-rule choices BR-3 and BR-5
+- [ ] *(Team)* Check the AICTE 2019 and UGC 2023 citations (references 22 and 23, report §3.1.2) against the official PDFs; they could not be opened from the build environment
+- [ ] Get the SRS approved by the guide (Milestone M2)
+
+## Phase 3: System design (2026-12-28 → 2027-01-10)
+
+- [x] System architecture diagram (report §4.1, `docs/figures/architecture.svg`)
+- [x] Use-case diagram (report §4.2)
+- [x] Data flow diagrams: level 0 and level 1 (report §4.3)
+- [x] ER diagram (report §4.4)
+- [x] Database schema: 11 tables, validated Prisma schema in `design/schema.prisma` (report §4.5)
+- [x] Complaint status workflow diagram (report §4.6)
+- [x] UI wireframes: login, my complaints, new complaint, complaint detail, staff queue, admin dashboard (report §4.7)
+- [x] API endpoint list (`design/api.md`, report §4.8) and security design (report §4.9)
+- [ ] Design review with the guide (Milestone M3); record outcome in report §4.9
+
+## Phase 4: Setup & backend core (2027-01-11 → 2027-01-31)
+
+- [x] Create Git repository and `src/` structure (`git init` done, `.gitignore` keeps `.env` and uploads out; `src/frontend/` comes in Phase 5; no commit yet)
+- [x] Set up MySQL database and Prisma schema (first migration `prisma/migrations/…_init`, 11 tables)
+- [x] Seed data: 10 categories, SLA rules, demo admin/staff/students, 5 demo complaints (`npm run db:seed`)
+- [x] Auth: register, login, JWT, role-based middleware, profile and password change (FR-1–FR-5)
+- [x] Complaint API: create, list (filters, pagination), view, priority, comments, withdraw, reopen, forward
+- [x] Unique complaint ID generation `CV-YYYY-NNNNNN` (atomic counter; tested with 20 at once)
+- [x] Status workflow API with history log (BR-2, BR-6, BR-8)
+- [x] File upload for attachments (type, content and size checks; protected download)
+- [x] Assignment of complaints to staff (automatic by category, manual by admin)
+- [x] API tests with Jest + Supertest: 77 tests, all pass; 95% statement coverage (2026-12-10)
+- [x] Update report Chapter 5 (implementation: backend) and Chapter 6 (backend test results)
+- [ ] *(Team)* Create the GitHub repository, make the first commit and push
+
+## Phase 5: Frontend & user modules (2027-02-01 → 2027-02-21)
+
+- [x] Project setup: React 19 + Vite 8 + Tailwind 4 + React Router 7 (`src/frontend/`)
+- [x] Design system: VIT-inspired palette (60-30-10), DM Serif Display + Plus Jakarta Sans, components (report §5.3.1); replaced on 2026-12-11, see below
+- [x] UI enhancement: floating question marks and chat bubbles, atmospheric glows, card icons and hover lift, connected progress tracker with glowing current stage, button glow and arrow motion; reduced-motion safe; no overlap at 5 screen widths (report §5.3)
+- [x] Redesign as an independent website: Ice Blue + Tangerine palette, Instrument Serif + Inter, navy navigation, card layouts, new status colours, CampusVoice mark; VIT name and logo slot removed; screenshots retaken (report §5.3)
+- [x] Landing page with hero, dashboard preview and trust bar
+- [x] Login and registration pages
+- [x] Student: overview, submit complaint form (attachments, anonymous, urgent), tracking ID receipt
+- [x] Student: my complaints list and status timeline; reopen, withdraw, mark urgent
+- [x] Staff: queue, update status, add remarks, replies and internal notes, forward
+- [x] Admin: overview, assign complaints, manage people and categories
+- [x] Responsive layout for mobile browsers; accessibility checks (axe-core) pass on all 13 pages
+- [x] End-to-end flow working (Milestone M5): 29 Playwright tests pass (2026-12-11)
+- [x] Update report Chapter 5 (implementation: frontend) with screenshots
+
+## Phase 6: Advanced features (2027-02-22 → 2027-03-07)
+
+- [x] Email notifications on status change (outbox job every minute; SMTP or files in development) (FR-26, FR-27)
+- [x] In-app notifications (built in Phase 5: API, notification panel, tests)
+- [x] Anonymous complaint option (API in Phase 4, form option in Phase 5)
+- [x] Auto-escalation job for overdue complaints, plus deadline reminders and auto-close (FR-28, FR-29, BR-7)
+- [x] Feedback and rating after resolution; can be changed until the complaint closes (FR-14)
+- [x] Admin dashboard with charts (by category, status, month, rating; filters; table views) (FR-30, FR-31)
+- [x] Export reports to CSV/PDF (FR-32)
+- [x] Email verification and password reset (FR-1, FR-4)
+- [x] Deadline settings per priority on the Categories page (FR-24)
+- [x] Staff figures on the queue: resolved this month, average rating (FR-33)
+- [x] Demonstration history script for the report screenshots (`scripts/demo-history.js`, all marked [DEMO])
+- [x] Update report Chapter 5 and Chapter 7 (also §4.8 API table, §6.2–§6.4 results)
+
+## Phase 7: Testing & deployment (2027-03-08 → 2027-03-21)
+
+- [ ] Write test cases table (report §6.4)
+- [ ] Unit and API tests passing
+- [x] UI tests with Playwright: journeys, accessibility, phone layout (40 tests; extend in this phase)
+- [ ] User acceptance testing with students and staff (report §6.5); change Chapter 3 for any requirement they find wrong or missing (§3.1.4)
+- [ ] Fix bugs found
+- [ ] Deploy (e.g. Render / Railway + managed MySQL)
+- [ ] Security check: re-run `npm audit`; decide on the Prisma 7 upgrade (see decision log 2026-12-10)
+- [ ] Record test results in report Chapter 6
+- [ ] Milestone M7: tested and deployed
+
+## Phase 8: Report & presentation (2027-03-22 → 2027-04-04)
+
+- [ ] Fill results and screenshots (Chapter 7)
+- [ ] Write conclusion and future scope (Chapter 8)
+- [ ] Write abstract (final version)
+- [ ] Certificate, declaration and acknowledgement pages
+- [ ] Proofread and check formatting against college guidelines
+- [ ] Compile final PDF
+- [ ] Presentation slides
+- [ ] Demo video
+- [ ] Viva preparation: likely questions and answers

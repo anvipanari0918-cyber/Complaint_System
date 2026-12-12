@@ -1,0 +1,555 @@
+@import "tailwindcss";
+
+/*
+  CampusVoice design tokens: Ice Blue + Tangerine.
+  Ice blue is the dominant page background; soft white (paper) for cards, forms and panels; deep navy
+  for text, the navigation bar and borders; tangerine only for primary buttons, important actions and
+  highlights; muted blue as a secondary accent. Status colours: Pending tangerine, In progress muted
+  blue, Resolved sage, Rejected blush, Closed fog, Escalated apricot (warning).
+  Contrast (WCAG): navy on ice 11.9:1, on paper 13.6:1, on tangerine 8.0:1; navy-soft on ice 5.8:1;
+  tangerine on navy 8.0:1; danger on paper 6.6:1. Tangerine and muted blue are never used for text
+  on light backgrounds (1.5:1 and 1.8:1); there they are fills behind navy text.
+*/
+@theme {
+  --color-ice: #d9eef4;
+  --color-ice-deep: #c7e3ec;
+  --color-paper: #f7faf8;
+  --color-navy: #172b46;
+  --color-navy-soft: #4a5b73;
+  --color-navy-deep: #0f1e33;
+  --color-tangerine: #ffb17a;
+  --color-tangerine-deep: #f79c5c;
+  --color-mist: #8ab9c9;
+  --color-sage: #dcefe4;
+  --color-apricot: #fbe8d8;
+  --color-blush: #f2c5c5;
+  --color-fog: #e5e7eb;
+  --color-danger: #9b3a2e;
+  /* Blue-grey: decorative elements only (question marks, bubbles); never text. */
+  --color-slate: #8295a9;
+  --color-line: rgb(23 43 70 / 0.12);
+  --color-line-strong: rgb(23 43 70 / 0.28);
+  /* Chart marks (report §5.5.2). Checked with a palette validator against ice and paper:
+     lightness band, chroma, colour-blind separation and 3:1 contrast all pass.
+     Tangerine and muted blue themselves are too light to show data on these backgrounds. */
+  --color-chart-1: #1f74a0;
+  --color-chart-2: #c4682b;
+  --color-grid: #e1eaee;
+
+  --font-display: "Instrument Serif", "Times New Roman", serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-ui: 12px;
+  --radius-card: 20px;
+  --shadow-soft: 0 1px 2px rgb(23 43 70 / 0.05), 0 12px 32px -16px rgb(23 43 70 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(23 43 70 / 0.06), 0 22px 48px -20px rgb(23 43 70 / 0.32);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    color: var(--color-navy);
+    background: var(--color-ice);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    min-height: 100dvh;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  /* Soft light: two very faint colour fields behind every page. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 40rem at 105% -10%, rgb(255 177 122 / 0.16), transparent 60%),
+      radial-gradient(50rem 36rem at -10% 110%, rgb(138 185 201 / 0.22), transparent 60%);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-tangerine);
+    color: var(--color-navy);
+  }
+  /* Visible keyboard focus everywhere: navy ring on light surfaces, tangerine on navy ones. */
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-navy :focus-visible {
+    outline-color: var(--color-tangerine);
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-navy-soft);
+  }
+
+  .surface {
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
+  }
+  /* Cards that lift slightly with a light peach glow on hover. Uses the translate property, so it
+     never fights the reveal animation (transform) or Tailwind offsets (--tw-translate-y). */
+  .card-lift {
+    transition:
+      translate 260ms var(--ease-out-soft),
+      box-shadow 260ms var(--ease-out-soft),
+      border-color 260ms ease;
+  }
+  .card-lift:hover {
+    translate: var(--tw-translate-x, 0) calc(var(--tw-translate-y, 0px) - 4px);
+    border-color: rgb(255 177 122 / 0.55);
+    box-shadow:
+      0 2px 4px rgb(23 43 70 / 0.05),
+      0 22px 44px -22px rgb(23 43 70 / 0.35),
+      0 0 0 4px rgb(255 177 122 / 0.14),
+      0 10px 40px -10px rgb(255 177 122 / 0.45);
+  }
+  .surface-quiet {
+    background: rgb(247 250 248 / 0.7);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+  .rule {
+    border-color: var(--color-line);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.3rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 160ms var(--ease-out-soft),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms var(--ease-out-soft),
+      color 160ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-primary {
+    background: var(--color-tangerine);
+    color: var(--color-navy);
+    box-shadow: 0 1px 0 rgb(23 43 70 / 0.08), 0 8px 18px -10px rgb(247 156 92 / 0.9);
+  }
+  .btn-primary:not(:disabled):hover {
+    background: var(--color-tangerine-deep);
+    transform: translateY(-2px) scale(1.015);
+    box-shadow:
+      0 1px 0 rgb(23 43 70 / 0.08),
+      0 14px 28px -12px rgb(247 156 92 / 0.95),
+      0 0 0 5px rgb(255 177 122 / 0.22);
+  }
+  .btn-primary:not(:disabled):active {
+    transform: translateY(0) scale(0.985);
+    box-shadow: 0 1px 0 rgb(23 43 70 / 0.08), 0 4px 10px -6px rgb(247 156 92 / 0.9);
+  }
+  /* Arrow inside a button moves forward on hover. */
+  .btn-arrow {
+    display: inline-block;
+    transition: transform 220ms var(--ease-out-soft);
+  }
+  .btn:hover .btn-arrow,
+  .btn:focus-visible .btn-arrow {
+    transform: translateX(4px);
+  }
+  .btn-secondary:not(:disabled):active,
+  .btn-quiet:not(:disabled):active {
+    transform: scale(0.985);
+  }
+  .btn-secondary {
+    background: var(--color-paper);
+    color: var(--color-navy);
+    border-color: var(--color-line-strong);
+  }
+  .btn-secondary:not(:disabled):hover {
+    border-color: var(--color-navy);
+    background: #fff;
+  }
+  .btn-quiet {
+    background: transparent;
+    color: inherit;
+    padding-inline: 0.75rem;
+  }
+  .btn-quiet:not(:disabled):hover {
+    background: rgb(23 43 70 / 0.06);
+  }
+  .on-navy .btn-quiet:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .on-navy .btn-secondary {
+    background: transparent;
+    color: var(--color-paper);
+    border-color: rgb(247 250 248 / 0.4);
+  }
+  .on-navy .btn-secondary:not(:disabled):hover {
+    background: rgb(255 255 255 / 0.08);
+    border-color: var(--color-paper);
+  }
+  .btn-sm {
+    min-height: 2.25rem;
+    padding: 0.4rem 0.95rem;
+    font-size: 0.875rem;
+  }
+
+  .link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgb(23 43 70 / 0.35);
+    transition: text-decoration-color 160ms ease;
+  }
+  .link:hover {
+    text-decoration-color: var(--color-tangerine-deep);
+    text-decoration-thickness: 2px;
+  }
+  .on-navy .link {
+    text-decoration-color: rgb(247 250 248 / 0.45);
+  }
+  .on-navy .link:hover {
+    text-decoration-color: var(--color-tangerine);
+  }
+
+  /* Form fields */
+  .label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .hint {
+    font-size: 0.8125rem;
+    color: var(--color-navy-soft);
+  }
+  .field-error {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-danger);
+  }
+  .input {
+    width: 100%;
+    min-height: 2.85rem;
+    padding: 0.65rem 0.95rem;
+    background: #fff;
+    color: var(--color-navy);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-ui);
+    font: inherit;
+    transition:
+      box-shadow 160ms ease,
+      border-color 160ms ease;
+  }
+  .input::placeholder {
+    color: var(--color-navy-soft);
+    opacity: 0.8;
+  }
+  .input:hover {
+    border-color: rgb(23 43 70 / 0.5);
+  }
+  .input:focus-visible {
+    outline: none;
+    border-color: var(--color-navy);
+    box-shadow: 0 0 0 4px rgb(255 177 122 / 0.45);
+  }
+  .input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23172B46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.95rem center;
+  }
+  textarea.input {
+    min-height: 8rem;
+    resize: vertical;
+  }
+  .check {
+    appearance: none;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+    border: 1px solid rgb(23 43 70 / 0.55);
+    border-radius: 6px;
+    background: #fff;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+  .check::after {
+    content: "";
+    width: 0.6rem;
+    height: 0.35rem;
+    border: 2px solid var(--color-navy);
+    border-top: 0;
+    border-right: 0;
+    transform: rotate(-45deg) translate(1px, -1px) scale(0);
+    transition: transform 140ms var(--ease-out-soft);
+  }
+  .check:checked {
+    background: var(--color-tangerine);
+    border-color: var(--color-navy);
+  }
+  .check:checked::after {
+    transform: rotate(-45deg) translate(1px, -1px) scale(1);
+  }
+
+  /* Tables: light rules, no boxes. */
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .ledger th {
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-navy-soft);
+    padding: 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+  .ledger td {
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+  }
+  /* Row headers in data tables (chart table views) look like ordinary cells. */
+  .ledger tbody th {
+    font-size: inherit;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--color-navy);
+    padding: 0.9rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .ledger tbody tr {
+    transition: background-color 140ms ease;
+  }
+  .ledger tbody tr:hover {
+    background: rgb(217 238 244 / 0.5);
+  }
+
+  .code-tag {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  /* Small tangerine dot accent */
+  .dot-accent {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-tangerine);
+    box-shadow: 0 0 0 1px rgb(23 43 70 / 0.18);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Gentle section reveal. Content stays visible without JavaScript and with reduced motion. */
+.reveal {
+  opacity: 1;
+}
+.js-motion .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 700ms var(--ease-out-soft),
+    transform 700ms var(--ease-out-soft);
+}
+.js-motion .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* A revealed card keeps its hover transitions. */
+.js-motion .reveal.card-lift {
+  transition:
+    opacity 700ms var(--ease-out-soft),
+    transform 700ms var(--ease-out-soft),
+    translate 260ms var(--ease-out-soft),
+    box-shadow 260ms var(--ease-out-soft),
+    border-color 260ms ease;
+}
+
+/* Page enter */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: page-in 420ms var(--ease-out-soft) both;
+}
+
+/* Popovers (notifications, menus) */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop-in {
+  animation: pop-in 180ms var(--ease-out-soft) both;
+  transform-origin: top right;
+}
+
+/* Hand-drawn underline draws itself once. */
+@keyframes draw {
+  from {
+    stroke-dashoffset: var(--len, 400);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw {
+  stroke-dasharray: var(--len, 400);
+  animation: draw 1100ms 300ms var(--ease-out-soft) both;
+}
+
+/* Background decorations (components/Decor.jsx): slow, out-of-step floating. */
+@keyframes cv-float {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  to {
+    transform: translate3d(var(--dx, 0), var(--dy, -12px), 0) rotate(calc(var(--r, 0deg) + var(--dr, 0deg)));
+  }
+}
+.cv-float {
+  transform: rotate(var(--r, 0deg));
+  animation-name: cv-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes cv-typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+.cv-typing {
+  animation: cv-typing 1.6s ease-in-out infinite;
+}
+/* Gentle glass on a few bubbles only. */
+.cv-glass {
+  background: rgb(247 250 248 / 0.45);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow: 0 8px 24px -12px rgb(23 43 70 / 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Progress tracker: soft pulse around the current stage. */
+@keyframes cv-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgb(255 177 122 / 0.35), 0 0 14px 2px rgb(255 177 122 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgb(255 177 122 / 0.18), 0 0 22px 6px rgb(255 177 122 / 0.35);
+  }
+}
+.cv-current {
+  animation: cv-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .js-motion .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .cv-float,
+  .cv-typing,
+  .cv-current {
+    animation: none !important;
+  }
+}

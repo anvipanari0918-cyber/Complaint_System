@@ -1,0 +1,36 @@
+// JWT authentication and role checks (FR-3, NFR-4, NFR-5).
+const jwt = require("jsonwebtoken");
+const config = require("../config");
+const prisma = require("../db");
+const { unauthorized, forbidden } = require("../utils/errors");
+
+function signToken(user) {
+  return jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, {
+    expiresIn: config.jwtExpiresIn,
+    algorithm: "HS256",
+  });
+}
+
+// Verifies the Bearer token and loads the current user (so deactivated users are blocked at once).
+async function authenticate(req, _res, next) {
+  const header = req.get("authorization") || "";
+  const [scheme, token] = header.split(" ");
+  if (scheme !== "Bearer" || !token) throw unauthorized();
+  let payload;
+  try {
+    payload = jwt.verify(token, config.jwtSecret, { algorithms: ["HS256"] });
+  } catch {
+    throw unauthorized("Session expired or invalid; please log in again");
+  }
+  const user = await prisma.user.findUnique({ where: { id: Number(payload.sub) } });
+  if (!user || !user.isActive) throw unauthorized("Account not found or deactivated");
+  req.user = user;
+  next();
+}
+
+const requireRole = (...roles) => (req, _res, next) => {
+  if (!roles.includes(req.user.role)) throw forbidden();
+  next();
+};
+
+module.exports = { signToken, authenticate, requireRole };

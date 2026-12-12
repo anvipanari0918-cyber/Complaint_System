@@ -1,0 +1,212 @@
+// CampusVoice: database schema (Phase 3 design, report §4.5).
+// Draft Prisma schema for MySQL 8.4. Phase 4 copies this into src/backend/prisma/.
+// Requirement IDs in comments refer to report Chapter 3.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  STAFF
+  ADMIN
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  IN_PROGRESS
+  ESCALATED
+  RESOLVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum TokenType {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.VarChar(100)
+  email           String    @unique @db.VarChar(150)
+  passwordHash    String    @db.VarChar(100)          // bcrypt (NFR-4)
+  role            Role      @default(STUDENT)          // FR-3
+  rollNo          String?   @unique @db.VarChar(30)    // students only (FR-1)
+  department      String?   @db.VarChar(100)
+  phone           String?   @db.VarChar(20)
+  isActive        Boolean   @default(true)             // FR-23
+  emailVerifiedAt DateTime?                            // FR-1
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  complaints      Complaint[]     @relation("ComplaintStudent")
+  assigned        Complaint[]     @relation("ComplaintAssignee")
+  categories      Category[]      @relation("CategoryStaff")
+  statusChanges   StatusHistory[]
+  comments        Comment[]
+  attachments     Attachment[]
+  notifications   Notification[]
+  tokens          AuthToken[]
+
+  @@map("users")
+}
+
+model AuthToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  type      TokenType
+  tokenHash String    @db.VarChar(100)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, type])
+  @@map("auth_tokens")
+}
+
+model Category {
+  id              Int       @id @default(autoincrement())
+  name            String    @unique @db.VarChar(60)
+  description     String?   @db.VarChar(255)
+  defaultPriority Priority  @default(MEDIUM)           // FR-10
+  isSensitive     Boolean   @default(false)            // BR-4: ragging/harassment
+  isActive        Boolean   @default(true)
+  staffId         Int?                                 // FR-21: auto-assignment target
+  staff           User?     @relation("CategoryStaff", fields: [staffId], references: [id])
+  complaints      Complaint[]
+
+  @@map("categories")
+}
+
+model SlaRule {
+  priority       Priority @id                          // FR-24, BR-3
+  resolutionDays Int                                   // HIGH 2, MEDIUM 5, LOW 7
+
+  @@map("sla_rules")
+}
+
+model ComplaintCounter {
+  year       Int @id                                   // BR-1: numbering restarts each year
+  lastNumber Int @default(0)
+
+  @@map("complaint_counters")
+}
+
+model Complaint {
+  id             Int             @id @default(autoincrement())
+  code           String          @unique @db.VarChar(20)   // BR-1: CV-2027-000123
+  studentId      Int
+  categoryId     Int
+  assignedToId   Int?
+  title          String          @db.VarChar(150)
+  description    String          @db.Text
+  location       String?         @db.VarChar(150)
+  priority       Priority
+  priorityReason String?         @db.VarChar(255)          // FR-10
+  status         ComplaintStatus @default(SUBMITTED)
+  isAnonymous    Boolean         @default(false)           // FR-8, BR-5
+  dueAt          DateTime                                  // BR-3
+  resolvedAt     DateTime?
+  closedAt       DateTime?                                 // BR-7
+  reopenCount    Int             @default(0)               // FR-15
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  student        User            @relation("ComplaintStudent", fields: [studentId], references: [id])
+  category       Category        @relation(fields: [categoryId], references: [id])
+  assignedTo     User?           @relation("ComplaintAssignee", fields: [assignedToId], references: [id])
+  history        StatusHistory[]
+  comments       Comment[]
+  attachments    Attachment[]
+  notifications  Notification[]
+  feedback       Feedback?
+
+  @@index([status, dueAt])          // escalation job (FR-28)
+  @@index([assignedToId, status])   // staff queue (FR-17)
+  @@index([studentId, createdAt])   // my complaints (FR-11)
+  @@map("complaints")
+}
+
+model StatusHistory {
+  id          Int              @id @default(autoincrement())   // BR-8: insert only
+  complaintId Int
+  fromStatus  ComplaintStatus?
+  toStatus    ComplaintStatus
+  changedById Int?                                             // null = system (escalation)
+  remark      String?          @db.Text
+  createdAt   DateTime         @default(now())
+  complaint   Complaint        @relation(fields: [complaintId], references: [id])
+  changedBy   User?            @relation(fields: [changedById], references: [id])
+
+  @@index([complaintId, createdAt])
+  @@map("status_history")
+}
+
+model Comment {
+  id          Int       @id @default(autoincrement())
+  complaintId Int
+  authorId    Int
+  body        String    @db.Text
+  isInternal  Boolean   @default(false)                        // FR-19
+  createdAt   DateTime  @default(now())
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+  author      User      @relation(fields: [authorId], references: [id])
+
+  @@map("comments")
+}
+
+model Attachment {
+  id           Int       @id @default(autoincrement())         // FR-7, NFR-6
+  complaintId  Int
+  uploadedById Int
+  fileName     String    @db.VarChar(255)
+  storedPath   String    @db.VarChar(255)
+  mimeType     String    @db.VarChar(50)
+  sizeBytes    Int
+  createdAt    DateTime  @default(now())
+  complaint    Complaint @relation(fields: [complaintId], references: [id])
+  uploadedBy   User      @relation(fields: [uploadedById], references: [id])
+
+  @@map("attachments")
+}
+
+model Notification {
+  id          Int        @id @default(autoincrement())         // FR-26, FR-27
+  userId      Int
+  complaintId Int?
+  type        String     @db.VarChar(40)    // STATUS_CHANGED, ASSIGNED, FORWARDED, COMMENT_ADDED, ESCALATED, DEADLINE_REMINDER, FEEDBACK_GIVEN
+  message     String     @db.VarChar(255)
+  isRead      Boolean    @default(false)
+  emailSentAt DateTime?
+  createdAt   DateTime   @default(now())
+  user        User       @relation(fields: [userId], references: [id])
+  complaint   Complaint? @relation(fields: [complaintId], references: [id])
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+model Feedback {
+  id          Int       @id @default(autoincrement())          // FR-14
+  complaintId Int       @unique
+  rating      Int       @db.TinyInt                            // 1 to 5
+  comment     String?   @db.Text
+  createdAt   DateTime  @default(now())
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+
+  @@map("feedback")
+}

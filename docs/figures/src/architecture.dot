@@ -1,0 +1,32 @@
+// System architecture (report §4.1)
+digraph architecture {
+  graph [rankdir=LR, fontname="Liberation Sans", fontsize=11, nodesep=0.35, ranksep=0.55, pad=0.2];
+  node  [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#5b6b7f", fontname="Liberation Sans", fontsize=10, margin="0.15,0.08"];
+  edge  [color="#5b6b7f", fontname="Liberation Sans", fontsize=9];
+
+  subgraph cluster_client {
+    label="Presentation tier (browser)"; style="rounded,filled"; fillcolor="#eef4fb"; color="#9db6d3";
+    spa [label="React single-page app\n(Vite + Tailwind)\n\nStudent · Staff · Admin views"];
+  }
+  subgraph cluster_server {
+    label="Application tier (Node.js + Express)"; style="rounded,filled"; fillcolor="#eef8f0"; color="#9fcfaa";
+    routes [label="REST routes\n/api/v1/..."];
+    mw     [label="Middleware\nJWT auth · role check\nvalidation · uploads"];
+    svc    [label="Services\ncomplaints · assignment\nnotifications · reports"];
+    cron   [label="Scheduler (node-cron)\ndaily escalation job"];
+    prisma [label="Prisma ORM"];
+    routes -> mw -> svc -> prisma;
+    cron -> svc;
+  }
+  subgraph cluster_data {
+    label="Data tier"; style="rounded,filled"; fillcolor="#fdf5e8"; color="#e0c08a";
+    db    [label="MySQL 8.4\ndatabase", shape=cylinder];
+    files [label="File storage\n(attachments)", shape=folder];
+  }
+  smtp [label="Email service\n(SMTP)", fillcolor="#f4f4f4"];
+
+  spa -> routes [label="HTTPS / JSON"];
+  prisma -> db;
+  svc -> files;
+  svc -> smtp [label="notification\nemails"];
+}

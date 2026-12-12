@@ -1,0 +1,55 @@
+// Use case diagram (report §4.2). Positions fixed by hand (neato) for a clean layout.
+// Edit labels freely; to add a use case, add a node with a pos and connect it.
+digraph usecase {
+  graph [layout=neato, fontname="Liberation Sans", pad=0.25, outputorder=nodesfirst];
+  node [fontname="Liberation Sans", fontsize=10, pin=true];
+  edge [arrowhead=none, color="#5b6b7f"];
+  system [label="CampusVoice", shape=box, style=rounded, color="#5b6b7f", labelloc=t, fontsize=12, width=6.9, height=16.6, fixedsize=true, pos="4.35,7.95!"];
+  node [shape=box, style=rounded, width=1.1];
+  student [label="Student", pos="0,12.8!"];
+  staff [label="Staff", pos="9.0,8.5!"];
+  admin [label="Admin\n(Grievance Cell)", width=1.3, pos="9.0,4.0!"];
+  timer [label="System timer", style="rounded,dashed", pos="9.0,0.7!"];
+  node [shape=ellipse, style=filled, fillcolor="#eef4fb", color="#9db6d3", width=2.4, height=0.5, fixedsize=true];
+  submit [label="Submit complaint", pos="4.2,15.0!"];
+  track [label="Track status & timeline", pos="4.2,13.9!"];
+  feedback [label="Rate resolution", pos="4.2,12.8!"];
+  reopen [label="Reopen / withdraw", pos="4.2,11.7!"];
+  login [label="Register / log in", pos="4.2,10.6!"];
+  comment [label="Add comment", pos="4.2,9.5!"];
+  queue [label="View assigned queue", pos="4.2,8.4!"];
+  forward [label="Forward to admin", pos="4.2,7.3!"];
+  update [label="Update status + remark", pos="4.2,6.2!"];
+  assign [label="Assign / reassign", pos="4.2,5.1!"];
+  manage [label="Manage users & categories", pos="4.2,4.0!"];
+  sla [label="Set deadlines (SLA)", pos="4.2,2.9!"];
+  reports [label="View dashboard & export", pos="4.2,1.8!"];
+  escalate [label="Escalate overdue complaints", pos="4.2,0.7!"];
+  node [fillcolor="#f7f9fc", width=2.0];
+  anon [label="Submit anonymously", pos="6.7,15.7!"];
+  attach [label="Attach files", pos="6.7,14.5!"];
+  notify [label="Send notifications", width=1.9, pos="2.0,3.45!"];
+  student -> submit;
+  student -> track;
+  student -> feedback;
+  student -> reopen;
+  student -> login;
+  student -> comment;
+  login -> staff;
+  comment -> staff;
+  queue -> staff;
+  forward -> staff;
+  update -> staff;
+  login -> admin;
+  update -> admin;
+  assign -> admin;
+  manage -> admin;
+  sla -> admin;
+  reports -> admin;
+  escalate -> timer;
+  edge [style=dashed, arrowhead=vee, fontsize=8, fontname="Liberation Sans"];
+  anon -> submit [label="«extend»"];
+  attach -> submit [label="«extend»"];
+  update -> notify [label="«include»"];
+  escalate -> notify [label="«include»"];
+}
