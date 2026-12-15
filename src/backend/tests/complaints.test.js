@@ -62,7 +62,9 @@ describe("POST /complaints", () => {
   test("refuses a complaint without a category (TC-2)", async () => {
     const res = await api().post("/api/v1/complaints").set(bearer(student)).send({ title: "Broken bench", description: "A bench in the corridor is broken and unsafe." });
     expect(res.status).toBe(400);
-    expect(res.body.error.details.map((d) => d.field)).toContain("categoryId");
+    expect(res.body.error.details).toContainEqual({ field: "categoryId", message: "Choose a category" });
+    const empty = await api().post("/api/v1/complaints").set(bearer(student)).send({ categoryId: "", title: "Broken bench", description: "A bench in the corridor is broken and unsafe." });
+    expect(empty.body.error.details).toContainEqual({ field: "categoryId", message: "Choose a category" });
     expect(await prisma.complaint.count()).toBe(0);
   });
 

@@ -44,22 +44,27 @@ test("TC-9: files that are not JPG, PNG or PDF are refused, also when only the n
 });
 
 test("TC-4: a complaint past its deadline is escalated and shows up for the grievance cell", async ({ page }) => {
-  // Make one demo complaint overdue, then run the daily escalation job (FR-28, BR-3).
-  const code = inBackend(`
+  // A fresh complaint, made overdue, then the daily escalation job is run (FR-28, BR-3).
+  const API = "http://localhost:4100/api/v1";
+  const { token } = await (await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: DEMO.student, password: DEMO_PASSWORD }) })).json();
+  const { categories } = await (await fetch(`${API}/categories`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  const library = categories.find((c) => c.name === "Library");
+  const created = await fetch(`${API}/complaints`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ categoryId: library.id, title: "Reference section lights flicker", description: "The tube lights in the reference section flicker all day and give headaches." }),
+  });
+  const { complaint } = await created.json();
+  inBackend(`
     const prisma = require("./src/db");
-    (async () => {
-      const c = await prisma.complaint.findFirst({ where: { title: { contains: "Library closes" } } });
-      await prisma.complaint.update({ where: { id: c.id }, data: { dueAt: new Date(Date.now() - 3600e3) } });
-      process.stdout.write(c.code);
-      await prisma.$disconnect();
-    })();`);
+    prisma.complaint.update({ where: { code: "${complaint.code}" }, data: { dueAt: new Date(Date.now() - 3600e3) } }).finally(() => prisma.$disconnect());`);
   execFileSync("node", ["scripts/run-job.js", "escalation"], { cwd: backend, env: { ...process.env, NODE_ENV: "test" } });
 
   await loginAs(page, DEMO.admin);
   await page.goto("/app/admin");
-  const escalated = page.locator("section", { has: page.getByRole("heading", { name: "Escalated" }) });
-  await expect(escalated.getByRole("link", { name: /Library closes before the posted time/ })).toBeVisible();
-  await page.goto(`/app/complaints/${code}`);
+  const escalated = page.getByRole("region", { name: "Escalated" });
+  await expect(escalated.getByRole("link", { name: /Reference section lights flicker/ })).toBeVisible();
+  await page.goto(`/app/complaints/${complaint.code}`);
   await expect(page.getByText("Escalated").first()).toBeVisible();
 });
 
@@ -69,7 +74,12 @@ test("TC-10: changing the password signs out the account's other sessions (NFR-4
   await other.goto("/app/staff");
   await expect(other.getByRole("heading", { name: "Your queue", exact: true })).toBeVisible();
 
-  await loginAs(page, DEMO.warden);
+  // Log in through the form (not loginAs, which would put the old token back on every page load).
+  await page.goto("/login");
+  await page.getByLabel(/email/i).fill(DEMO.warden);
+  await page.getByLabel("Password").fill(DEMO_PASSWORD);
+  await page.getByRole("button", { name: /log in/i }).click();
+  await expect(page).toHaveURL(/\/app\/staff/);
   await page.goto("/app/profile");
   await page.getByLabel("Current password").fill(DEMO_PASSWORD);
   await page.getByLabel("New password").fill("Warden2027new");

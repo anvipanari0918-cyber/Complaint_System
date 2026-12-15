@@ -16,7 +16,7 @@ const bool = z.preprocess((v) => (v === "true" || v === "on" ? true : v === "fal
 const optionalText = (max) => z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().max(max).optional());
 
 const createSchema = z.object({
-  categoryId: z.coerce.number().int().positive(),
+  categoryId: z.coerce.number({ error: "Choose a category" }).int("Choose a category").positive("Choose a category"),
   title: z.string().trim().min(5, "Title must be at least 5 characters").max(150),
   description: z.string().trim().min(20, "Describe the problem in at least 20 characters").max(5000),
   location: optionalText(150),
