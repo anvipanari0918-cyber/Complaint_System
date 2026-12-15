@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/test-mail
+**/tmp-mail
+**/tmp-test-uploads
+src/backend/uploads
+**/.env
+**/.env.*
+!**/.env.example
+docs
+literature-review
+design
+.git
+*.zip

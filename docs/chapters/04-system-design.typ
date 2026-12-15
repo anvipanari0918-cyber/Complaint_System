@@ -95,6 +95,7 @@ The schema has 11 tables. @tab:schema-summary lists them, and the following tabl
   ([roll\_no], [VARCHAR(30), unique, null], [Students only]),
   ([department, phone], [VARCHAR, null], [Profile details]),
   ([is\_active], [BOOLEAN], [Deactivated users cannot log in]),
+  ([token\_version], [INT, default 0], [Raised when the password changes; sessions signed with an older value are refused (NFR-4)]),
   ([email\_verified\_at], [DATETIME, null], [Set when the email is verified]),
 )), caption: [Table `users`]) <tab:usertable>
 
@@ -186,7 +187,7 @@ The frontend and backend communicate through a REST API under `/api/v1`. @tab:ap
 
 == Security Design
 
-- *Authentication:* passwords hashed with bcrypt; login returns a signed JSON Web Token valid for 24 hours (NFR-4).
+- *Authentication:* passwords hashed with bcrypt; login returns a signed JSON Web Token valid for 24 hours (NFR-4). The token carries the user's token version, so changing or resetting a password signs out every other open session.
 - *Authorization:* every endpoint checks the role and ownership; requests for another student's complaint return "not found", so its existence is not revealed (NFR-5).
 - *Anonymity:* the API removes the student's name, email and roll number from every response to staff when a complaint is anonymous (BR-5).
 - *Uploads:* only JPG, PNG and PDF up to 5 MB; files are renamed, stored outside the public folder and served only through the API (NFR-6).

@@ -18,6 +18,8 @@ const config = {
   allowedEmailDomain: (process.env.ALLOWED_EMAIL_DOMAIN || "").trim().toLowerCase(),
   requireEmailVerification: process.env.REQUIRE_EMAIL_VERIFICATION === "true",
   // Links in emails point here (the frontend).
+  // Folder with the built web app (src/frontend/dist); when set, the API server also serves it (Phase 7).
+  staticDir: process.env.STATIC_DIR ? path.resolve(process.env.STATIC_DIR) : "",
   appUrl: (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, ""),
   // Email (Phase 6). With SMTP_URL set, mail is sent through that server; otherwise it is
   // written to MAIL_DIR as files so it can be read during development. Tests keep it in memory.

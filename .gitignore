@@ -10,6 +10,7 @@ playwright-report/
 .env
 .env.*
 !.env.example
+!.env.production.example
 !src/backend/.env.test
 
 # Uploaded files (student attachments) and test uploads
@@ -22,3 +23,6 @@ Thumbs.db
 .vscode/
 .idea/
 tmp-mail/
+
+# Load test output (keep chosen runs in docs/test-results/)
+src/backend/scripts/load-test-result-*.json

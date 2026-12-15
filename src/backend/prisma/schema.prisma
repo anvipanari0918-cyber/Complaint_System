@@ -48,6 +48,7 @@ model User {
   phone           String?   @db.VarChar(20)
   isActive        Boolean   @default(true)             // FR-23
   emailVerifiedAt DateTime?                            // FR-1
+  tokenVersion    Int       @default(0)              // raised on password change; older sessions stop working (NFR-4)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 

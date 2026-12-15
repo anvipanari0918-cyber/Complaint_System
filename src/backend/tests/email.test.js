@@ -140,6 +140,15 @@ describe("password reset (FR-4)", () => {
     expect((await api().post("/api/v1/auth/reset-password").send({ token, password: "Another2027" })).status).toBe(400);
   });
 
+  test("a password reset signs out every open session (NFR-4)", async () => {
+    const user = await makeUser("STUDENT");
+    expect((await api().get("/api/v1/me").set(bearer(user))).status).toBe(200);
+    await api().post("/api/v1/auth/forgot-password").send({ email: user.email });
+    const token = linkToken(mailsTo(user.email)[0]);
+    expect((await api().post("/api/v1/auth/reset-password").send({ token, password: "NewPass2027" })).status).toBe(204);
+    expect((await api().get("/api/v1/me").set(bearer(user))).status).toBe(401);
+  });
+
   test("the answer does not reveal whether an account exists; deactivated accounts get no link", async () => {
     const user = await makeUser("STAFF", { isActive: false });
     const a = await api().post("/api/v1/auth/forgot-password").send({ email: user.email });

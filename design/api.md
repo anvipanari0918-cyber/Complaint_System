@@ -22,7 +22,7 @@ Complaints are addressed by their public code (`CV-2027-000123`), never by datab
 | POST | `/auth/reset-password` | public | Set new password with token (one use; also confirms the email) | FR-4 |
 | GET | `/me` | S T A | Current profile | FR-5 |
 | PATCH | `/me` | S T A | Update name, phone, department | FR-5 |
-| PATCH | `/me/password` | S T A | Change password | FR-5 |
+| PATCH | `/me/password` | S T A | Change password; returns a new token and signs out other sessions | FR-5, NFR-4 |
 
 ## Complaints
 

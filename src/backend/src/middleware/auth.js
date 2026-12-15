@@ -5,7 +5,7 @@ const prisma = require("../db");
 const { unauthorized, forbidden } = require("../utils/errors");
 
 function signToken(user) {
-  return jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, {
+  return jwt.sign({ sub: user.id, role: user.role, ver: user.tokenVersion ?? 0 }, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
     algorithm: "HS256",
   });
@@ -24,6 +24,8 @@ async function authenticate(req, _res, next) {
   }
   const user = await prisma.user.findUnique({ where: { id: Number(payload.sub) } });
   if (!user || !user.isActive) throw unauthorized("Account not found or deactivated");
+  // A password change raises tokenVersion, so sessions signed before it are refused (NFR-4).
+  if ((payload.ver ?? 0) !== user.tokenVersion) throw unauthorized("Session expired or invalid; please log in again");
   req.user = user;
   next();
 }

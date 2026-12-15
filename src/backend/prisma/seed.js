@@ -4,15 +4,10 @@
 const bcrypt = require("bcryptjs");
 const prisma = require("../src/db");
 const svc = require("../src/services/complaints");
+const { SLA, CATEGORIES } = require("./config-data");
 
 const PASSWORD = process.env.SEED_PASSWORD || "Demo@12345";
 const DOMAIN = "demo.campusvoice.test"; // reserved .test domain: these addresses never receive mail
-
-const SLA = [
-  { priority: "HIGH", resolutionDays: 2 },
-  { priority: "MEDIUM", resolutionDays: 5 },
-  { priority: "LOW", resolutionDays: 7 },
-];
 
 const STAFF = [
   { key: "academic", name: "Demo Academic Coordinator", department: "Academic Office" },
@@ -22,20 +17,6 @@ const STAFF = [
   { key: "transport", name: "Demo Transport Officer", department: "Transport" },
   { key: "exam", name: "Demo Exam Controller", department: "Examination Cell" },
   { key: "accounts", name: "Demo Accounts Officer", department: "Accounts" },
-];
-
-// staff: key from STAFF, "admin" for the grievance cell, or null for manual assignment.
-const CATEGORIES = [
-  { name: "Academics", description: "Teaching, timetable, attendance, syllabus", defaultPriority: "MEDIUM", staff: "academic" },
-  { name: "Hostel", description: "Rooms, mess, water, electricity in hostels", defaultPriority: "MEDIUM", staff: "warden" },
-  { name: "Infrastructure", description: "Classrooms, labs, furniture, Wi-Fi, washrooms", defaultPriority: "MEDIUM", staff: "estate" },
-  { name: "Library", description: "Books, timings, library systems", defaultPriority: "LOW", staff: "librarian" },
-  { name: "Canteen", description: "Food quality, hygiene, prices", defaultPriority: "LOW", staff: "estate" },
-  { name: "Transport", description: "College buses, routes, timings", defaultPriority: "MEDIUM", staff: "transport" },
-  { name: "Ragging/Harassment", description: "Ragging, harassment, bullying. Goes straight to the grievance cell.", defaultPriority: "HIGH", isSensitive: true, staff: "admin" },
-  { name: "Examinations", description: "Exam schedule, results, revaluation, hall tickets", defaultPriority: "MEDIUM", staff: "exam" },
-  { name: "Fees", description: "Fee payment, receipts, scholarships, refunds", defaultPriority: "MEDIUM", staff: "accounts" },
-  { name: "Other", description: "Anything that does not fit another category", defaultPriority: "LOW", staff: null },
 ];
 
 async function upsertUser(data, hash) {

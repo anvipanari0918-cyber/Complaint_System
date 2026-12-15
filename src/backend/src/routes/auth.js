@@ -2,7 +2,7 @@
 // (FR-1, FR-3, FR-4, FR-5, NFR-4).
 const express = require("express");
 const bcrypt = require("bcryptjs");
-const { rateLimit } = require("express-rate-limit");
+const { rateLimit, ipKeyGenerator } = require("express-rate-limit");
 const { z } = require("zod");
 const prisma = require("../db");
 const config = require("../config");
@@ -64,18 +64,22 @@ async function sendVerification(user) {
   await sendQuietly(user.email, E.verifyEmail(user, token));
 }
 
-// NFR-4: slow down password guessing. Only failed attempts count, because many students share
-// one campus internet address and successful logins must never lock them out.
-// Skipped in tests so suites can log in freely.
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  skipSuccessfulRequests: true,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
-  skip: () => config.env === "test",
-  handler: (_req, res) => res.status(429).json({ error: { code: "TOO_MANY_ATTEMPTS", message: "Too many login attempts; try again in 15 minutes" } }),
-});
+// NFR-4: slow down password guessing. Only failed attempts count, and they are counted per
+// account and internet address: many students share one campus address, so a per-address count
+// alone would let a few typos (or one attacker) lock the whole campus out.
+//  - 10 failed attempts for one email from one address in 15 minutes block that email there;
+//  - 100 failed attempts from one address in 15 minutes block the address (guessing many accounts).
+// Skipped in the main test suites so they can log in freely; tests/login-limit.test.js turns them on.
+const TOO_MANY = { error: { code: "TOO_MANY_ATTEMPTS", message: "Too many login attempts; try again in 15 minutes" } };
+function makeLoginLimiters({ skip = () => config.env === "test" } = {}) {
+  const common = { windowMs: 15 * 60 * 1000, skipSuccessfulRequests: true, standardHeaders: "draft-8", legacyHeaders: false, skip, handler: (_req, res) => res.status(429).json(TOO_MANY) };
+  const emailKey = (req) => String(req.body?.email || "").trim().toLowerCase().slice(0, 150);
+  return [
+    rateLimit({ ...common, limit: 100 }),
+    rateLimit({ ...common, limit: 10, keyGenerator: (req) => `${ipKeyGenerator(req.ip)}|${emailKey(req)}` }),
+  ];
+}
+const loginLimiters = makeLoginLimiters();
 
 // Limits requests that send email (resend verification, forgot password): 5 per 15 minutes.
 const emailLimiter = rateLimit({
@@ -145,12 +149,17 @@ auth.post("/reset-password", validate(resetSchema), async (req, res) => {
   await prisma.user.update({
     where: { id: user.id },
     // The link proves the user owns the address, so it also counts as verification.
-    data: { passwordHash: await bcrypt.hash(req.body.password, BCRYPT_ROUNDS), emailVerifiedAt: user.emailVerifiedAt || new Date() },
+    // tokenVersion + 1 signs out every open session (NFR-4).
+    data: {
+      passwordHash: await bcrypt.hash(req.body.password, BCRYPT_ROUNDS),
+      emailVerifiedAt: user.emailVerifiedAt || new Date(),
+      tokenVersion: { increment: 1 },
+    },
   });
   res.status(204).end();
 });
 
-auth.post("/login", loginLimiter, validate(loginSchema), async (req, res) => {
+auth.post("/login", ...loginLimiters, validate(loginSchema), async (req, res) => {
   const user = await prisma.user.findUnique({ where: { email: req.body.email } });
   // Same message for unknown email and wrong password, so accounts cannot be discovered.
   const ok = user && (await bcrypt.compare(req.body.password, user.passwordHash));
@@ -176,8 +185,12 @@ me.patch("/password", validate(passwordSchema), async (req, res) => {
   if (!(await bcrypt.compare(req.body.currentPassword, req.user.passwordHash))) {
     throw badRequest("Current password is incorrect", [{ field: "currentPassword", message: "Incorrect" }]);
   }
-  await prisma.user.update({ where: { id: req.user.id }, data: { passwordHash: await bcrypt.hash(req.body.newPassword, BCRYPT_ROUNDS) } });
-  res.status(204).end();
+  // Other sessions are signed out; this one gets a fresh token so the user stays logged in here (NFR-4).
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data: { passwordHash: await bcrypt.hash(req.body.newPassword, BCRYPT_ROUNDS), tokenVersion: { increment: 1 } },
+  });
+  res.json({ token: signToken(user) });
 });
 
-module.exports = { auth, me, BCRYPT_ROUNDS, password };
+module.exports = { auth, me, BCRYPT_ROUNDS, password, makeLoginLimiters };

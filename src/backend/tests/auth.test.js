@@ -94,8 +94,19 @@ describe("/me (FR-5)", () => {
     const bad = await api().patch("/api/v1/me/password").set(bearer(u)).send({ currentPassword: "wrong", newPassword: "NewPass123" });
     expect(bad.status).toBe(400);
     const good = await api().patch("/api/v1/me/password").set(bearer(u)).send({ currentPassword: PASSWORD, newPassword: "NewPass123" });
-    expect(good.status).toBe(204);
+    expect(good.status).toBe(200);
     const login = await api().post("/api/v1/auth/login").send({ email: u.email, password: "NewPass123" });
     expect(login.status).toBe(200);
+  });
+
+  test("a password change signs out other sessions but keeps this one (NFR-4)", async () => {
+    const u = await makeUser();
+    const other = { Authorization: `Bearer ${(await api().post("/api/v1/auth/login").send({ email: u.email, password: PASSWORD })).body.token}` };
+    expect((await api().get("/api/v1/me").set(other)).status).toBe(200);
+    const res = await api().patch("/api/v1/me/password").set(bearer(u)).send({ currentPassword: PASSWORD, newPassword: "NewPass123" });
+    expect(res.status).toBe(200);
+    expect((await api().get("/api/v1/me").set(other)).status).toBe(401);
+    expect((await api().get("/api/v1/me").set(bearer(u))).status).toBe(401);
+    expect((await api().get("/api/v1/me").set({ Authorization: `Bearer ${res.body.token}` })).status).toBe(200);
   });
 });

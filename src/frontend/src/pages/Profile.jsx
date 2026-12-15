@@ -1,6 +1,6 @@
 // Own profile and password (FR-5).
 import { useState } from "react";
-import { api } from "../lib/api";
+import { api, setToken } from "../lib/api";
 import { useAuth, ROLE_LABEL } from "../lib/auth";
 import { PageHeader, TextField, FormError } from "../components/ui";
 import { useToast } from "../components/Toast";
@@ -33,7 +33,9 @@ export default function Profile() {
     setPwError(null);
     setPwErrors({});
     try {
-      await api("/me/password", { method: "PATCH", body: pw });
+      // The server signs out other sessions and returns a new token for this one.
+      const d = await api("/me/password", { method: "PATCH", body: pw });
+      setToken(d.token);
       setPw({ currentPassword: "", newPassword: "" });
       toast("Password changed");
     } catch (err) {

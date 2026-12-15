@@ -8,7 +8,7 @@ digraph er {
     <tr><td bgcolor="#dbe7f5"><b>users</b></td></tr>
     <tr><td align="left">PK id</td></tr><tr><td align="left">name</td></tr><tr><td align="left">email (unique)</td></tr>
     <tr><td align="left">password_hash</td></tr><tr><td align="left">role</td></tr><tr><td align="left">roll_no</td></tr>
-    <tr><td align="left">department</td></tr><tr><td align="left">is_active</td></tr></table>>];
+    <tr><td align="left">department</td></tr><tr><td align="left">is_active</td></tr><tr><td align="left">token_version</td></tr></table>>];
   categories [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
     <tr><td bgcolor="#dbe7f5"><b>categories</b></td></tr>
     <tr><td align="left">PK id</td></tr><tr><td align="left">name</td></tr><tr><td align="left">default_priority</td></tr>

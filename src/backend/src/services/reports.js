@@ -8,7 +8,13 @@ const { ANONYMOUS } = require("./serialize");
 
 const WORKING = [S.SUBMITTED, S.UNDER_REVIEW, S.IN_PROGRESS];
 const HOUR_MS = 60 * 60 * 1000;
-const monthKey = (d) => new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: config.jobTimezone }).format(d).slice(0, 7);
+// One shared formatter: creating an Intl.DateTimeFormat is slow, and the summary needs a month key
+// for every complaint (a new formatter per call made /reports/summary take 0.6 s at 2,400 complaints).
+let monthFormat;
+const monthKey = (d) => {
+  monthFormat ||= new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", timeZone: config.jobTimezone });
+  return monthFormat.format(d).slice(0, 7);
+};
 const round1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
 const avg = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const median = (xs) => {
@@ -26,9 +32,9 @@ function whereFor({ from, to, categoryId } = {}) {
 }
 
 // Months from the first to the last date, at most the 12 most recent.
-function monthRange(dates) {
-  if (!dates.length) return [];
-  const keys = dates.map(monthKey).sort();
+function monthRangeOfKeys(unsorted) {
+  if (!unsorted.length) return [];
+  const keys = [...unsorted].sort();
   let [y, m] = keys[0].split("-").map(Number);
   const last = keys[keys.length - 1];
   const out = [];
@@ -73,9 +79,10 @@ async function summary(filters = {}, now = new Date()) {
     withinDeadlinePct: resolved.length ? Math.round((100 * resolved.filter((c) => c.resolvedAt <= c.dueAt).length) / resolved.length) : null,
   };
 
+  const rowsByCategory = Map.groupBy(rows, (c) => c.categoryId);
   const byCategory = categories
     .map((cat) => {
-      const mine = rows.filter((c) => c.categoryId === cat.id);
+      const mine = rowsByCategory.get(cat.id) || [];
       const done = mine.filter((c) => c.status === S.RESOLVED && c.resolvedAt);
       return {
         id: cat.id,
@@ -96,11 +103,16 @@ async function summary(filters = {}, now = new Date()) {
     distribution: [1, 2, 3, 4, 5].map((r) => ({ rating: r, count: ratings.filter((x) => x === r).length })),
   };
 
-  const months = monthRange([...rows.map((c) => c.createdAt), ...resolved.map((c) => c.resolvedAt)]);
-  const monthly = months.map((month) => ({
+  // Month keys are worked out once per date and counted in one pass (not once per month shown).
+  const submittedKeys = rows.map((c) => monthKey(c.createdAt));
+  const resolvedKeys = resolved.map((c) => monthKey(c.resolvedAt));
+  const tally = (keys) => keys.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map());
+  const submittedBy = tally(submittedKeys);
+  const resolvedBy = tally(resolvedKeys);
+  const monthly = monthRangeOfKeys([...submittedBy.keys(), ...resolvedBy.keys()]).map((month) => ({
     month,
-    submitted: rows.filter((c) => monthKey(c.createdAt) === month).length,
-    resolved: resolved.filter((c) => monthKey(c.resolvedAt) === month).length,
+    submitted: submittedBy.get(month) || 0,
+    resolved: resolvedBy.get(month) || 0,
   }));
 
   return { filters: { from: filters.from || null, to: filters.to || null, categoryId: filters.categoryId || null }, generatedAt: now, totals, byStatus, byCategory, resolution, rating, monthly };

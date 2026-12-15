@@ -1,0 +1,39 @@
+# Runs CampusVoice with its own MySQL database on one machine (for example a college server).
+#   1. cp .env.production.example .env.production and fill it in
+#   2. docker compose --env-file .env.production up -d --build
+#   3. docker compose --env-file .env.production exec app npm run setup:prod   (first time only)
+# The site is then on http://localhost:4000; put HTTPS in front of it (see DEPLOY.md).
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: campusvoice
+      MYSQL_USER: campusvoice
+      MYSQL_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.production}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u campusvoice -p$$MYSQL_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env.production
+    environment:
+      DATABASE_URL: mysql://campusvoice:${DB_PASSWORD}@db:3306/campusvoice
+    ports:
+      - "4000:4000"
+    volumes:
+      - uploads:/data/uploads # student attachments must survive restarts (NFR-8)
+
+volumes:
+  db-data:
+  uploads:

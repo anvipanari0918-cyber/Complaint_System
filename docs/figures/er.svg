@@ -12,25 +12,27 @@
 <!-- users -->
 <g id="node1" class="node">
 <title>users</title>
-<polygon fill="#dbe7f5" stroke="transparent" points="0,-487 0,-505 74,-505 74,-487 0,-487"/>
-<polygon fill="none" stroke="black" points="0,-487 0,-505 74,-505 74,-487 0,-487"/>
-<text text-anchor="start" x="24.5" y="-494.8" font-family="Liberation Sans" font-weight="bold" font-size="9.00">users</text>
-<polygon fill="none" stroke="black" points="0,-469 0,-487 74,-487 74,-469 0,-469"/>
-<text text-anchor="start" x="4" y="-475.8" font-family="Liberation Sans" font-size="9.00">PK id</text>
-<polygon fill="none" stroke="black" points="0,-451 0,-469 74,-469 74,-451 0,-451"/>
-<text text-anchor="start" x="4" y="-457.8" font-family="Liberation Sans" font-size="9.00">name</text>
-<polygon fill="none" stroke="black" points="0,-433 0,-451 74,-451 74,-433 0,-433"/>
-<text text-anchor="start" x="4" y="-439.8" font-family="Liberation Sans" font-size="9.00">email (unique)</text>
-<polygon fill="none" stroke="black" points="0,-415 0,-433 74,-433 74,-415 0,-415"/>
-<text text-anchor="start" x="4" y="-421.8" font-family="Liberation Sans" font-size="9.00">password_hash</text>
-<polygon fill="none" stroke="black" points="0,-397 0,-415 74,-415 74,-397 0,-397"/>
-<text text-anchor="start" x="4" y="-403.8" font-family="Liberation Sans" font-size="9.00">role</text>
-<polygon fill="none" stroke="black" points="0,-379 0,-397 74,-397 74,-379 0,-379"/>
-<text text-anchor="start" x="4" y="-385.8" font-family="Liberation Sans" font-size="9.00">roll_no</text>
-<polygon fill="none" stroke="black" points="0,-361 0,-379 74,-379 74,-361 0,-361"/>
-<text text-anchor="start" x="4" y="-367.8" font-family="Liberation Sans" font-size="9.00">department</text>
-<polygon fill="none" stroke="black" points="0,-343 0,-361 74,-361 74,-343 0,-343"/>
-<text text-anchor="start" x="4" y="-349.8" font-family="Liberation Sans" font-size="9.00">is_active</text>
+<polygon fill="#dbe7f5" stroke="transparent" points="0,-501 0,-519 74,-519 74,-501 0,-501"/>
+<polygon fill="none" stroke="black" points="0,-501 0,-519 74,-519 74,-501 0,-501"/>
+<text text-anchor="start" x="24.5" y="-508.8" font-family="Liberation Sans" font-weight="bold" font-size="9.00">users</text>
+<polygon fill="none" stroke="black" points="0,-483 0,-501 74,-501 74,-483 0,-483"/>
+<text text-anchor="start" x="4" y="-489.8" font-family="Liberation Sans" font-size="9.00">PK id</text>
+<polygon fill="none" stroke="black" points="0,-465 0,-483 74,-483 74,-465 0,-465"/>
+<text text-anchor="start" x="4" y="-471.8" font-family="Liberation Sans" font-size="9.00">name</text>
+<polygon fill="none" stroke="black" points="0,-447 0,-465 74,-465 74,-447 0,-447"/>
+<text text-anchor="start" x="4" y="-453.8" font-family="Liberation Sans" font-size="9.00">email (unique)</text>
+<polygon fill="none" stroke="black" points="0,-429 0,-447 74,-447 74,-429 0,-429"/>
+<text text-anchor="start" x="4" y="-435.8" font-family="Liberation Sans" font-size="9.00">password_hash</text>
+<polygon fill="none" stroke="black" points="0,-411 0,-429 74,-429 74,-411 0,-411"/>
+<text text-anchor="start" x="4" y="-417.8" font-family="Liberation Sans" font-size="9.00">role</text>
+<polygon fill="none" stroke="black" points="0,-393 0,-411 74,-411 74,-393 0,-393"/>
+<text text-anchor="start" x="4" y="-399.8" font-family="Liberation Sans" font-size="9.00">roll_no</text>
+<polygon fill="none" stroke="black" points="0,-375 0,-393 74,-393 74,-375 0,-375"/>
+<text text-anchor="start" x="4" y="-381.8" font-family="Liberation Sans" font-size="9.00">department</text>
+<polygon fill="none" stroke="black" points="0,-357 0,-375 74,-375 74,-357 0,-357"/>
+<text text-anchor="start" x="4" y="-363.8" font-family="Liberation Sans" font-size="9.00">is_active</text>
+<polygon fill="none" stroke="black" points="0,-339 0,-357 74,-357 74,-339 0,-339"/>
+<text text-anchor="start" x="4" y="-345.8" font-family="Liberation Sans" font-size="9.00">token_version</text>
 </g>
 <!-- categories -->
 <g id="node2" class="node">
@@ -52,13 +54,13 @@
 <!-- users&#45;&gt;categories -->
 <g id="edge4" class="edge">
 <title>users&#45;&gt;categories</title>
-<path fill="none" stroke="#5b6b7f" d="M80.06,-375.9C88.55,-367.44 97.72,-359.09 107,-352 135.71,-330.05 171.59,-310.65 199.77,-296.95"/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="77.72,-383.99 72.01,-378.38 73.13,-377.24 78.84,-382.85 77.72,-383.99"/>
-<polyline fill="none" stroke="#5b6b7f" points="74.3,-381.76 77.11,-378.9 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="80.52,-381.14 74.82,-375.53 75.94,-374.39 81.64,-380 80.52,-381.14"/>
-<polyline fill="none" stroke="#5b6b7f" points="77.11,-378.9 79.91,-376.05 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="205.69,-294.13 214.46,-293.95 209.3,-292.41 212.92,-290.7 212.92,-290.7 212.92,-290.7 209.3,-292.41 211.37,-287.45 205.69,-294.13 205.69,-294.13"/>
-<ellipse fill="none" stroke="#5b6b7f" cx="202.8" cy="-295.51" rx="3.2" ry="3.2"/>
+<path fill="none" stroke="#5b6b7f" d="M79.77,-377.37C88.28,-368.36 97.53,-359.49 107,-352 135.44,-329.5 171.46,-310.06 199.78,-296.48"/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="77.78,-385.43 71.91,-380 72.99,-378.82 78.87,-384.25 77.78,-385.43"/>
+<polyline fill="none" stroke="#5b6b7f" points="74.3,-383.3 77.01,-380.36 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="80.5,-382.49 74.62,-377.06 75.7,-375.88 81.58,-381.31 80.5,-382.49"/>
+<polyline fill="none" stroke="#5b6b7f" points="77.01,-380.36 79.73,-377.42 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="205.75,-293.68 214.52,-293.55 209.37,-291.99 212.99,-290.29 212.99,-290.29 212.99,-290.29 209.37,-291.99 211.47,-287.03 205.75,-293.68 205.75,-293.68"/>
+<ellipse fill="none" stroke="#5b6b7f" cx="202.85" cy="-295.04" rx="3.2" ry="3.2"/>
 <text text-anchor="middle" x="143.5" y="-354.6" font-family="Liberation Sans" font-size="8.00">handles</text>
 </g>
 <!-- complaints -->
@@ -91,26 +93,26 @@
 <!-- users&#45;&gt;complaints -->
 <g id="edge1" class="edge">
 <title>users&#45;&gt;complaints</title>
-<path fill="none" stroke="#5b6b7f" d="M82.34,-426.5C143.26,-428.57 255.6,-427.51 346,-399 352.69,-396.89 359.4,-394.27 366.02,-391.31"/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="74.74,-430.21 75.04,-422.22 76.64,-422.28 76.34,-430.27 74.74,-430.21"/>
-<polyline fill="none" stroke="#5b6b7f" points="74.09,-426.19 78.09,-426.34 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="78.74,-430.36 79.04,-422.37 80.64,-422.43 80.33,-430.42 78.74,-430.36"/>
-<polyline fill="none" stroke="#5b6b7f" points="78.09,-426.34 82.08,-426.49 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="371.79,-388.52 380.56,-388.28 375.39,-386.78 378.99,-385.04 378.99,-385.04 378.99,-385.04 375.39,-386.78 377.42,-381.8 371.79,-388.52 371.79,-388.52"/>
-<ellipse fill="none" stroke="#5b6b7f" cx="368.91" cy="-389.91" rx="3.2" ry="3.2"/>
-<text text-anchor="middle" x="247.5" y="-425.6" font-family="Liberation Sans" font-size="8.00">files</text>
+<path fill="none" stroke="#5b6b7f" d="M82.37,-430.58C143.33,-431.43 255.7,-428.28 346,-399 352.67,-396.84 359.37,-394.17 365.98,-391.19"/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="74.84,-434.44 74.99,-426.45 76.58,-426.47 76.44,-434.47 74.84,-434.44"/>
+<polyline fill="none" stroke="#5b6b7f" points="74.11,-430.43 78.11,-430.5 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="78.84,-434.51 78.98,-426.52 80.58,-426.54 80.44,-434.54 78.84,-434.51"/>
+<polyline fill="none" stroke="#5b6b7f" points="78.11,-430.5 82.11,-430.57 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="371.75,-388.38 380.52,-388.12 375.34,-386.63 378.94,-384.88 378.94,-384.88 378.94,-384.88 375.34,-386.63 377.36,-381.64 371.75,-388.38 371.75,-388.38"/>
+<ellipse fill="none" stroke="#5b6b7f" cx="368.87" cy="-389.78" rx="3.2" ry="3.2"/>
+<text text-anchor="middle" x="247.5" y="-426.6" font-family="Liberation Sans" font-size="8.00">files</text>
 </g>
 <!-- users&#45;&gt;complaints -->
 <g id="edge2" class="edge">
 <title>users&#45;&gt;complaints</title>
-<path fill="none" stroke="#5b6b7f" d="M82.06,-415.02C149.59,-401.24 279.75,-374.7 364.45,-357.43"/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="75.7,-420.39 74.1,-412.56 75.67,-412.24 77.27,-420.07 75.7,-420.39"/>
-<polyline fill="none" stroke="#5b6b7f" points="74.12,-416.63 78.04,-415.83 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="79.62,-419.59 78.02,-411.76 79.59,-411.44 81.19,-419.27 79.62,-419.59"/>
-<polyline fill="none" stroke="#5b6b7f" points="78.04,-415.83 81.96,-415.04 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="370.83,-356.12 379.39,-358.05 374.75,-355.33 378.67,-354.53 378.67,-354.53 378.67,-354.53 374.75,-355.33 377.95,-351 370.83,-356.12 370.83,-356.12"/>
-<ellipse fill="none" stroke="#5b6b7f" cx="367.7" cy="-356.76" rx="3.2" ry="3.2"/>
-<text text-anchor="middle" x="247.5" y="-390.6" font-family="Liberation Sans" font-size="8.00">is assigned</text>
+<path fill="none" stroke="#5b6b7f" d="M82.06,-419.47C149.59,-404.87 279.75,-376.73 364.45,-358.42"/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="75.75,-424.93 74.06,-417.11 75.62,-416.77 77.31,-424.59 75.75,-424.93"/>
+<polyline fill="none" stroke="#5b6b7f" points="74.12,-421.19 78.03,-420.35 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="79.66,-424.09 77.96,-416.27 79.53,-415.93 81.22,-423.75 79.66,-424.09"/>
+<polyline fill="none" stroke="#5b6b7f" points="78.03,-420.35 81.94,-419.5 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="370.85,-357.03 379.43,-358.86 374.76,-356.19 378.67,-355.34 378.67,-355.34 378.67,-355.34 374.76,-356.19 377.91,-351.82 370.85,-357.03 370.85,-357.03"/>
+<ellipse fill="none" stroke="#5b6b7f" cx="367.73" cy="-357.71" rx="3.2" ry="3.2"/>
+<text text-anchor="middle" x="247.5" y="-392.6" font-family="Liberation Sans" font-size="8.00">is assigned</text>
 </g>
 <!-- notifications -->
 <g id="node8" class="node">
@@ -132,13 +134,13 @@
 <!-- users&#45;&gt;notifications -->
 <g id="edge9" class="edge">
 <title>users&#45;&gt;notifications</title>
-<path fill="none" stroke="#5b6b7f" d="M81.86,-437.91C90.18,-440.39 98.83,-442.86 107,-445 283.7,-491.34 494.96,-534.81 599.04,-555.45"/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="73.63,-439.6 75.94,-431.94 77.47,-432.41 75.16,-440.06 73.63,-439.6"/>
-<polyline fill="none" stroke="#5b6b7f" points="74.02,-435.54 77.85,-436.7 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="77.46,-440.76 79.77,-433.1 81.3,-433.56 78.99,-441.22 77.46,-440.76"/>
-<polyline fill="none" stroke="#5b6b7f" points="77.85,-436.7 81.68,-437.85 "/>
-<polygon fill="#5b6b7f" stroke="#5b6b7f" points="605.45,-556.72 612.6,-561.8 609.38,-557.5 613.3,-558.27 613.3,-558.27 613.3,-558.27 609.38,-557.5 614,-554.74 605.45,-556.72 605.45,-556.72"/>
-<ellipse fill="none" stroke="#5b6b7f" cx="602.31" cy="-556.1" rx="3.2" ry="3.2"/>
+<path fill="none" stroke="#5b6b7f" d="M81.91,-441.49C90.22,-443.74 98.86,-446 107,-448 284.21,-491.47 495.25,-534.65 599.16,-555.35"/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="73.78,-443.41 75.9,-435.7 77.44,-436.12 75.33,-443.84 73.78,-443.41"/>
+<polyline fill="none" stroke="#5b6b7f" points="74.07,-439.34 77.93,-440.4 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="77.64,-444.47 79.75,-436.75 81.3,-437.17 79.19,-444.89 77.64,-444.47"/>
+<polyline fill="none" stroke="#5b6b7f" points="77.93,-440.4 81.78,-441.46 "/>
+<polygon fill="#5b6b7f" stroke="#5b6b7f" points="605.55,-556.62 612.7,-561.71 609.48,-557.4 613.4,-558.18 613.4,-558.18 613.4,-558.18 609.48,-557.4 614.1,-554.65 605.55,-556.62 605.55,-556.62"/>
+<ellipse fill="none" stroke="#5b6b7f" cx="602.41" cy="-556" rx="3.2" ry="3.2"/>
 <text text-anchor="middle" x="330.5" y="-503.6" font-family="Liberation Sans" font-size="8.00">receives</text>
 </g>
 <!-- categories&#45;&gt;complaints -->
