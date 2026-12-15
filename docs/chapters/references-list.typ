@@ -22,6 +22,6 @@
 + F. Shama, A. Aziz and L. B. M. Deya, "CitySolution: A complaining task distributive mobile application for smart city corporation using deep learning," _SoftwareX_, 2024, doi: 10.1016/j.softx.2024.101829.
 + N. A. Dahri and M. Mohd Yusof, "Online damage complaint management system for Kolej Kediaman Tun Fatimah," _Appl. Inf. Technol. Comput. Sci._, vol. 5, no. 2, pp. 1316–1330, 2024.
 + X. Li, Q. Shu, C. Kong, J. Wang, G. Li, X. Fang, X. Lou and G. Yu, "An intelligent system for classifying patient complaints using machine learning and natural language processing: Development and validation study," _J. Med. Internet Res._, vol. 27, e55721, Jan. 2025, doi: 10.2196/55721.
-+ All India Council for Technical Education, "AICTE (Redressal of Grievance of Students) Regulations, 2019," F.No. 1-101/PGRC/AICTE/Regulation/2019, New Delhi, India, Nov. 7, 2019.
-+ University Grants Commission, "University Grants Commission (Redressal of Grievances of Students) Regulations, 2023," New Delhi, India, Apr. 11, 2023.
++ All India Council for Technical Education, "All India Council for Technical Education (Redressal of Grievance of Students) Regulations, 2019," F.No. 1-101/PGRC/AICTE/Regulation/2019, Nov. 7, 2019, _Gazette of India, Extraordinary_, Part III, Sec. 4, no. 410, New Delhi, India, Nov. 19, 2019.
++ University Grants Commission, "University Grants Commission (Redressal of Grievances of Students) Regulations, 2023," F.1-13/2022 (CPP-II), _Gazette of India, Extraordinary_, Part III, Sec. 4, no. 233, New Delhi, India, Apr. 11, 2023.
 + J. Brooke, "SUS: A 'quick and dirty' usability scale," in _Usability Evaluation in Industry_, P. W. Jordan, B. Thomas, B. A. Weerdmeester and I. L. McClelland, Eds. London, U.K.: Taylor & Francis, 1996, pp. 189–194.

@@ -16,12 +16,12 @@ The 21 papers in Chapter 2 include complaint systems built for colleges, univers
   text(size: 10pt, table(
     columns: (1fr, 1.6fr),
     table.header([*Requirement*], [*Evidence*]),
-    [Online submission, unique complaint ID and status tracking (FR-6, FR-9, FR-11, FR-12)], [Web portals that replaced manual handling were faster and more accurate [5]; Indian portals let students track each grievance [7], [15]; hostel students report and track damage online [20]. Required by AICTE [22].],
+    [Online submission, unique complaint ID and status tracking (FR-6, FR-9, FR-11, FR-12)], [Web portals that replaced manual handling were faster and more accurate [5]; Indian portals let students track each grievance [7], [15]; hostel students report and track damage online [20]. Required by AICTE and UGC [22], [23].],
     [Routing to the responsible staff member by category (FR-21, FR-22)], [Grievances are sent to the right authority [7], [15]. Automatic classification [14], [21] is left as future scope.],
     [Attachments and photos (FR-7)], [Document upload [12]; photo complaints [19].],
     [Notifications at every change (FR-26, FR-27)], [An Android app with push notifications replaced paper forms and email [2].],
-    [Deadlines and automatic escalation (BR-3, FR-28)], [Only 44.9% of IGNOU learners said the online portal solved grievances in reasonable time, though 67.4% found it effective [8]. Few systems measure resolution time (Chapter 2). AICTE sets a 15-day limit for referring a complaint to the grievance committee [22].],
-    [Anonymous complaints and special handling of harassment (FR-8, BR-4, BR-5)], [Anonymous reporting and tamper-proof records protect complainants' identities [13], [17]. Harassment is within the scope of the UGC grievance committees [23].],
+    [Deadlines and automatic escalation (BR-3, FR-28)], [Only 44.9% of IGNOU learners said the online portal solved grievances in reasonable time, though 67.4% found it effective [8]. Few systems measure resolution time (Chapter 2). AICTE and UGC set a 15-day limit for referring a complaint to the grievance committee [22], [23].],
+    [Anonymous complaints and special handling of harassment (FR-8, BR-4, BR-5)], [Anonymous reporting and tamper-proof records protect complainants' identities [13], [17]. Harassment and victimisation of a student are grievances under both regulations [22], [23].],
     [Remark on resolution and a rating by the student (BR-6, FR-14)], [Fair process, outcome and treatment drive student satisfaction [16].],
     [Visible progress (status timeline, FR-12)], [A college complaint system added a progress bar and other game elements to keep students engaged [11].],
     [Dashboard and reports (FR-30 to FR-32)], [Evaluation studies measure effectiveness and delays [8], [9]; a verbal process records neither.],
@@ -33,10 +33,12 @@ The 21 papers in Chapter 2 include complaint systems built for colleges, univers
 
 Two national regulations set out how institutes must handle student grievances.
 
-- *AICTE (Redressal of Grievance of Students) Regulations, 2019* [22] apply to AICTE-approved technical institutes. They require each institute to provide an online portal where an aggrieved student can submit a grievance, and to refer each complaint received on the portal to the Student Grievance Redressal Committee within 15 days.
-- *UGC (Redressal of Grievances of Students) Regulations, 2023* [23] require higher education institutions to set up Students Grievance Redressal Committees, with an ombudsperson above them. They cover matters such as admissions, fees, examinations and harassment.
+- *AICTE (Redressal of Grievance of Students) Regulations, 2019* [22] apply to AICTE-approved technical institutes. Each institute must have an online portal where an aggrieved student can submit a grievance, and must refer each complaint received on the portal to its Student Grievance Redressal Committee (SGRC), with its comments, within 15 days (clause 8). The committee is chaired by the principal and must report to the institute and the student within 15 days of receiving the complaint; a student who disagrees can appeal to an ombudsperson within 15 days, who should resolve it within 30 days (clauses 5 to 7).
+- *UGC (Redressal of Grievances of Students) Regulations, 2023* [23] apply to all higher education institutions under the University Grants Commission and replace its 2019 regulations. They contain the same online-portal and 15-day referral rules (clause 8), require every institution to set up as many SGRCs as it needs, which report preferably within 15 working days, and require each university to appoint an ombudsperson who hears appeals against their decisions (clauses 5 and 6).
 
-CampusVoice serves as the online portal required by AICTE. Its deadlines (2 to 7 days, BR-3) and daily escalation (FR-28) mean that a complaint staff have not resolved reaches the grievance cell well within the 15-day limit. The grievance cell is represented by the admin role.
+Both regulations define a grievance by the same list, which includes admission irregularities, excess fees and delayed refunds, delays in examinations or results, unfair evaluation, missing student amenities, discrimination, and harassment or victimisation of a student (clause 2 of the AICTE and clause 3 of the UGC regulations). The details above were checked against the texts as published in the Gazette of India.
+
+CampusVoice serves as the online portal both regulations require, and the complaint categories of §3.4 cover the grievances they list. Its deadlines (2 to 7 days, BR-3) and daily escalation (FR-28) mean that a complaint staff have not resolved reaches the grievance cell well within the 15-day limit for referral. The grievance cell, which plays the part of the SGRC, is represented by the admin role; appeals to the ombudsperson take place outside the system.
 
 === Existing Process
 

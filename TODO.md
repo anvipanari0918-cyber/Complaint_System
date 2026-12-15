@@ -1,11 +1,11 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-15 · **Current phase:** 7: Testing & deployment. Automated testing, security check, performance test and Docker deployment done (121 API tests and 44 browser tests pass; NFR-3 met). Waiting on the team: user acceptance testing and a hosting account. Other open items: check of the AICTE/UGC citations (team to upload the two PDFs), M1/M2/M3 approvals
+**Last updated:** 2026-12-15 · **Current phase:** 7: Testing & deployment. Automated testing, security check, performance test and Docker deployment done (121 API tests and 44 browser tests pass; NFR-3 met). Waiting on the team: user acceptance testing and a hosting account. Other open items: M1/M2/M3 approvals
 
 | Phase | Done / Total |
 | --- | --- |
 | 1. Ideation & literature review | 9 / 10 |
-| 2. Requirements & analysis | 9 / 12 |
+| 2. Requirements & analysis | 10 / 12 |
 | 3. System design | 8 / 9 |
 | 4. Setup & backend core | 11 / 12 |
 | 5. Frontend & user modules | 12 / 12 |
@@ -41,7 +41,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Compare tech stacks and recommend one (report §3.9)
 - [x] Define hardware and software requirements (report §3.10) and compile the standalone SRS (`docs/srs.pdf`)
 - [ ] Team confirms the tech stack (React + Node.js/Express + MySQL) and the business-rule choices BR-3 and BR-5
-- [ ] *(Team)* Check the AICTE 2019 and UGC 2023 citations (references 22 and 23, report §3.1.2) against the official PDFs; they could not be opened from the build environment
+- [x] Check the AICTE 2019 and UGC 2023 citations (references 22 and 23, report §3.1.2) against the Gazette of India PDFs supplied by the team (2026-12-15): all facts confirmed; Gazette details and clause numbers added
 - [ ] Get the SRS approved by the guide (Milestone M2)
 
 ## Phase 3: System design (2026-12-28 → 2027-01-10)
