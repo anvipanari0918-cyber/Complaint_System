@@ -25,6 +25,8 @@ Students submit complaints online, track their status and get updates from the c
 | `src/frontend/` | Web app: React + Vite + Tailwind (Phase 5); see `src/frontend/README.md` |
 | `docs/figures/screens/` | Screenshots for report §5.3 (demo data) |
 | `docs/test-results/` | Raw load-test and page-timing results used in report §6.6 (real runs only) |
+| `docs/viva-prep.md` | Viva questions and answers, live demo plan |
+| `docs/demo/` | Demo video (demonstration data); re-record with `node scripts/demo-video.js` in `src/frontend/` |
 | `uat/` | User acceptance testing kit: plan, questionnaire, observation sheet, `score.js` (report §6.5) |
 | `Dockerfile`, `docker-compose.yml`, `.env.production.example`, `DEPLOY.md` | Production build and deployment (report §5.6, §6.8) |
 

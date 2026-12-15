@@ -46,6 +46,7 @@ to `test-mail/`, where the tests read them and follow their links.
 
 ```bash
 node scripts/smoke-live.js https://SITE ADMIN_EMAIL ADMIN_PASSWORD          # full journey, fails on console errors
+node scripts/demo-video.js [site] [folder]                                 # records the demo video (dev servers running, demo seed)
 node scripts/page-timing.js https://SITE STUDENT_EMAIL STUDENT_PASSWORD out.json   # page load times (NFR-3)
 ```
 

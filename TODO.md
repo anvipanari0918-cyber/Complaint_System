@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-15 · **Current phase:** 7: Testing & deployment. Automated testing, security check, performance test and Docker deployment done (121 API tests and 44 browser tests pass; NFR-3 met). Waiting on the team: user acceptance testing and a hosting account. Other open items: M1/M2/M3 approvals
+**Last updated:** 2026-12-15 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
 
 | Phase | Done / Total |
 | --- | --- |
@@ -11,7 +11,7 @@
 | 5. Frontend & user modules | 12 / 12 |
 | 6. Advanced features | 12 / 12 |
 | 7. Testing & deployment | 10 / 13 |
-| 8. Report & presentation | 0 / 9 |
+| 8. Report & presentation | 7 / 10 |
 
 How to use: tick a box when the task is done, update the counts above, and update the
 matching report chapter in `docs/chapters/`.
@@ -120,12 +120,13 @@ matching report chapter in `docs/chapters/`.
 
 ## Phase 8: Report & presentation (2027-03-22 → 2027-04-04)
 
-- [ ] Fill results and screenshots (Chapter 7)
-- [ ] Write conclusion and future scope (Chapter 8)
-- [ ] Write abstract (final version)
-- [ ] Certificate, declaration and acknowledgement pages
-- [ ] Proofread and check formatting against college guidelines
-- [ ] Compile final PDF
-- [ ] Presentation slides
-- [ ] Demo video
-- [ ] Viva preparation: likely questions and answers
+- [x] Fill results and screenshots (Chapter 7): test summary, NFR evidence, comparison with the literature (pilot figures wait for UAT)
+- [x] Write conclusion, limitations and future scope (Chapter 8; SUS score waits for UAT)
+- [x] Write abstract (final version; SUS sentence waits for UAT)
+- [x] Certificate, declaration and acknowledgement pages (acknowledgement drafted with placeholders)
+- [x] User manual (Appendix A)
+- [x] Compile final PDF (`docs/report.pdf`, 86 pages; recompile after the team's details are in)
+- [x] Presentation slides (15 slides, online deck; download as PowerPoint or PDF from the deck)
+- [x] Demo video (`docs/demo/campusvoice-demo.mp4`, 59 s, demonstration data; `src/frontend/scripts/demo-video.js` records it again)
+- [x] Viva preparation: likely questions and answers (`docs/viva-prep.md`)
+- [ ] *(Team)* Proofread against the college's formatting guidelines, fill `docs/project-info.typ`, add UAT results (§6.5, §7.4, Ch 8, abstract), then recompile and submit (Milestone M8)

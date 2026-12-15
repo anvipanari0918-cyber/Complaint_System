@@ -37,7 +37,13 @@ Date:
 // ---------------- Acknowledgement ----------------
 #heading(numbering: none)[Acknowledgement]
 
-#todo[Thank the project guide, head of department, principal, faculty, lab staff, classmates, students who took part in testing, and family.]
+We are grateful to our project guide, #project.guide, #project.guide-designation, for guidance and encouragement at every stage of this project.
+
+We thank the Head of the #project.department and the Principal of #project.college for providing the facilities and the opportunity to carry out this work, and all the faculty members and laboratory staff of the department for their help.
+
+We also thank our classmates, and the students and staff who took part in testing CampusVoice, for their time and honest feedback. Finally, we thank our families for their constant support.
+
+#todo[Check this draft once the names are filled in: add the Head of Department's and Principal's names if your college expects them, and remove the testing sentence if user acceptance testing does not take place.]
 
 // ---------------- Abstract ----------------
 #heading(numbering: none)[Abstract]
@@ -46,7 +52,9 @@ In most colleges, students report complaints about academics, hostels, infrastru
 
 A review of 21 papers published between 2019 and 2025 found that existing college complaint systems rarely combine notifications, escalation, anonymity and feedback; CampusVoice is designed to fill that gap.
 
-#todo[Add the implementation stack and key results (resolution time, usability score) after Phase 7.]
+The system is built as a single-page web application with React, a REST API with Node.js and Express, and a MySQL database, and it is packaged with Docker for deployment. It meets the AICTE 2019 and UGC 2023 requirement of an online grievance portal. All 121 automated API tests and 44 browser tests pass, the pages meet WCAG 2.1 AA accessibility checks, and with 200 users at once the median response time was 55 ms for reading and 247 ms for submitting, with every page loading in under 3 seconds on a slow mobile connection.
+
+#todo[After user acceptance testing: add the System Usability Scale score and one sentence on what students and staff said.]
 
 *Keywords:* complaint management system, grievance redressal, student complaints, web application, status tracking, e-governance in education
 

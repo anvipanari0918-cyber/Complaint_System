@@ -12,7 +12,7 @@ afterAll(() => prisma.$disconnect());
 const DAY = 24 * 60 * 60 * 1000;
 
 describe("POST /complaints", () => {
-  test("returns a code, logs history and auto-assigns to the category's staff (FR-21, BR-1)", async () => {
+  test("returns a code, logs history and auto-assigns to the category's staff (FR-9, FR-21, BR-1)", async () => {
     const c = await fileComplaint(student, cat.id);
     expect(c.code).toMatch(new RegExp(`^CV-${new Date().getFullYear()}-\\d{6}$`));
     expect(c.status).toBe("UNDER_REVIEW");
