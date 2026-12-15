@@ -24,6 +24,9 @@ Students submit complaints online, track their status and get updates from the c
 | `src/backend/` | REST API: Node.js + Express + Prisma (Phase 4); see `src/backend/README.md` |
 | `src/frontend/` | Web app: React + Vite + Tailwind (Phase 5); see `src/frontend/README.md` |
 | `docs/figures/screens/` | Screenshots for report §5.3 (demo data) |
+| `docs/test-results/` | Raw load-test and page-timing results used in report §6.6 (real runs only) |
+| `uat/` | User acceptance testing kit: plan, questionnaire, observation sheet, `score.js` (report §6.5) |
+| `Dockerfile`, `docker-compose.yml`, `.env.production.example`, `DEPLOY.md` | Production build and deployment (report §5.6, §6.8) |
 
 ## Working rules for Claude
 
@@ -121,6 +124,17 @@ change, update the design files and Chapter 4 first, rebuild figures with
 - Every new endpoint or rule gets a test naming its requirement ID. After a run, put the real
   counts in report §6.2 (API) and §6.3 (browser) (never estimate them).
 - `.env` holds secrets and is git-ignored; only `.env.example` and the test-only `.env.test` are committed.
+- `src/db.js` loads `config` first so `NODE_ENV=test` always means the test database; keep it that way. Scripts
+  that touch a database: set `NODE_ENV=test` for the test database, and check with `SELECT DATABASE()` if unsure.
+- Sessions: the JWT carries `ver` = `users.token_version`; password change or reset raises it (other sessions end).
+- Login limit: `makeLoginLimiters()` in `routes/auth.js`, per account+address (10) and per address (100); skipped
+  under `NODE_ENV=test` except in `tests/login-limit.test.js`.
+- Production (Phase 7): `STATIC_DIR` makes the API serve the built web app; gzip is on. `npm run start:prod`
+  applies migrations then starts; `npm run setup:prod` creates categories, deadlines and the first admin (no demo
+  data). Categories and deadlines live in `prisma/config-data.js` (shared with the seed).
+- Performance: `node scripts/load-test.js <site> <admin email> <password> [--rate 100]` only against a test
+  deployment; keep chosen result files in `docs/test-results/` and report them unchanged.
+- Prisma CLI libraries `deepmerge-ts` and `effect` are pinned through `overrides` in `package.json` (npm audit).
 
 ## Frontend (Phase 5)
 
@@ -146,6 +160,9 @@ change, update the design files and Chapter 4 first, rebuild figures with
     pointer-events none, z-0 behind content, placed in empty margins; never over text, buttons or cards
     (check with `node scripts/decor-check.js` in `src/frontend/` against `npm run preview`). Keep them sparse.
   - Hover: `.card-lift` for cards, `.btn-arrow` for arrows in buttons. Line icons only where they add meaning.
+- `e2e/testcases.spec.js` runs the report's test cases (§6.4) through the interface. `scripts/smoke-live.js`
+  checks a deployed site; `scripts/page-timing.js` measures page loads (report §6.6).
+- In tests, wait for the new page's heading before typing after a link click (pages share field labels).
 - Every new page gets an entry in `e2e/a11y.spec.js` (axe must find no serious problems) and, if it has
   a layout of its own, in `e2e/responsive.spec.js`.
 - The brand is the CampusVoice mark in `components/Brand.jsx`; no institute logo or name in the app.

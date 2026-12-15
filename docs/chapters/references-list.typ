@@ -24,3 +24,4 @@
 + X. Li, Q. Shu, C. Kong, J. Wang, G. Li, X. Fang, X. Lou and G. Yu, "An intelligent system for classifying patient complaints using machine learning and natural language processing: Development and validation study," _J. Med. Internet Res._, vol. 27, e55721, Jan. 2025, doi: 10.2196/55721.
 + All India Council for Technical Education, "AICTE (Redressal of Grievance of Students) Regulations, 2019," F.No. 1-101/PGRC/AICTE/Regulation/2019, New Delhi, India, Nov. 7, 2019.
 + University Grants Commission, "University Grants Commission (Redressal of Grievances of Students) Regulations, 2023," New Delhi, India, Apr. 11, 2023.
++ J. Brooke, "SUS: A 'quick and dirty' usability scale," in _Usability Evaluation in Industry_, P. W. Jordan, B. Thomas, B. A. Weerdmeester and I. L. McClelland, Eds. London, U.K.: Taylor & Francis, 1996, pp. 189–194.

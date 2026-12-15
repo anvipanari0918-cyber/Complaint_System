@@ -47,7 +47,7 @@ track their status in real time and receive updates from the college administrat
 | M4: Working backend API | 2027-01-31 | API tests passing |
 | M5: End-to-end complaint flow working | 2027-02-21 | Student files → staff resolves → student sees update |
 | M6: Feature complete | 2027-03-07 | All modules in `TODO.md` ticked |
-| M7: Tested and deployed | 2027-03-21 | Test report, live URL |
+| M7: Tested and deployed | 2027-03-21 | Test report (Chapter 6), live URL; Docker deployment tested locally 2026-12-12 |
 | M8: Final submission | 2027-04-04 | Report PDF, slides, source code |
 
 ## Modules
@@ -116,3 +116,13 @@ track their status in real time and receive updates from the college administrat
 | 2026-12-11 | New design system "Ice Blue + Tangerine": ice blue #D9EEF4, navy #172B46, tangerine #FFB17A, soft white #F7FAF8, muted blue #8AB9C9, sage #DCEFE4, apricot #FBE8D8; status colours Pending tangerine, In progress muted blue, Resolved sage, Rejected #F2C5C5, Closed #E5E7EB; Instrument Serif + Inter; navy navigation; card layouts. Supersedes the powder blue / cream / cherry design | Team brief. All text pairs checked for 4.5:1; tangerine and muted blue used only as fills behind navy text |
 | 2026-12-11 | Extra tokens beyond the brief: secondary text #4A5B73, error text #9B3A2E, Under review tint #FBD2B3, Escalated uses apricot with a #C4682B outline; chart colours #1F74A0 and #C4682B | Needed for readable secondary text and errors; Escalated had no colour in the brief; brief colours too light for chart marks (palette validator) |
 | 2026-12-11 | UI enhancement on top of the Ice Blue + Tangerine design: floating question marks and chat bubbles (CSS keyframes, no library), card icons and hover lift, connected progress tracker, stronger button feedback. Brief's colour values (#DCEFF3, #1B2C49, #FFB77F, #F5F7F4) are within a few shades of the existing tokens, which were kept; blue-grey #8295A9 added for decorations only | Team brief asked to preserve the existing palette; keeping the tokens avoids re-checking every contrast pair |
+| 2026-12-12 | Stayed on Prisma 6.19; the CLI libraries flagged by `npm audit` are pinned to fixed versions with npm `overrides` (`deepmerge-ts` 8.0.2, `effect` 3.22.6). Supersedes the 2026-12-10 "re-check in Phase 7" note | Removes all four high-severity advisories without Prisma 7's configuration changes; migrations and all tests pass |
+| 2026-12-12 | `users.token_version` column, part of the signed token; raised on password change or reset | Ends every other open session after a password change (NFR-4); found as a known gap in Phase 6 |
+| 2026-12-12 | Production: one Docker container (API serves the built web app, gzip on) plus MySQL 8.4; runtime image is `node:22-bookworm` (not `-slim`) because it already has the OpenSSL library Prisma needs | One program to deploy; no system packages to install during the build |
+| 2026-12-12 | Prisma CLI moved from dev to runtime dependencies; `npm run start:prod` applies migrations before starting | Migrations run on the server at start-up (`prisma migrate deploy`, never destructive) |
+| 2026-12-12 | `scripts/setup-production.js` creates categories, deadlines and the first admin from environment variables, with no demo data; categories and deadlines moved to `prisma/config-data.js`, shared with the seed | A real deployment must not contain demo accounts |
+| 2026-12-12 | Report figures: one shared date formatter and single-pass counting in `services/reports.js` | `/reports/summary` blocked the server for 0.6 s and failed NFR-3 under load (report §6.6) |
+| 2026-12-12 | gzip compression (`compression` 1.8.2) for all answers | Pages took 3.5 s on a slow mobile connection; 2.0 s after (NFR-3) |
+| 2026-12-15 | Failed logins limited per account and address (10 / 15 min) plus per address (100 / 15 min), replacing the per-address limit | Students share one campus address; the old limit let a few typos lock everyone out (report §6.2) |
+| 2026-12-15 | `src/db.js` loads `config` before creating the Prisma client | A script that loaded the database first used `.env` instead of `.env.test`; found when a browser test edited the development database |
+| 2026-12-15 | No requirement changes in Phase 7; user acceptance testing (report §6.5) left to the team with the kit in `uat/` | Results must come from real participants |

@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-12 · **Current phase:** 6: Advanced features done (111 API tests and 40 browser tests pass); next is Phase 7 (user acceptance testing, deployment). Website redesigned as an independent product (Ice Blue + Tangerine). Open items: check of the AICTE/UGC citations (team to upload the two PDFs), M1/M2/M3 approvals
+**Last updated:** 2026-12-15 · **Current phase:** 7: Testing & deployment. Automated testing, security check, performance test and Docker deployment done (121 API tests and 44 browser tests pass; NFR-3 met). Waiting on the team: user acceptance testing and a hosting account. Other open items: check of the AICTE/UGC citations (team to upload the two PDFs), M1/M2/M3 approvals
 
 | Phase | Done / Total |
 | --- | --- |
@@ -10,7 +10,7 @@
 | 4. Setup & backend core | 11 / 12 |
 | 5. Frontend & user modules | 12 / 12 |
 | 6. Advanced features | 12 / 12 |
-| 7. Testing & deployment | 1 / 9 |
+| 7. Testing & deployment | 10 / 13 |
 | 8. Report & presentation | 0 / 9 |
 
 How to use: tick a box when the task is done, update the counts above, and update the
@@ -104,14 +104,18 @@ matching report chapter in `docs/chapters/`.
 
 ## Phase 7: Testing & deployment (2027-03-08 → 2027-03-21)
 
-- [ ] Write test cases table (report §6.4)
-- [ ] Unit and API tests passing
-- [x] UI tests with Playwright: journeys, accessibility, phone layout (40 tests; extend in this phase)
-- [ ] User acceptance testing with students and staff (report §6.5); change Chapter 3 for any requirement they find wrong or missing (§3.1.4)
-- [ ] Fix bugs found
-- [ ] Deploy (e.g. Render / Railway + managed MySQL)
-- [ ] Security check: re-run `npm audit`; decide on the Prisma 7 upgrade (see decision log 2026-12-10)
-- [ ] Record test results in report Chapter 6
+- [x] Write test cases table (report §6.4): TC-1 to TC-12
+- [x] Unit and API tests passing (121/121, coverage 95.3% of statements)
+- [x] UI tests with Playwright: journeys, accessibility, phone layout, test cases through the interface (44/44)
+- [x] Run the test cases through the user interface (`e2e/testcases.spec.js`; TC-11 and TC-12 at API and load level)
+- [x] Fix bugs found: old sessions after password change, campus-wide login lockout, slow report figures, uncompressed pages, unclear category message, scripts using the wrong database
+- [x] Security check: `npm audit` (Prisma CLI libraries pinned to fixed versions; Prisma 7 not needed), headers, sessions, login limit (report §6.7)
+- [x] Performance test, 200 users and page loading (NFR-3, report §6.6; raw results in `docs/test-results/`)
+- [x] Docker image, docker-compose, first-time setup script, `DEPLOY.md`; tested locally with the smoke test (report §5.6, §6.8)
+- [x] User acceptance testing kit: plan, tasks, questionnaire, observation sheet, scoring script (`uat/`)
+- [x] Record test results in report Chapter 6
+- [ ] *(Team)* Run user acceptance testing with 6–10 students, 2–3 staff and 1 admin (`uat/UAT-PLAN.md`); send the results for report §6.5; change Chapter 3 for any requirement they find wrong or missing (§3.1.4)
+- [ ] *(Team)* Choose a host and create the account (`DEPLOY.md`: own server with Docker, or Railway); then deploy, run `scripts/smoke-live.js` against it, and put the address in report §5.6
 - [ ] Milestone M7: tested and deployed
 
 ## Phase 8: Report & presentation (2027-03-22 → 2027-04-04)

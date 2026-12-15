@@ -181,6 +181,8 @@ test("the admin changes the deadlines for new complaints (FR-24)", async ({ page
 test("a student who forgot the password resets it from the emailed link (FR-4)", async ({ page }) => {
   await page.goto("/login");
   await page.getByRole("link", { name: "Forgot your password?" }).click();
+  // Wait for the new page: the login page has a field with the same label.
+  await expect(page.getByRole("heading", { level: 1, name: "Forgot your password?" })).toBeVisible();
   await page.getByLabel("College email").fill("asha.e2e@college.edu");
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText(/a reset link is on its way/)).toBeVisible();

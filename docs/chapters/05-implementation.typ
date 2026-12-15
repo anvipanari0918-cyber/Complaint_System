@@ -63,9 +63,9 @@ The seed script (`prisma/seed.js`) adds the configuration the system needs to wo
 
 Students register with their name, college email, roll number, department and password (FR-1). The server always creates a student account, even if the request asks for another role; staff and admin accounts are created only by an admin (FR-2). An optional setting limits registration to the college's email domain. Passwords must have at least 8 characters with a letter and a number, and are stored only as bcrypt hashes (NFR-4).
 
-Login returns a JSON Web Token valid for 24 hours. The same error message is returned for an unknown email and a wrong password, so the login form cannot be used to find out who has an account. Failed login attempts are limited to 10 per 15 minutes from one address. Successful logins are not counted, because many students reach the server through the same campus internet address and must not lock each other out.
+Login returns a JSON Web Token valid for 24 hours. The same error message is returned for an unknown email and a wrong password, so the login form cannot be used to find out who has an account. Failed login attempts are limited to 10 per 15 minutes for one account from one address, and to 100 per 15 minutes from one address in total. Successful logins are not counted, and failures are not counted per address alone, because many students reach the server through the same campus internet address and must not lock each other out (§6.2).
 
-Every protected request passes through the `authenticate` middleware, which checks the token and then reloads the user from the database. A user deactivated by an admin is therefore locked out at once, even if their token has not expired. A second middleware, `requireRole`, restricts an endpoint to given roles.
+Every protected request passes through the `authenticate` middleware, which checks the token and then reloads the user from the database. A user deactivated by an admin is therefore locked out at once, even if their token has not expired. The token also carries the account's token version; changing or resetting the password raises it, so every older session stops working, while the person who changed the password receives a new token and stays logged in. A second middleware, `requireRole`, restricts an endpoint to given roles.
 
 === Complaint API
 
@@ -122,7 +122,7 @@ All errors are returned in the format of §4.8: an HTTP status and a JSON object
 
 === Not Yet Implemented
 
-Only deployment remains (Phase 7, §5.6). The features first planned for Phase 6 are described in §5.4 and §5.5.
+Nothing from the requirements is left unbuilt. The features first planned for Phase 6 are described in §5.4 and §5.5, and deployment in §5.6.
 
 == Frontend
 
@@ -319,4 +319,11 @@ The grievance cell sets the deadline in days for each priority on the Categories
 #figure(image("../figures/screens/admin-deadlines.png", width: 100%), caption: [Deadline settings]) <fig:screen-deadlines>
 
 == Deployment
-#todo[Hosting platform, environment configuration, live URL.]
+
+In production the API server also serves the built web app, so the whole system is one program and one database. `npm run build` turns the React code into static files with content-hashed names; when `STATIC_DIR` points to them, Express sends them with a one-year cache (their names change whenever their content does) and answers every other address outside `/api` with `index.html`, so the React router can show the page. All answers are gzip-compressed, which cut a page from about 530 KB to about 200 KB (§6.6).
+
+The `Dockerfile` builds this in two stages: the first builds the web app, the second installs only the server's production packages and copies the built files in. The container runs as an unprivileged user, applies any new database migrations when it starts (they only add, never delete), and reports its health through `/api/v1/health`. `docker-compose.yml` starts it together with MySQL 8.4, keeping the database and the uploaded files in volumes that survive restarts and updates.
+
+All settings come from environment variables, listed with comments in `.env.production.example`: the database address, the signing secret (at least 32 characters, or the server refuses to start), the public address used in email links, the mail server, and whether email confirmation and a college email domain are required. A first-time setup script (`npm run setup:prod`) creates the complaint categories, the deadlines and the first grievance-cell admin, without any demo data, and changes nothing when run again. The steps for a college server and for a hosting platform are in `DEPLOY.md`.
+
+#todo[Hosting platform and live address, once the team has chosen and set up a host (`DEPLOY.md`, Option A or B).]

@@ -40,6 +40,14 @@ to `test-mail/`, where the tests read them and follow their links.
 | `e2e/journey.spec.js` | Register and confirm email, raise a complaint with a photo, staff resolves it, student is notified; anonymity; assignment; access control; rating; reports and CSV/PDF downloads; deadlines; password reset |
 | `e2e/a11y.spec.js` | axe-core (WCAG 2.1 A/AA) on 17 pages; background decorations (hidden, not clickable, still under reduced motion); skip link, focus outline, keyboard use of the notification panel |
 | `e2e/responsive.spec.js` | Phone-sized screen: no sideways scrolling, mobile menu |
+| `e2e/testcases.spec.js` | Report test cases through the interface: missing category (TC-2), wrong file types (TC-9), escalation (TC-4), password change signs out other sessions (TC-10) |
+
+## Checking a deployed site
+
+```bash
+node scripts/smoke-live.js https://SITE ADMIN_EMAIL ADMIN_PASSWORD          # full journey, fails on console errors
+node scripts/page-timing.js https://SITE STUDENT_EMAIL STUDENT_PASSWORD out.json   # page load times (NFR-3)
+```
 
 ## Layout
 
