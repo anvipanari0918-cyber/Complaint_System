@@ -93,6 +93,7 @@
   set table(inset: 6pt, stroke: 0.5pt, align: left + top)
   show figure.where(kind: table): set block(breakable: true)
   show figure.where(kind: table): set figure.caption(position: top)
+  show figure.caption.where(kind: table): it => block(sticky: true, width: 100%, it)
   show table: set text(size: 10.5pt)
   show table: set par(justify: false)
 

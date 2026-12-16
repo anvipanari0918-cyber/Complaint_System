@@ -44,7 +44,7 @@ To test the first item of the future scope, SVM classifiers were trained to sugg
 
 *Method (version 1).* Each complaint is turned into TF-IDF features of words, word pairs and character fragments (which cope with spelling mistakes), and classified with a linear SVM with class weights balanced for the rare classes, using library defaults. Two baselines are used: always choosing the most common class, and Naive Bayes. Results come from 5-fold cross-validation grouped by paraphrase group, and from the dataset's own test split of 59 complaints.
 
-*Method (version 2).* TF-IDF only matches words that appear in training, so "results not published" and "marks not declared" look unrelated to it. Version 2 replaces the TF-IDF features with sentence embeddings from a pre-trained multilingual model, paraphrase-multilingual-MiniLM-L12-v2 [26], which places sentences with similar meaning close together, in English and in about fifty other languages including Hindi and Marathi. The SVM's kernel (linear or RBF) and its C setting are chosen by a 4-fold grouped cross-validation inside the training data only, so the data each model is scored on never influences its settings (nested cross-validation).
+*Method (version 2).* TF-IDF only matches words that appear in training, so "results not published" and "marks not declared" look unrelated to it. Version 2 replaces the TF-IDF features with sentence embeddings from a pre-trained multilingual model, paraphrase-multilingual-MiniLM-L12-v2 [26], which places sentences with similar meaning close together. It was the best of the three pre-trained models tried. The SVM's kernel (linear or RBF) and its C setting are chosen by a 4-fold grouped cross-validation inside the training data only, so the data each model is scored on never influences its settings (nested cross-validation).
 
 The model was chosen in a separate experiment (`ml/improve_svm.py`) that compared six variants on the same 15 folds: 5-fold cross-validation stratified by label and grouped by paraphrase group, repeated with 3 different shuffles. The variants were version 1, version 1 with tuned settings, three sentence-embedding models, and TF-IDF and embeddings combined (@tab:svm-improve). Tuning version 1's settings gained almost nothing. Sentence embeddings helped the category and department tasks clearly and the severity task not at all, so version 2 is used for category and department and severity keeps version 1.
 
@@ -84,8 +84,43 @@ The model was chosen in a separate experiment (`ml/improve_svm.py`) that compare
   caption: [SVM complaint classifiers against the baselines on the first evaluation: the original 5 grouped folds and the dataset's test split (run 2026-12-16, scikit-learn 1.10). The model in bold is the one used for each task.],
 ) <tab:svm>
 
-On the 15 folds of @tab:svm-improve, version 2 raised category accuracy from 75% to 83% and department accuracy from 73% to 80%, and it beat version 1 on 14 of the 15 folds for both tasks. On the original five folds (@tab:svm) the gain is smaller: 72% to 76% for the category and 67% to 75% for the department. On the 59-complaint test split, version 2 got one category and two departments fewer right than version 1. That split is too small to separate the two versions: one complaint is 1.7 percentage points. The 15-fold comparison is the more reliable one because it scores every complaint three times in different folds, and the cross-validation figures are a better guide than the test split, which happened to be easy. One caution applies: version 2 was chosen after comparing six variants on these 332 complaints, so its figures are slightly optimistic. The true check will be CampusVoice's own complaints.
+On the 15 folds of @tab:svm-improve, version 2 raised category accuracy from 75% to 83% and department accuracy from 73% to 80%, and it beat version 1 on 14 of the 15 folds for both tasks. On the original five folds (@tab:svm) the gain is smaller: 72% to 76% for the category and 67% to 75% for the department. On the 59-complaint test split, version 2 got one category and two departments fewer right than version 1. That split is too small to separate the two versions: one complaint is 1.7 percentage points. The 15-fold comparison is the more reliable one because it scores every complaint three times in different folds, and the cross-validation figures are a better guide than the test split, which happened to be easy. Version 2 was chosen after comparing variants on these same 332 complaints, which could make its figures optimistic. To measure this, a second round (@tab:svm-round2) let the inner cross-validation choose everything by itself (the features from all candidates, the kernel and C) inside each training part, so the 15 scored folds influence no choice at all. This automatic procedure scored 82% for the category and 80% for the department, against 83% and 80% for version 2, so the optimism is under one percentage point. The same round tried two larger combinations (all three embedding models side by side, and TF-IDF with them); neither beat version 2 by more than the noise, so the simpler version 2 is kept.
 
-Version 2 fixes the most visible weakness of version 1: "Exam results for 3rd semester are not published yet" was sent to Maintenance by version 1 and goes to Examination with version 2. Severity remains the hardest task, as Jin and Aletras [10] also found, and no variant tried improved it; it depends on details such as how long a problem has lasted, which a short text often leaves out. Rare departments with three to eight examples (Canteen, Registrar, Examination) are still learned poorly. Because the embedding model is multilingual, version 2 also accepts complaints in Hindi or Marathi, but it was trained only on English complaints and has not been tested on other languages.
+#figure(
+  table(
+    columns: (auto, 1.8fr, 1fr, 1fr),
+    table.header([*Task*], [*Variant*], [*Accuracy*], [*Macro F1*]),
+    table.cell(rowspan: 4)[Category], [SVM v2 (multilingual embeddings)], [0.83 ± 0.08], [0.78 ± 0.10],
+    [Three embedding models side by side], [0.83 ± 0.09], [0.79 ± 0.10],
+    [TF-IDF and three embedding models], [0.84 ± 0.08], [0.78 ± 0.09],
+    [*Automatic selection (no selection bias)*], [*0.82 ± 0.09*], [*0.77 ± 0.10*],
+    table.cell(rowspan: 4)[Department], [SVM v2 (multilingual embeddings)], [0.80 ± 0.06], [0.66 ± 0.11],
+    [Three embedding models side by side], [0.79 ± 0.06], [0.65 ± 0.11],
+    [TF-IDF and three embedding models], [0.80 ± 0.06], [0.65 ± 0.11],
+    [*Automatic selection (no selection bias)*], [*0.80 ± 0.07*], [*0.65 ± 0.11*],
+    table.cell(rowspan: 2)[Severity], [SVM v1 (TF-IDF)], [0.67 ± 0.09], [0.59 ± 0.10],
+    [*Automatic selection (no selection bias)*], [*0.61 ± 0.10*], [*0.53 ± 0.10*],
+  ),
+  caption: [Second round: larger combinations and automatic selection, on the same 15 grouped folds (run 2026-12-16)],
+) <tab:svm-round2>
+
+For severity, automatic selection did worse than version 1 (61% against 67%): the inner cross-validation picked a different setup in almost every fold, a sign that 332 complaints are too few to choose reliably for this task. Severity therefore keeps version 1, with its fixed settings.
+
+*Suggesting only when sure.* An SVM gives each class a score, and the gap between the best and second-best score shows how sure it is. On the 15 folds, when only the most confident three-quarters of each fold's complaints were counted, category accuracy rose from 82% to 92% and department accuracy from 80% to 90%; for the most confident half it was 98% and 96%. Each saved model therefore stores a threshold, set from cross-validation on its training data so that it makes a suggestion for about three-quarters of complaints, and answers "not sure" otherwise. Measured honestly, with the threshold set on the training part only (@tab:svm-sure), the fixed threshold works less well than this ranking: on the five folds the category model made a suggestion for 84% of complaints and was right 82% of the time, against 36% for the complaints it was not sure about. The department model made a suggestion for 66% and was right 89% of the time.
+
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr),
+    table.header([*Task (model)*], [*Complaints with a suggestion*], [*Accuracy of suggestions*], [*Accuracy when "not sure"*]),
+    [Category (v2)], [84%], [0.82], [0.36],
+    [Department (v2)], [66%], [0.89], [0.50],
+    [Severity (v1)], [75%], [0.69], [0.36],
+  ),
+  caption: [Suggestions only when the model is sure: threshold set on the training part, mean over the original 5 grouped folds (run 2026-12-16)],
+) <tab:svm-sure>
+
+*Checks.* Twelve automated tests (`ml/tests`, pytest) check that the saved models load with their thresholds, return only known labels, refuse empty or wordless text, give the same answer for the same text, and give the obvious answer for three plain complaints written for the tests; they also check that the final models beat both baselines. All twelve pass.
+
+Version 2 fixes the most visible weakness of version 1: "Exam results for 3rd semester are not published yet" was sent to Maintenance by version 1 and goes to Examination with version 2. Severity remains the hardest task, as Jin and Aletras [10] also found, and no variant tried improved it; it depends on details such as how long a problem has lasted, which a short text often leaves out. Rare departments with three to eight examples (Canteen, Registrar, Examination) are still learned poorly.
 
 These results support the plan in the future scope, with two conditions. First, the model should only suggest a category, which the student or staff confirm, since about one complaint in six would still get the wrong category. Second, the dataset's categories differ from CampusVoice's ten, and its students are from one university outside India, so a model for CampusVoice must be retrained on CampusVoice's own complaints. The system already records both the category the student chose and the category a complaint ended in after forwarding, so a term of real use will provide labelled training data.

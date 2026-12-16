@@ -20,7 +20,8 @@ The data is not stored in this repository: `download_data.py` fetches the pinned
 pip install -r requirements.txt   # includes PyTorch and sentence-transformers for v2 (CPU is enough)
 python download_data.py
 python train_svm.py              # about 30 seconds; writes results/ and model/
-python improve_svm.py            # optional: the variant comparison behind v2 (about 3 minutes on 4 CPUs)
+python improve_svm.py            # optional: the variant comparison behind v2 (about 11 minutes on 4 CPUs)
+python -m pytest tests           # 12 checks that the saved models work properly
 python predict.py "The WiFi in the computer lab has not worked for a week"
 ```
 
@@ -50,6 +51,20 @@ local cache; `features.py` pins its revision.
 | Department | 0.73 → 0.80 | 0.58 → 0.66 | 14 of 15 |
 | Severity | no variant beat v1 (0.67 / 0.59) | | |
 
+Automatic selection (the inner cross-validation picks features, kernel and C itself, so no selection bias) scores
+0.82 for category and 0.80 for department, so v2's figures are less than one point optimistic. Larger combinations
+(three embedding models together, with or without TF-IDF) did not beat v2 by more than the noise.
+
+**Suggest only when sure.** Each saved model holds a threshold on the gap between its best and second-best class
+score, set by cross-validation on the training data to keep about 75% of complaints. `predict.py` prints
+"not sure: choose by hand" below it. With the threshold set on the training part only (5 grouped folds):
+
+| Task | Complaints with a suggestion | Accuracy of suggestions | Accuracy when "not sure" |
+| --- | --- | --- | --- |
+| Category (v2) | 84% | 0.82 | 0.36 |
+| Department (v2) | 66% | 0.89 | 0.50 |
+| Severity (v1) | 75% | 0.69 | 0.36 |
+
 On the 59-complaint test split v2 gets one category and two departments fewer right than v1; that split is too
 small to tell them apart. v2 was chosen after comparing six variants on these same 332 complaints, so its figures
 are slightly optimistic: the real check is CampusVoice's own complaints.
@@ -60,5 +75,4 @@ are slightly optimistic: the real check is CampusVoice's own complaints.
 - The dataset's categories are not CampusVoice's ten categories, and the students are from one university
   outside India. A model for CampusVoice must be retrained on its own complaints (category chosen by the
   student and the final category after forwarding).
-- Trained on English only. The v2 embedding model is multilingual, so it accepts Hindi or Marathi text, but
-  that has not been tested.
+- English only.

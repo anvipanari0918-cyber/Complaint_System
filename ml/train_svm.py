@@ -23,6 +23,8 @@ Two SVM versions are reported:
           332 complaints, so these figures carry a small selection bias (report §8.4).
 
 Usage:  python train_svm.py [data folder]   (default: ./data, filled by download_data.py)
+Each saved model also holds a confidence threshold: predict.py makes a suggestion only when the
+model is about as sure as on its 75% most confident training complaints, and otherwise says "not sure".
 Writes results/metrics.json, results/report.md and model/svm_<task>.joblib.
 """
 import json
@@ -91,6 +93,33 @@ def fit_model(make, X, y, groups):
     return model.fit(X, y, groups) if isinstance(model, TunedSVM) else model.fit(X, y)
 
 
+KEEP = 0.75  # the model makes a suggestion for the 75% of complaints it is most sure about
+
+
+def gaps(model, X):
+    """How sure the model is: gap between the best and second-best class score."""
+    d = np.sort(model.decision_function(list(X)), axis=1)
+    return d[:, -1] - d[:, -2]
+
+
+def threshold(make, X, y, groups):
+    """Gap above which a suggestion is made, set from out-of-fold predictions on the training data only."""
+    oof = []
+    for tr, te in GroupKFold(4).split(X, groups=groups):
+        m = fit_model(make, X.iloc[tr], y.iloc[tr], groups.iloc[tr])
+        oof.extend(gaps(m, X.iloc[te]))
+    return float(np.quantile(oof, 1 - KEEP))
+
+
+def confident(make, model, X_tr, y_tr, g_tr, X_te, y_te):
+    """Coverage and accuracy of suggestions when the threshold is set on the training part only."""
+    thr = threshold(make, X_tr, y_tr, g_tr)
+    sure = gaps(model, X_te) >= thr
+    right = model.predict(list(X_te)) == np.asarray(y_te)
+    return {"coverage": float(sure.mean()), "accuracy_sure": float(right[sure].mean()) if sure.any() else None,
+            "accuracy_unsure": float(right[~sure].mean()) if (~sure).any() else None}
+
+
 def score(y_true, y_pred):
     return {"accuracy": accuracy_score(y_true, y_pred),
             "macro_f1": f1_score(y_true, y_pred, average="macro", zero_division=0)}
@@ -118,10 +147,17 @@ def main():
             m = fit_model(make, train[TEXT], train[column], train[GROUP])
             pred = m.predict(test[TEXT])
             split = score(test[column], pred)
-            folds = []
+            if name == final:
+                res["confidence_split"] = confident(make, m, train[TEXT], train[column], train[GROUP], test[TEXT], test[column])
+            folds, conf = [], []
             for tr_idx, te_idx in GroupKFold(n_splits=5).split(full, groups=full[GROUP]):
-                fm = fit_model(make, full[TEXT].iloc[tr_idx], full[column].iloc[tr_idx], full[GROUP].iloc[tr_idx])
-                folds.append(score(full[column].iloc[te_idx], fm.predict(full[TEXT].iloc[te_idx])))
+                tr, te = full.iloc[tr_idx], full.iloc[te_idx]
+                fm = fit_model(make, tr[TEXT], tr[column], tr[GROUP])
+                folds.append(score(te[column], fm.predict(te[TEXT])))
+                if name == final:
+                    conf.append(confident(make, fm, tr[TEXT], tr[column], tr[GROUP], te[TEXT], te[column]))
+            if name == final:
+                res["confidence_cv"] = conf
             cv = {k: [f[k] for f in folds] for k in ("accuracy", "macro_f1")}
             res["split"][name], res["cv"][name] = split, cv
             lines.append(f"| {name} | {split['accuracy']:.3f} | {split['macro_f1']:.3f} | "
@@ -132,14 +168,24 @@ def main():
                 res["svm_test_report"] = classification_report(test[column], pred, labels=labels, output_dict=True, zero_division=0)
                 res["svm_test_confusion"] = {"labels": labels, "matrix": confusion_matrix(test[column], pred, labels=labels).tolist()}
                 text_report = classification_report(test[column], pred, labels=labels, zero_division=0)
+        cs, cc = res["confidence_split"], res["confidence_cv"]
+        mean = lambda k: np.mean([c[k] for c in cc if c[k] is not None])
+        f3 = lambda v: "–" if v is None else f"{v:.3f}"
+        lines += ["", f"Suggestions only when sure ({final}; threshold set on training data to keep about {int(KEEP * 100)}%):", "",
+                  "| Evaluation | Complaints with a suggestion | Accuracy of suggestions | Accuracy on the rest |", "| --- | --- | --- | --- |",
+                  f"| Test split | {cs['coverage']:.0%} | {f3(cs['accuracy_sure'])} | {f3(cs['accuracy_unsure'])} |",
+                  f"| 5-fold (mean) | {mean('coverage'):.0%} | {f3(mean('accuracy_sure'))} | {f3(mean('accuracy_unsure'))} |"]
         lines += ["", f"{final} on the test split, per class:", "", "```", text_report.rstrip(), "```", ""]
         out["tasks"][task] = res
 
         # Final model for the prototype: trained on all 332 complaints.
         MODELS.mkdir(exist_ok=True)
-        model = fit_model(models(task)[final], full[TEXT], full[column], full[GROUP])
-        res["final_model"] = {"name": final, "settings": str(model.get_params().get("clf"))}
-        joblib.dump(model, MODELS / f"svm_{task}.joblib")
+        make = models(task)[final]
+        model = fit_model(make, full[TEXT], full[column], full[GROUP])
+        thr = threshold(make, full[TEXT], full[column], full[GROUP])
+        res["final_model"] = {"name": final, "settings": str(model.get_params().get("clf")), "threshold": thr}
+        joblib.dump({"task": task, "model": model, "threshold": thr, "classes": list(model.classes_)},
+                    MODELS / f"svm_{task}.joblib")
 
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "metrics.json").write_text(json.dumps(out, indent=2))

@@ -11,6 +11,13 @@ Dataset: 332 complaints (273 train, 59 test), 186 paraphrase groups. scikit-lear
 | SVM v1 (TF-IDF) | 0.949 | 0.915 | 0.720 ± 0.104 | 0.644 ± 0.144 |
 | SVM v2 (sentence embeddings, tuned) | 0.932 | 0.941 | 0.762 ± 0.055 | 0.661 ± 0.085 |
 
+Suggestions only when sure (SVM v2 (sentence embeddings, tuned); threshold set on training data to keep about 75%):
+
+| Evaluation | Complaints with a suggestion | Accuracy of suggestions | Accuracy on the rest |
+| --- | --- | --- | --- |
+| Test split | 100% | 0.932 | – |
+| 5-fold (mean) | 84% | 0.815 | 0.357 |
+
 SVM v2 (sentence embeddings, tuned) on the test split, per class:
 
 ```
@@ -35,6 +42,13 @@ Infrastructure       1.00      0.86      0.93        29
 | Naive Bayes (baseline) | 0.542 | 0.289 | 0.480 ± 0.121 | 0.242 ± 0.086 |
 | SVM v1 (TF-IDF) | 0.847 | 0.762 | 0.672 ± 0.142 | 0.535 ± 0.154 |
 | SVM v2 (sentence embeddings, tuned) | 0.814 | 0.738 | 0.750 ± 0.071 | 0.577 ± 0.125 |
+
+Suggestions only when sure (SVM v2 (sentence embeddings, tuned); threshold set on training data to keep about 75%):
+
+| Evaluation | Complaints with a suggestion | Accuracy of suggestions | Accuracy on the rest |
+| --- | --- | --- | --- |
+| Test split | 78% | 0.913 | 0.462 |
+| 5-fold (mean) | 66% | 0.888 | 0.497 |
 
 SVM v2 (sentence embeddings, tuned) on the test split, per class:
 
@@ -65,6 +79,13 @@ Transport & Parking       1.00      1.00      1.00         4
 | Majority class (baseline) | 0.186 | 0.079 | 0.253 ± 0.042 | 0.101 ± 0.013 |
 | Naive Bayes (baseline) | 0.644 | 0.504 | 0.543 ± 0.085 | 0.426 ± 0.063 |
 | SVM v1 (TF-IDF) | 0.746 | 0.590 | 0.600 ± 0.077 | 0.512 ± 0.088 |
+
+Suggestions only when sure (SVM v1 (TF-IDF); threshold set on training data to keep about 75%):
+
+| Evaluation | Complaints with a suggestion | Accuracy of suggestions | Accuracy on the rest |
+| --- | --- | --- | --- |
+| Test split | 85% | 0.820 | 0.333 |
+| 5-fold (mean) | 75% | 0.686 | 0.363 |
 
 SVM v1 (TF-IDF) on the test split, per class:
 
