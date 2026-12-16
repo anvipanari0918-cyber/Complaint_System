@@ -8,9 +8,6 @@ WORKDIR /app/src/frontend
 COPY src/frontend/package.json src/frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY src/frontend/ ./
-# Demo logins stay hidden on a live site unless the build is asked for them.
-ARG VITE_SHOW_DEMO_LOGINS=false
-ENV VITE_SHOW_DEMO_LOGINS=$VITE_SHOW_DEMO_LOGINS
 RUN npm run build
 
 # 2. API with production packages only. The full Debian image is used (not -slim) because it

@@ -26,7 +26,8 @@ Students submit complaints online, track their status and get updates from the c
 | `docs/figures/screens/` | Screenshots for report §5.3 (demo data) |
 | `docs/test-results/` | Raw load-test and page-timing results used in report §6.6 (real runs only) |
 | `docs/viva-prep.md` | Viva questions and answers, live demo plan |
-| `docs/demo/` | Demo video (demonstration data); re-record with `node scripts/demo-video.js` in `src/frontend/` |
+| `docs/demo/` | Demo video recorded 2026-12-15 with demonstration data (since removed); re-record by screen recording real use |
+| `ml/` | SVM complaint classifier prototype on a public dataset (report §8.4); `download_data.py`, `train_svm.py`, `predict.py` |
 | `uat/` | User acceptance testing kit: plan, questionnaire, observation sheet, `score.js` (report §6.5) |
 | `Dockerfile`, `docker-compose.yml`, `.env.production.example`, `DEPLOY.md` | Production build and deployment (report §5.6, §6.8) |
 
@@ -121,8 +122,10 @@ change, update the design files and Chapter 4 first, rebuild figures with
   off in tests; run one with `node scripts/run-job.js <name>`. Jobs must stay idempotent (conditional updates).
 - Email: `SMTP_URL` for real sending; otherwise emails are JSON files in `tmp-mail/` (tests: in memory).
   Notifications are emailed by the outbox job, never inside the request.
-- `node scripts/demo-history.js --yes` adds [DEMO] history to the dev database for screenshots. Report text
-  must label such screenshots as demonstration data.
+- **No sample data (decided 2026-12-16):** development and live databases hold only real users and complaints.
+  `npm run setup` adds categories, deadlines and the first admin; staff are added by the admin, students register.
+  Test fixtures (`prisma/test-seed.js`, `@test.campusvoice.test`, password `Test@12345`) are only for the browser
+  tests and refuse any database except `campusvoice_test`. Never add demo accounts, demo complaints or demo logins.
 - Every new endpoint or rule gets a test naming its requirement ID. After a run, put the real
   counts in report §6.2 (API) and §6.3 (browser) (never estimate them).
 - `.env` holds secrets and is git-ignored; only `.env.example` and the test-only `.env.test` are committed.
@@ -133,7 +136,7 @@ change, update the design files and Chapter 4 first, rebuild figures with
   under `NODE_ENV=test` except in `tests/login-limit.test.js`.
 - Production (Phase 7): `STATIC_DIR` makes the API serve the built web app; gzip is on. `npm run start:prod`
   applies migrations then starts; `npm run setup:prod` creates categories, deadlines and the first admin (no demo
-  data). Categories and deadlines live in `prisma/config-data.js` (shared with the seed).
+  data). Categories and deadlines live in `prisma/config-data.js` (shared with the test fixtures).
 - Performance: `node scripts/load-test.js <site> <admin email> <password> [--rate 100]` only against a test
   deployment; keep chosen result files in `docs/test-results/` and report them unchanged.
 - Prisma CLI libraries `deepmerge-ts` and `effect` are pinned through `overrides` in `package.json` (npm audit).

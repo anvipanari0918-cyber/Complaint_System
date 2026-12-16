@@ -82,8 +82,8 @@ it has had a trial credit and then a small monthly fee.
   wakes; a missed 09:00 reminder is skipped, and emails wait until the app is awake. For a real deployment use
   a plan that keeps the app running.
 - **Temporary disks:** without a volume, attachments are lost on every deploy.
-- **Demo data:** `npm run db:seed` adds demo accounts and [DEMO] complaints. Use it only on a demo site, never
-  on a site with real students.
+- **No sample data:** the setup script adds only categories, deadlines and the first admin. Test fixtures
+  (`prisma/test-seed.js`) refuse any database except `campusvoice_test`, so they cannot reach a live site.
 
 ## Checking a deployment
 

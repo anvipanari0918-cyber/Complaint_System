@@ -35,3 +35,32 @@ All 121 backend tests and 44 browser tests pass, all twelve test cases pass, and
 - Integration with university-level grievance portals.
 - Multilingual complaint forms (for example Marathi and Hindi alongside English).
 - Keeping the sign-in token in an HTTP-only cookie instead of browser storage (§5.3.5).
+
+== First Experiment: Automatic Classification
+
+To test the first item of the future scope, linear SVM classifiers were trained to suggest a complaint's category, responsible department and severity from its text. The code is in the `ml/` folder of the repository; it is a separate prototype, not part of the website.
+
+*Data.* No public dataset of Indian college complaints was found. The closest public one is the University Students Complaints Dataset [25]: 332 complaints written by university students, labelled with 5 categories, 11 responsible departments and 4 severity levels (CC BY 4.0). Paraphrases of one complaint share a group number; both evaluations below keep every group on one side, so the model is never tested on a rewording of a complaint it was trained on.
+
+*Method.* Each complaint is turned into TF-IDF features of words, word pairs and character fragments (which cope with spelling mistakes), and classified with a linear SVM with class weights balanced for the rare classes. Nothing was tuned on the test data. Two baselines are used: always choosing the most common class, and Naive Bayes. Results come from 5-fold cross-validation grouped by paraphrase group, and from the dataset's own test split of 59 complaints.
+
+#figure(
+  table(
+    columns: (auto, 1.4fr, 1fr, 1fr, 1fr),
+    table.header([*Task*], [*Model*], [*Accuracy (5-fold)*], [*Macro F1 (5-fold)*], [*Accuracy (test split)*]),
+    table.cell(rowspan: 3)[Category (5)], [Most common class], [0.43], [0.13], [0.49],
+    [Naive Bayes], [0.54], [0.34], [0.58],
+    [*Linear SVM*], [*0.72*], [*0.64*], [*0.95*],
+    table.cell(rowspan: 3)[Department (11)], [Most common class], [0.30], [0.06], [0.32],
+    [Naive Bayes], [0.48], [0.24], [0.54],
+    [*Linear SVM*], [*0.67*], [*0.54*], [*0.85*],
+    table.cell(rowspan: 3)[Severity (4)], [Most common class], [0.25], [0.10], [0.19],
+    [Naive Bayes], [0.54], [0.43], [0.64],
+    [*Linear SVM*], [*0.60*], [*0.51*], [*0.75*],
+  ),
+  caption: [SVM complaint classifiers on the University Students Complaints Dataset (run 2026-12-16, scikit-learn 1.10)],
+) <tab:svm>
+
+The SVM beats both baselines on every task (@tab:svm). It is best at the category: on cross-validation it chooses the right one of five categories for 72% of complaints. The test split gives higher figures, but with only 59 complaints it is a less reliable guide than cross-validation, whose five folds range from 0.57 to 0.84 in accuracy. Severity is the hardest task, as Jin and Aletras [10] also found: the model never predicted the rare Low level correctly on the test split. Rare departments are the main weakness. With only 8 examination complaints in the dataset, the test complaints about examinations were all sent to other departments.
+
+These results support the plan in the future scope, with two conditions. First, the model should only suggest a category, which the student or staff confirm, since more than one complaint in four would get the wrong category. Second, the dataset's categories differ from CampusVoice's ten, and its students are from one university outside India, so a model for CampusVoice must be retrained on CampusVoice's own complaints. The system already records both the category the student chose and the category a complaint ended in after forwarding, so a term of real use will provide labelled training data.

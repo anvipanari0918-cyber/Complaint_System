@@ -1,6 +1,6 @@
 // End-to-end journeys through the browser (Milestone M5).
 import { test, expect } from "@playwright/test";
-import { loginAs, DEMO, PNG, latestMail, linkIn, expectAccessible } from "./helpers";
+import { loginAs, USERS, PNG, latestMail, linkIn, expectAccessible } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -45,7 +45,7 @@ test("a student registers, confirms their email, raises a complaint with a photo
 });
 
 test("the hostel warden finds it in the queue and resolves it", async ({ page }) => {
-  await loginAs(page, DEMO.warden);
+  await loginAs(page, USERS.warden);
   await page.goto("/app/staff");
   await expect(page.getByRole("heading", { name: "Your queue", exact: true })).toBeVisible();
   await page.getByRole("link", { name: /Water cooler on 3rd floor leaking/ }).first().click();
@@ -79,7 +79,7 @@ test("the student is notified and sees the resolution on the timeline", async ({
 });
 
 test("anonymous complaints never show the student's name to staff", async ({ page, browser }) => {
-  await loginAs(page, DEMO.student);
+  await loginAs(page, USERS.student);
   await page.goto("/app/complaints/new");
   await page.getByLabel("Category").selectOption({ label: "Hostel" });
   await page.getByLabel("Title").fill("Seniors demanding money in hostel");
@@ -89,26 +89,26 @@ test("anonymous complaints never show the student's name to staff", async ({ pag
   const anonCode = (await page.locator("#tracking-id").textContent()).trim();
 
   const staff = await browser.newPage();
-  await loginAs(staff, DEMO.warden);
+  await loginAs(staff, USERS.warden);
   await staff.goto(`/app/complaints/${anonCode}`);
   await expect(staff.getByText("Anonymous student").first()).toBeVisible();
-  await expect(staff.getByText("Demo Student 1")).toHaveCount(0);
+  await expect(staff.getByText("Test Student 1")).toHaveCount(0);
   await staff.close();
 });
 
 test("the grievance cell assigns a complaint that has no owner", async ({ page }) => {
-  await loginAs(page, DEMO.admin);
+  await loginAs(page, USERS.admin);
   await page.goto("/app/admin");
   await expect(page.getByRole("heading", { name: "Waiting for a person" })).toBeVisible();
   await page.getByRole("link", { name: /Notice board not updated/ }).first().click();
-  await page.getByLabel("Assign to").selectOption({ label: "Demo Academic Coordinator · Academic Office" });
+  await page.getByLabel("Assign to").selectOption({ label: "Test Academic Coordinator · Academic Office" });
   await page.getByRole("button", { name: "Assign", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Assigned to Demo Academic Coordinator");
+  await expect(page.getByRole("status")).toContainText("Assigned to Test Academic Coordinator");
   await expect(page.getByText("Under review").first()).toBeVisible();
 });
 
 test("a student cannot open someone else's complaint", async ({ page }) => {
-  await loginAs(page, DEMO.student);
+  await loginAs(page, USERS.student);
   await page.goto(`/app/complaints/${code}`);
   await expect(page.getByRole("heading", { name: "Complaint not found" })).toBeVisible();
 });
@@ -133,7 +133,7 @@ test("the student rates the resolution, and the rating reaches staff and reports
   await expect(feedback.getByRole("button", { name: "Change your rating" })).toBeVisible();
 
   const warden = await browser.newPage();
-  await loginAs(warden, DEMO.warden);
+  await loginAs(warden, USERS.warden);
   await warden.goto(`/app/complaints/${code}`);
   await expect(warden.getByText("Student's rating")).toBeVisible();
   await expect(warden.getByText("“Fixed the same day. Thank you.”")).toBeVisible();
@@ -141,7 +141,7 @@ test("the student rates the resolution, and the rating reaches staff and reports
 });
 
 test("the grievance cell reads the reports and downloads the CSV and PDF (FR-30, FR-32)", async ({ page }) => {
-  await loginAs(page, DEMO.admin);
+  await loginAs(page, USERS.admin);
   await page.goto("/app/admin");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Reports" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible();
@@ -167,7 +167,7 @@ test("the grievance cell reads the reports and downloads the CSV and PDF (FR-30,
 });
 
 test("the admin changes the deadlines for new complaints (FR-24)", async ({ page }) => {
-  await loginAs(page, DEMO.admin);
+  await loginAs(page, USERS.admin);
   await page.goto("/app/admin/categories");
   const deadlines = page.getByRole("region", { name: "Deadlines" });
   await deadlines.getByLabel("High priority").fill("5");

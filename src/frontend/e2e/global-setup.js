@@ -20,7 +20,7 @@ export default async function globalSetup() {
   const run = (cmd) => execSync(cmd, { cwd: backend, env, stdio: "pipe" });
   run("npx prisma migrate deploy");
   run("node scripts/reset-test-db.js");
-  run("node prisma/seed.js");
+  run("node prisma/test-seed.js");
   const mailDir = path.resolve(backend, "../frontend/test-mail");
   rmSync(mailDir, { recursive: true, force: true });
   mkdirSync(mailDir, { recursive: true });

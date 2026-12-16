@@ -19,8 +19,8 @@ Ask each person for consent before starting (the short script is in section 6). 
 
 ## 2. Before the session
 
-1. Use a test or demo deployment, never a site with real complaints (see `DEPLOY.md`).
-   On a demo site, `npm run db:seed` in `src/backend` creates the demo staff and admin accounts.
+1. Use a separate testing deployment, never the site with real complaints (see `DEPLOY.md`).
+   Run `npm run setup` there for the admin, and create the staff accounts the tasks need from the admin's People page.
 2. Students register their own account during the session (task S1), so use a site where
    `REQUIRE_EMAIL_VERIFICATION=false`, or one with a working mail server.
 3. Have ready: a phone and a laptop, a timer, a printed copy of the tasks for each person, the

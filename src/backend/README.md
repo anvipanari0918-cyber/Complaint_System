@@ -24,17 +24,14 @@ Implementation notes: report Chapter 5.
    npm install
    cp .env.example .env        # then set JWT_SECRET to a long random string
    npx prisma migrate deploy   # create the tables
-   npm run db:seed             # categories, SLA rules, demo users and demo complaints
+   ADMIN_EMAIL=you@college.edu ADMIN_NAME="Grievance Cell" ADMIN_PASSWORD=... npm run setup
+                               # categories, deadlines and the first admin; no sample data
    npm run dev                 # http://localhost:4000/api/v1/health
    ```
 
-Optional, for fuller charts on the Reports page: `node scripts/demo-history.js --yes` adds 45
-complaints over the previous five months, all marked `[DEMO]`. It runs once, and refuses the test and
-production databases.
-
-Demo logins (password `Demo@12345`, set by `SEED_PASSWORD`): `admin@demo.campusvoice.test`,
-`warden@demo.campusvoice.test` (and the other staff in `prisma/seed.js`), `student1@demo.campusvoice.test`
-to `student3@…`. Demo users and complaints are for trying the app only.
+The database starts empty: there are no sample accounts or complaints. Log in as the admin, add staff
+accounts and assign them to categories (People, Categories); students create their own accounts on the
+Register page. Everything in the database is then real data entered by real users.
 
 ## Email
 
@@ -76,15 +73,15 @@ to run against any other database.
 | --- | --- |
 | `prisma/schema.prisma` | Database schema (copy of `design/schema.prisma`) |
 | `prisma/migrations/` | SQL migrations; create new ones with `npm run db:migrate -- --name <change>` |
-| `prisma/seed.js` | Demo seed data (demo accounts and [DEMO] complaints) |
-| `prisma/config-data.js` | Real categories and deadlines, shared by the seed and the production setup |
+| `prisma/test-seed.js` | Fixtures for the automated browser tests; refuses any database except `campusvoice_test` |
+| `prisma/config-data.js` | Real categories and deadlines, shared by the setup script and the test fixtures |
 | `src/app.js`, `src/server.js` | Express app and server start |
 | `src/config.js` | Settings from `.env` and business-rule constants |
 | `src/middleware/` | Auth (JWT, roles), validation (zod), uploads (multer), error handler |
 | `src/routes/` | HTTP endpoints: auth and profile, complaints, attachments, categories and users, reports, deadlines |
 | `src/services/` | Business logic: complaint use cases, status rules, codes, deadlines, response shaping, notifications, mail, one-time links, reports, PDF |
 | `src/jobs/` | Escalation, reminders, auto-close, email sending; `index.js` schedules them |
-| `scripts/` | `reset-test-db.js`, `run-job.js`, `demo-history.js`, `setup-production.js`, `load-test.js` |
+| `scripts/` | `reset-test-db.js`, `run-job.js`, `setup-production.js`, `load-test.js` |
 | `tests/` | Jest + Supertest tests |
 
 ## Production

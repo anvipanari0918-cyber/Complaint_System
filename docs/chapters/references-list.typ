@@ -25,3 +25,4 @@
 + All India Council for Technical Education, "All India Council for Technical Education (Redressal of Grievance of Students) Regulations, 2019," F.No. 1-101/PGRC/AICTE/Regulation/2019, Nov. 7, 2019, _Gazette of India, Extraordinary_, Part III, Sec. 4, no. 410, New Delhi, India, Nov. 19, 2019.
 + University Grants Commission, "University Grants Commission (Redressal of Grievances of Students) Regulations, 2023," F.1-13/2022 (CPP-II), _Gazette of India, Extraordinary_, Part III, Sec. 4, no. 233, New Delhi, India, Apr. 11, 2023.
 + J. Brooke, "SUS: A 'quick and dirty' usability scale," in _Usability Evaluation in Industry_, P. W. Jordan, B. Thomas, B. A. Weerdmeester and I. L. McClelland, Eds. London, U.K.: Taylor & Francis, 1996, pp. 189–194.
++ M. Al Amin, "University Students Complaints Dataset," Hugging Face, 2026. [Online]. Available: https://huggingface.co/datasets/alaminxpro/university-students-complaints (revision ce141f8, CC BY 4.0)

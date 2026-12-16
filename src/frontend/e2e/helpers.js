@@ -5,15 +5,15 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 
 const API = "http://localhost:4100/api/v1";
-export const DEMO_PASSWORD = "Demo@12345";
-export const DEMO = {
-  student: "student1@demo.campusvoice.test",
-  warden: "warden@demo.campusvoice.test",
-  admin: "admin@demo.campusvoice.test",
+export const TEST_PASSWORD = "Test@12345";
+export const USERS = {
+  student: "student1@test.campusvoice.test",
+  warden: "warden@test.campusvoice.test",
+  admin: "admin@test.campusvoice.test",
 };
 
 // Logs in through the API and stores the token, which is faster than the login form.
-export async function loginAs(page, email, password = DEMO_PASSWORD) {
+export async function loginAs(page, email, password = TEST_PASSWORD) {
   const res = await fetch(`${API}/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
   const { token } = await res.json();
   await page.addInitScript((t) => localStorage.setItem("cv_token", t), token);

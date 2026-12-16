@@ -12,7 +12,7 @@ cp .env.example .env
 npm run dev          # http://localhost:5173
 ```
 
-Demo logins are listed on the login page when `VITE_SHOW_DEMO_LOGINS=true` (password `Demo@12345`).
+There are no sample logins: create the first admin with `npm run setup` in `src/backend` (see its README).
 
 ## Design
 
@@ -46,7 +46,6 @@ to `test-mail/`, where the tests read them and follow their links.
 
 ```bash
 node scripts/smoke-live.js https://SITE ADMIN_EMAIL ADMIN_PASSWORD          # full journey, fails on console errors
-node scripts/demo-video.js [site] [folder]                                 # records the demo video (dev servers running, demo seed)
 node scripts/page-timing.js https://SITE STUDENT_EMAIL STUDENT_PASSWORD out.json   # page load times (NFR-3)
 ```
 

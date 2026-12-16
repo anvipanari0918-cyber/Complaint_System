@@ -13,7 +13,7 @@ The application was built and tested with the tools in @tab:devtools. Versions a
     [Node.js], [22 LTS], [Runtime for the API server],
     [Express], [5.3], [HTTP routing and middleware],
     [MySQL], [8.0 (local); 8.4 LTS planned for deployment], [Database],
-    [Prisma], [6.19], [Database access, migrations and seed],
+    [Prisma], [6.19], [Database access and migrations],
     [jsonwebtoken, bcryptjs], [9.0, 3.0], [Login tokens and password hashing (NFR-4)],
     [zod], [4.6], [Validation of every request body and query],
     [multer], [2.5], [File uploads (FR-7)],
@@ -37,14 +37,14 @@ The source code is in `src/backend/`. It follows a layered structure, so that HT
   table(
     columns: (auto, 1fr),
     table.header([*Folder*], [*Contents*]),
-    [`prisma/`], [Schema (identical to `design/schema.prisma`), SQL migrations, seed script],
+    [`prisma/`], [Schema (identical to `design/schema.prisma`), SQL migrations, test fixtures],
     [`src/config.js`], [Settings read from the `.env` file and business-rule constants (3 files, 5 MB, 20-character remark, 7-day reopen window)],
     [`src/middleware/`], [Authentication and role checks, request validation, file upload checks, error handler],
     [`src/routes/`], [HTTP endpoints: authentication and profile, complaints, attachments, categories and users, reports, deadlines],
     [`src/services/`], [Business logic: complaint use cases, status rules, complaint codes, deadlines, response shaping, notifications, email, one-time links, reports and PDF],
     [`src/jobs/`], [Scheduled jobs: escalation, deadline reminders, auto-close, email sending, and the scheduler that runs them],
     [`tests/`], [Jest and Supertest tests],
-    [`scripts/`], [Test-database reset (used by both test suites); `run-job.js` to run one job by hand; `demo-history.js` to add demonstration data],
+    [`scripts/`], [Test-database reset (used by both test suites); `run-job.js` to run one job by hand; `setup-production.js` for first-time setup],
   ),
   caption: [Backend folder structure],
 ) <tab:backend-layout>
@@ -57,7 +57,7 @@ The backend has about 1,950 lines of application code and 1,550 lines of tests, 
 
 The Prisma schema from the design (§4.5) was used unchanged. `prisma migrate dev` turned it into the first SQL migration, which creates the 11 tables with their foreign keys, unique keys and indexes. The same migration file is applied to the test database before every test run, and will be applied to the production database at deployment (`prisma migrate deploy`), so all three databases always have the same structure.
 
-The seed script (`prisma/seed.js`) adds the configuration the system needs to work: the 10 complaint categories with their default priorities and responsible staff, and the three SLA rules (High 2 days, Medium 5, Low 7; BR-3). It also adds demo accounts (one admin, seven staff, three students) and five demo complaints, all clearly marked as demo data, so the application can be shown without real student data. The demo complaints are created through the same service functions the API uses, so they follow every business rule.
+The setup script (`scripts/setup-production.js`, run with `npm run setup`) adds the configuration the system needs to work: the 10 complaint categories with their default priorities, and the three SLA rules (High 2 days, Medium 5, Low 7; BR-3). It creates the first grievance-cell admin from details given when it is run; the admin then adds the staff accounts, and students register themselves. No sample accounts or complaints are added, so every record in a running system comes from its real users. A separate set of test fixtures (`prisma/test-seed.js`), with test accounts and five test complaints, is used only by the automated browser tests and refuses to run against any database except the test database.
 
 === Authentication and Roles
 
@@ -184,7 +184,7 @@ The application has a public part and a signed-in part. The signed-in part has a
 - *Reports* (@fig:screen-reports): the grievance cell's charts and downloads, described in §5.5.
 - *Profile*: name, department, phone and password.
 
-The screenshots in this section show demonstration data created by the seed script; they are not real complaints.
+The screenshots in this section were taken during development with demonstration data (marked "[DEMO]"), which has since been removed from the system; they are not real complaints.
 
 #figure(image("../figures/screens/landing.png", width: 100%), caption: [Landing page (desktop)]) <fig:screen-landing>
 
@@ -278,7 +278,7 @@ When the grievance cell moves an escalated complaint back to In Progress, the co
 
 == Feedback, Dashboard and Reports
 
-The screenshots in this section show demonstration data. Besides the seed data, `scripts/demo-history.js` adds 45 complaints spread over the previous five months, with their history and ratings, so that the charts have something to show. Every demonstration complaint and remark is marked "[DEMO]", and the script refuses to run against the production or test database. *The figures in these screenshots are not results of the system's use.*
+The screenshots in this section were taken during development, with 45 demonstration complaints spread over five months so that the charts had something to show. Every demonstration complaint and remark was marked "[DEMO]", and this data has since been removed from the system. *The figures in these screenshots are not results of the system's use.*
 
 === Feedback
 

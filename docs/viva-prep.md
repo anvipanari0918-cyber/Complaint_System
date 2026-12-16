@@ -4,13 +4,13 @@ Answers point to the report sections where the full detail is. Practise saying e
 
 ## Live demo plan (about 5 minutes)
 
-Run the app locally (`src/backend`: `npm run dev`; `src/frontend`: `npm run dev`) or the Docker build (`DEPLOY.md`). Demo logins: password `Demo@12345`, accounts `student1@`, `warden@`, `admin@demo.campusvoice.test`. If the live demo fails, play `docs/demo/campusvoice-demo.mp4` (59 s, same steps).
+Run the app locally (`src/backend`: `npm run dev`; `src/frontend`: `npm run dev`) or the Docker build (`DEPLOY.md`). Before the viva, create the accounts you will use: the admin with `npm run setup`, a hostel warden from the admin's People page (assigned to the Hostel category), and a student from the Register page. If the live demo fails, play `docs/demo/campusvoice-demo.mp4` (59 s, same steps).
 
 1. Landing page: the three commitments (confidential, accountable, transparent).
-2. `student1`: raise a Hostel complaint, show the tracking ID and the complaint page.
-3. `warden`: find it in the queue, move it to In progress, then try Resolved with a short remark (refused: 20 characters minimum, BR-6), then resolve it properly.
-4. `student1`: open the notification, see the remark in the timeline, rate it 5.
-5. `admin`: overview (escalated and unassigned complaints), Reports page, download the PDF.
+2. Student: raise a Hostel complaint, show the tracking ID and the complaint page.
+3. Warden: find it in the queue, move it to In progress, then try Resolved with a short remark (refused: 20 characters minimum, BR-6), then resolve it properly.
+4. Student: open the notification, see the remark in the timeline, rate it 5.
+5. Admin: overview (escalated and unassigned complaints), Reports page, download the PDF.
 6. Optional: raise an anonymous complaint and show that the warden sees "Anonymous student".
 
 ## The project in general

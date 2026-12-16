@@ -1,25 +1,25 @@
 // Automated accessibility checks (axe-core, WCAG 2.1 A/AA) and keyboard basics.
 import { test, expect } from "@playwright/test";
-import { loginAs, DEMO, expectAccessible } from "./helpers";
+import { loginAs, USERS, expectAccessible } from "./helpers";
 
 const PAGES = [
   ["Landing", null, "/"],
   ["Login", null, "/login"],
   ["Register", null, "/register"],
-  ["Student overview", DEMO.student, "/app/student"],
-  ["New complaint", DEMO.student, "/app/complaints/new"],
-  ["My complaints", DEMO.student, "/app/complaints"],
-  ["Complaint detail (student)", DEMO.student, "/app/complaints/CV-YEAR-000001"],
-  ["Staff queue", DEMO.warden, "/app/staff"],
-  ["Complaint detail (staff)", DEMO.warden, "/app/complaints/CV-YEAR-000001"],
-  ["Admin overview", DEMO.admin, "/app/admin"],
-  ["People", DEMO.admin, "/app/admin/users"],
-  ["Categories and deadlines", DEMO.admin, "/app/admin/categories"],
-  ["Reports", DEMO.admin, "/app/admin/reports?period=all"],
+  ["Student overview", USERS.student, "/app/student"],
+  ["New complaint", USERS.student, "/app/complaints/new"],
+  ["My complaints", USERS.student, "/app/complaints"],
+  ["Complaint detail (student)", USERS.student, "/app/complaints/CV-YEAR-000001"],
+  ["Staff queue", USERS.warden, "/app/staff"],
+  ["Complaint detail (staff)", USERS.warden, "/app/complaints/CV-YEAR-000001"],
+  ["Admin overview", USERS.admin, "/app/admin"],
+  ["People", USERS.admin, "/app/admin/users"],
+  ["Categories and deadlines", USERS.admin, "/app/admin/categories"],
+  ["Reports", USERS.admin, "/app/admin/reports?period=all"],
   ["Forgot password", null, "/forgot-password"],
   ["Reset password", null, "/reset-password?token=example"],
   ["Email confirmation (bad link)", null, "/verify-email"],
-  ["Profile", DEMO.student, "/app/profile"],
+  ["Profile", USERS.student, "/app/profile"],
 ];
 
 for (const [label, who, path] of PAGES) {
@@ -32,7 +32,7 @@ for (const [label, who, path] of PAGES) {
 }
 
 test("keyboard users can skip to the content and see where focus is", async ({ page }) => {
-  await loginAs(page, DEMO.student);
+  await loginAs(page, USERS.student);
   await page.goto("/app/student");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Tab");
@@ -44,7 +44,7 @@ test("keyboard users can skip to the content and see where focus is", async ({ p
 });
 
 test("the notification panel opens and closes with the keyboard", async ({ page }) => {
-  await loginAs(page, DEMO.warden);
+  await loginAs(page, USERS.warden);
   await page.goto("/app/staff");
   const bell = page.getByRole("button", { name: /^Notifications/ });
   await bell.focus();

@@ -36,7 +36,7 @@ The complete project is kept in a Git repository on GitHub: `https://github.com/
     table.header([*Folder or file*], [*Contents*]),
     [`docs/`], [This report, the synopsis and the SRS (Typst), figures, screenshots and the raw performance results (`docs/test-results/`)],
     [`design/`], [Database schema (`schema.prisma`) and API design (`api.md`)],
-    [`src/backend/`], [REST API: Node.js, Express and Prisma; database migrations, seed and setup scripts, Jest tests, load test],
+    [`src/backend/`], [REST API: Node.js, Express and Prisma; database migrations, setup script and test fixtures, Jest tests, load test],
     [`src/frontend/`], [Web app: React, Vite and Tailwind CSS; Playwright browser tests, page timing and smoke test scripts],
     [`uat/`], [User acceptance testing plan, questionnaire, observation sheet and scoring script (§6.5)],
     [`literature-review/`], [The literature review of Chapter 2],

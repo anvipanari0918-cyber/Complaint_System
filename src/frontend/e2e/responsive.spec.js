@@ -1,6 +1,6 @@
 // Phone-sized checks (Pixel 7 viewport): no sideways scrolling, working menu and form.
 import { test, expect } from "@playwright/test";
-import { loginAs, DEMO } from "./helpers";
+import { loginAs, USERS } from "./helpers";
 
 async function expectNoSidewaysScroll(page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -10,12 +10,12 @@ async function expectNoSidewaysScroll(page) {
 for (const [label, who, path] of [
   ["landing", null, "/"],
   ["login", null, "/login"],
-  ["student overview", DEMO.student, "/app/student"],
-  ["new complaint", DEMO.student, "/app/complaints/new"],
-  ["staff queue", DEMO.warden, "/app/staff"],
-  ["admin overview", DEMO.admin, "/app/admin"],
-  ["categories", DEMO.admin, "/app/admin/categories"],
-  ["reports", DEMO.admin, "/app/admin/reports?period=all"],
+  ["student overview", USERS.student, "/app/student"],
+  ["new complaint", USERS.student, "/app/complaints/new"],
+  ["staff queue", USERS.warden, "/app/staff"],
+  ["admin overview", USERS.admin, "/app/admin"],
+  ["categories", USERS.admin, "/app/admin/categories"],
+  ["reports", USERS.admin, "/app/admin/reports?period=all"],
   ["forgot password", null, "/forgot-password"],
 ]) {
   test(`${label} fits the phone screen`, async ({ page }) => {
@@ -27,7 +27,7 @@ for (const [label, who, path] of [
 }
 
 test("the mobile menu opens, navigates and closes", async ({ page }) => {
-  await loginAs(page, DEMO.student);
+  await loginAs(page, USERS.student);
   await page.goto("/app/student");
   await page.getByRole("button", { name: "Open menu" }).click();
   await page.locator("#mobile-menu").getByRole("link", { name: "My complaints" }).click();

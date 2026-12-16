@@ -5,13 +5,6 @@ import { TextField, FormError } from "../components/ui";
 import { useAuth, HOME_BY_ROLE } from "../lib/auth";
 import CheckEmail from "./CheckEmail";
 
-const DEMO = import.meta.env.VITE_SHOW_DEMO_LOGINS === "true";
-const DEMO_ACCOUNTS = [
-  ["Student", "student1@demo.campusvoice.test"],
-  ["Faculty / staff (hostel)", "warden@demo.campusvoice.test"],
-  ["Grievance cell (admin)", "admin@demo.campusvoice.test"],
-];
-
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -65,21 +58,6 @@ export default function Login() {
           . Faculty and staff accounts are created by the grievance cell.
         </p>
       </form>
-      )}
-      {DEMO && (
-        <div className="mt-8 border-t border-dashed border-navy/40 pt-6 text-sm">
-          <p className="eyebrow mb-3">Demo accounts (development only)</p>
-          <ul className="space-y-2">
-            {DEMO_ACCOUNTS.map(([role, email]) => (
-              <li key={email} className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-navy-soft">{role}</span>
-                <button type="button" className="link code-tag text-xs" onClick={() => setForm({ email, password: "Demo@12345" })}>
-                  {email}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
       )}
     </AuthLayout>
   );

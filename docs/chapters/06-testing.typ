@@ -55,7 +55,7 @@ Phase 7 found three more, also fixed and covered by the tests above:
 
 == Browser Tests
 
-The browser tests start the backend on the test database and the frontend development server, reset the test database and fill it with the seed data, and then drive Chromium like a user. Sign-up and password-reset emails are written to a folder, where the tests read them and open their links. @tab:browser-tests lists the tests as run on 2026-12-15. In Phase 5 the 29 tests then available passed in three consecutive runs; Phase 6 added 10 more, the redesign one and Phase 7 four, and all 44 passed in a full run.
+The browser tests start the backend on the test database and the frontend development server, reset the test database and fill it with the test fixtures (test accounts and five test complaints), and then drive Chromium like a user. Sign-up and password-reset emails are written to a folder, where the tests read them and open their links. @tab:browser-tests lists the tests as run on 2026-12-15. In Phase 5 the 29 tests then available passed in three consecutive runs; Phase 6 added 10 more, the redesign one and Phase 7 four, and all 44 passed in a full run.
 
 #figure(
   table(
