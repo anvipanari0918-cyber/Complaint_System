@@ -38,29 +38,54 @@ All 121 backend tests and 44 browser tests pass, all twelve test cases pass, and
 
 == First Experiment: Automatic Classification
 
-To test the first item of the future scope, linear SVM classifiers were trained to suggest a complaint's category, responsible department and severity from its text. The code is in the `ml/` folder of the repository; it is a separate prototype, not part of the website.
+To test the first item of the future scope, SVM classifiers were trained to suggest a complaint's category, responsible department and severity from its text. The code is in the `ml/` folder of the repository; it is a separate prototype, not part of the website.
 
 *Data.* No public dataset of Indian college complaints was found. The closest public one is the University Students Complaints Dataset [25]: 332 complaints written by university students, labelled with 5 categories, 11 responsible departments and 4 severity levels (CC BY 4.0). Paraphrases of one complaint share a group number; both evaluations below keep every group on one side, so the model is never tested on a rewording of a complaint it was trained on.
 
-*Method.* Each complaint is turned into TF-IDF features of words, word pairs and character fragments (which cope with spelling mistakes), and classified with a linear SVM with class weights balanced for the rare classes. Nothing was tuned on the test data. Two baselines are used: always choosing the most common class, and Naive Bayes. Results come from 5-fold cross-validation grouped by paraphrase group, and from the dataset's own test split of 59 complaints.
+*Method (version 1).* Each complaint is turned into TF-IDF features of words, word pairs and character fragments (which cope with spelling mistakes), and classified with a linear SVM with class weights balanced for the rare classes, using library defaults. Two baselines are used: always choosing the most common class, and Naive Bayes. Results come from 5-fold cross-validation grouped by paraphrase group, and from the dataset's own test split of 59 complaints.
+
+*Method (version 2).* TF-IDF only matches words that appear in training, so "results not published" and "marks not declared" look unrelated to it. Version 2 replaces the TF-IDF features with sentence embeddings from a pre-trained multilingual model, paraphrase-multilingual-MiniLM-L12-v2 [26], which places sentences with similar meaning close together, in English and in about fifty other languages including Hindi and Marathi. The SVM's kernel (linear or RBF) and its C setting are chosen by a 4-fold grouped cross-validation inside the training data only, so the data each model is scored on never influences its settings (nested cross-validation).
+
+The model was chosen in a separate experiment (`ml/improve_svm.py`) that compared six variants on the same 15 folds: 5-fold cross-validation stratified by label and grouped by paraphrase group, repeated with 3 different shuffles. The variants were version 1, version 1 with tuned settings, three sentence-embedding models, and TF-IDF and embeddings combined (@tab:svm-improve). Tuning version 1's settings gained almost nothing. Sentence embeddings helped the category and department tasks clearly and the severity task not at all, so version 2 is used for category and department and severity keeps version 1.
+
+#figure(
+  table(
+    columns: (auto, 1.6fr, 1fr, 1fr, auto),
+    table.header([*Task*], [*Model*], [*Accuracy*], [*Macro F1*], [*Folds where better than v1*]),
+    table.cell(rowspan: 3)[Category], [SVM v1 (TF-IDF)], [0.75 ± 0.08], [0.65 ± 0.10], [--],
+    [v1 with tuned settings], [0.76 ± 0.07], [0.66 ± 0.09], [4 of 15],
+    [*SVM v2 (multilingual embeddings)*], [*0.83 ± 0.08*], [*0.78 ± 0.10*], [*14 of 15*],
+    table.cell(rowspan: 3)[Department], [SVM v1 (TF-IDF)], [0.73 ± 0.06], [0.58 ± 0.10], [--],
+    [v1 with tuned settings], [0.74 ± 0.07], [0.60 ± 0.11], [7 of 15],
+    [*SVM v2 (multilingual embeddings)*], [*0.80 ± 0.06*], [*0.66 ± 0.11*], [*14 of 15*],
+    table.cell(rowspan: 3)[Severity], [*SVM v1 (TF-IDF)*], [*0.67 ± 0.09*], [*0.59 ± 0.10*], [--],
+    [Multilingual embeddings], [0.57 ± 0.11], [0.51 ± 0.10], [5 of 15],
+    [TF-IDF and embeddings combined], [0.68 ± 0.06], [0.60 ± 0.07], [5 of 15],
+  ),
+  caption: [Improving the SVM: mean ± standard deviation over 15 grouped folds, settings tuned inside the training folds (run 2026-12-16). "Folds where better" counts folds where the macro F1 beat version 1.],
+) <tab:svm-improve>
 
 #figure(
   table(
     columns: (auto, 1.4fr, 1fr, 1fr, 1fr),
     table.header([*Task*], [*Model*], [*Accuracy (5-fold)*], [*Macro F1 (5-fold)*], [*Accuracy (test split)*]),
-    table.cell(rowspan: 3)[Category (5)], [Most common class], [0.43], [0.13], [0.49],
+    table.cell(rowspan: 4)[Category (5)], [Most common class], [0.43], [0.13], [0.49],
     [Naive Bayes], [0.54], [0.34], [0.58],
-    [*Linear SVM*], [*0.72*], [*0.64*], [*0.95*],
-    table.cell(rowspan: 3)[Department (11)], [Most common class], [0.30], [0.06], [0.32],
+    [SVM v1 (TF-IDF)], [0.72], [0.64], [0.95],
+    [*SVM v2 (embeddings)*], [*0.76*], [*0.66*], [*0.93*],
+    table.cell(rowspan: 4)[Department (11)], [Most common class], [0.30], [0.06], [0.32],
     [Naive Bayes], [0.48], [0.24], [0.54],
-    [*Linear SVM*], [*0.67*], [*0.54*], [*0.85*],
+    [SVM v1 (TF-IDF)], [0.67], [0.54], [0.85],
+    [*SVM v2 (embeddings)*], [*0.75*], [*0.58*], [*0.81*],
     table.cell(rowspan: 3)[Severity (4)], [Most common class], [0.25], [0.10], [0.19],
     [Naive Bayes], [0.54], [0.43], [0.64],
-    [*Linear SVM*], [*0.60*], [*0.51*], [*0.75*],
+    [*SVM v1 (TF-IDF)*], [*0.60*], [*0.51*], [*0.75*],
   ),
-  caption: [SVM complaint classifiers on the University Students Complaints Dataset (run 2026-12-16, scikit-learn 1.10)],
+  caption: [SVM complaint classifiers against the baselines on the first evaluation: the original 5 grouped folds and the dataset's test split (run 2026-12-16, scikit-learn 1.10). The model in bold is the one used for each task.],
 ) <tab:svm>
 
-The SVM beats both baselines on every task (@tab:svm). It is best at the category: on cross-validation it chooses the right one of five categories for 72% of complaints. The test split gives higher figures, but with only 59 complaints it is a less reliable guide than cross-validation, whose five folds range from 0.57 to 0.84 in accuracy. Severity is the hardest task, as Jin and Aletras [10] also found: the model never predicted the rare Low level correctly on the test split. Rare departments are the main weakness. With only 8 examination complaints in the dataset, the test complaints about examinations were all sent to other departments.
+On the 15 folds of @tab:svm-improve, version 2 raised category accuracy from 75% to 83% and department accuracy from 73% to 80%, and it beat version 1 on 14 of the 15 folds for both tasks. On the original five folds (@tab:svm) the gain is smaller: 72% to 76% for the category and 67% to 75% for the department. On the 59-complaint test split, version 2 got one category and two departments fewer right than version 1. That split is too small to separate the two versions: one complaint is 1.7 percentage points. The 15-fold comparison is the more reliable one because it scores every complaint three times in different folds, and the cross-validation figures are a better guide than the test split, which happened to be easy. One caution applies: version 2 was chosen after comparing six variants on these 332 complaints, so its figures are slightly optimistic. The true check will be CampusVoice's own complaints.
 
-These results support the plan in the future scope, with two conditions. First, the model should only suggest a category, which the student or staff confirm, since more than one complaint in four would get the wrong category. Second, the dataset's categories differ from CampusVoice's ten, and its students are from one university outside India, so a model for CampusVoice must be retrained on CampusVoice's own complaints. The system already records both the category the student chose and the category a complaint ended in after forwarding, so a term of real use will provide labelled training data.
+Version 2 fixes the most visible weakness of version 1: "Exam results for 3rd semester are not published yet" was sent to Maintenance by version 1 and goes to Examination with version 2. Severity remains the hardest task, as Jin and Aletras [10] also found, and no variant tried improved it; it depends on details such as how long a problem has lasted, which a short text often leaves out. Rare departments with three to eight examples (Canteen, Registrar, Examination) are still learned poorly. Because the embedding model is multilingual, version 2 also accepts complaints in Hindi or Marathi, but it was trained only on English complaints and has not been tested on other languages.
+
+These results support the plan in the future scope, with two conditions. First, the model should only suggest a category, which the student or staff confirm, since about one complaint in six would still get the wrong category. Second, the dataset's categories differ from CampusVoice's ten, and its students are from one university outside India, so a model for CampusVoice must be retrained on CampusVoice's own complaints. The system already records both the category the student chose and the category a complaint ended in after forwarding, so a term of real use will provide labelled training data.

@@ -8,22 +8,23 @@ Dataset: 332 complaints (273 train, 59 test), 186 paraphrase groups. scikit-lear
 | --- | --- | --- | --- | --- |
 | Majority class (baseline) | 0.492 | 0.132 | 0.431 ± 0.062 | 0.126 ± 0.020 |
 | Naive Bayes (baseline) | 0.576 | 0.309 | 0.543 ± 0.086 | 0.339 ± 0.079 |
-| Linear SVM | 0.949 | 0.915 | 0.720 ± 0.104 | 0.644 ± 0.144 |
+| SVM v1 (TF-IDF) | 0.949 | 0.915 | 0.720 ± 0.104 | 0.644 ± 0.144 |
+| SVM v2 (sentence embeddings, tuned) | 0.932 | 0.941 | 0.762 ± 0.055 | 0.661 ± 0.085 |
 
-Linear SVM on the test split, per class:
+SVM v2 (sentence embeddings, tuned) on the test split, per class:
 
 ```
                 precision    recall  f1-score   support
 
-      Academic       1.00      0.81      0.90        16
-Administrative       0.75      1.00      0.86         3
-       Finance       0.80      1.00      0.89         4
-Infrastructure       1.00      1.00      1.00        29
-     Technical       0.88      1.00      0.93         7
+      Academic       1.00      1.00      1.00        16
+Administrative       1.00      1.00      1.00         3
+       Finance       1.00      1.00      1.00         4
+Infrastructure       1.00      0.86      0.93        29
+     Technical       0.64      1.00      0.78         7
 
-      accuracy                           0.95        59
-     macro avg       0.89      0.96      0.92        59
-  weighted avg       0.96      0.95      0.95        59
+      accuracy                           0.93        59
+     macro avg       0.93      0.97      0.94        59
+  weighted avg       0.96      0.93      0.94        59
 ```
 
 ## Routing (Primary_Department, 11 classes)
@@ -32,28 +33,29 @@ Infrastructure       1.00      1.00      1.00        29
 | --- | --- | --- | --- | --- |
 | Majority class (baseline) | 0.322 | 0.070 | 0.295 ± 0.046 | 0.063 ± 0.014 |
 | Naive Bayes (baseline) | 0.542 | 0.289 | 0.480 ± 0.121 | 0.242 ± 0.086 |
-| Linear SVM | 0.847 | 0.762 | 0.672 ± 0.142 | 0.535 ± 0.154 |
+| SVM v1 (TF-IDF) | 0.847 | 0.762 | 0.672 ± 0.142 | 0.535 ± 0.154 |
+| SVM v2 (sentence embeddings, tuned) | 0.814 | 0.738 | 0.750 ± 0.071 | 0.577 ± 0.125 |
 
-Linear SVM on the test split, per class:
+SVM v2 (sentence embeddings, tuned) on the test split, per class:
 
 ```
                      precision    recall  f1-score   support
 
             Canteen       0.00      0.00      0.00         0
-    Department Head       0.67      1.00      0.80         8
+    Department Head       0.53      1.00      0.70         8
         Examination       0.00      0.00      0.00         8
             Finance       1.00      1.00      1.00         4
-                 IT       1.00      0.92      0.96        13
+                 IT       1.00      0.77      0.87        13
             Library       0.00      0.00      0.00         0
-        Maintenance       0.95      1.00      0.97        19
+        Maintenance       1.00      1.00      1.00        19
          Proctorial       0.00      0.00      0.00         0
           Registrar       0.00      0.00      0.00         0
     Student Welfare       0.43      1.00      0.60         3
 Transport & Parking       1.00      1.00      1.00         4
 
-           accuracy                           0.85        59
-          macro avg       0.46      0.54      0.48        59
-       weighted avg       0.77      0.85      0.80        59
+           accuracy                           0.81        59
+          macro avg       0.45      0.52      0.47        59
+       weighted avg       0.77      0.81      0.77        59
 ```
 
 ## Severity (Severity, 4 classes)
@@ -62,9 +64,9 @@ Transport & Parking       1.00      1.00      1.00         4
 | --- | --- | --- | --- | --- |
 | Majority class (baseline) | 0.186 | 0.079 | 0.253 ± 0.042 | 0.101 ± 0.013 |
 | Naive Bayes (baseline) | 0.644 | 0.504 | 0.543 ± 0.085 | 0.426 ± 0.063 |
-| Linear SVM | 0.746 | 0.590 | 0.600 ± 0.077 | 0.512 ± 0.088 |
+| SVM v1 (TF-IDF) | 0.746 | 0.590 | 0.600 ± 0.077 | 0.512 ± 0.088 |
 
-Linear SVM on the test split, per class:
+SVM v1 (TF-IDF) on the test split, per class:
 
 ```
               precision    recall  f1-score   support

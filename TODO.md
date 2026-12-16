@@ -130,6 +130,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Demo video (`docs/demo/campusvoice-demo.mp4`, 59 s, demonstration data; `src/frontend/scripts/demo-video.js` records it again)
 - [x] Viva preparation: likely questions and answers (`docs/viva-prep.md`)
 - [x] SVM complaint classifier prototype on the University Students Complaints dataset (`ml/`, report §8.4)
+- [x] SVM v2: multilingual sentence embeddings with nested-tuned SVM for category and department (`ml/improve_svm.py`, report §8.4)
 - [x] Remove all demo data: demo accounts and complaints cleared from the development database, demo seed turned into test-only fixtures, demo logins removed from the login page, `demo-history.js` and `demo-video.js` deleted
 - [ ] *(Team)* Re-record the demo video and retake the report screenshots once real data exists (current ones show the removed demonstration data)
 - [ ] *(Team)* Proofread against the college's formatting guidelines, fill `docs/project-info.typ`, add UAT results (§6.5, §7.4, Ch 8, abstract), then recompile and submit (Milestone M8)
