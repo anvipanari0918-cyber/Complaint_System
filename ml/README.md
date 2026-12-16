@@ -76,6 +76,12 @@ On the 59-complaint test split v2 gets one category and two departments fewer ri
 small to tell them apart. v2 was chosen after comparing six variants on these same 332 complaints, so its figures
 are slightly optimistic: the real check is CampusVoice's own complaints.
 
+## Collecting more data
+
+`collect/` has a ready Google Form (created by `create_form.gs` in Google Apps Script), a guide and
+`prepare_collected.py`, which cleans the exported responses (removes personal details, drops unconfirmed
+answers and duplicates). It uses CampusVoice's 10 categories and 3 priorities. See `collect/README.md`.
+
 ## Limits
 
 - 332 complaints is small; classes such as Examination (8), Registrar (4) and Canteen (3) are too rare to learn.

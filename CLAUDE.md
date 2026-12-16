@@ -27,7 +27,7 @@ Students submit complaints online, track their status and get updates from the c
 | `docs/test-results/` | Raw load-test and page-timing results used in report §6.6 (real runs only) |
 | `docs/viva-prep.md` | Viva questions and answers, live demo plan |
 | `docs/demo/` | Demo video recorded 2026-12-15 with demonstration data (since removed); re-record by screen recording real use |
-| `ml/` | SVM complaint classifier prototype on a public dataset (report §8.4); `download_data.py`, `train_svm.py` (v1 TF-IDF and v2 embedding SVMs), `improve_svm.py` (variant comparison), `synthetic_test.py` + `synthetic/` (AI-written training data test, labelled synthetic, not used in final models), `features.py`, `predict.py`, `tests/` (pytest) |
+| `ml/` | SVM complaint classifier prototype on a public dataset (report §8.4); `download_data.py`, `train_svm.py` (v1 TF-IDF and v2 embedding SVMs), `improve_svm.py` (variant comparison), `synthetic_test.py` + `synthetic/` (AI-written training data test, labelled synthetic, not used in final models), `features.py`, `predict.py`, `tests/` (pytest), `collect/` (Google Form kit for real complaints; responses in `collect/collected/` are git-ignored) |
 | `uat/` | User acceptance testing kit: plan, questionnaire, observation sheet, `score.js` (report §6.5) |
 | `Dockerfile`, `docker-compose.yml`, `.env.production.example`, `DEPLOY.md` | Production build and deployment (report §5.6, §6.8) |
 
