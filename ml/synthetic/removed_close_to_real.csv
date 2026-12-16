@@ -1,0 +1,11 @@
+complaint_text,category,department,severity,source
+The cups in the canteen are very small for the price of tea.,Administrative,Canteen,Low,synthetic
+The registrar office charges a fee for every bonafide certificate which should be free for current students.,Finance,Registrar,Medium,synthetic
+Why do we have to pay 300 for a character certificate? Other universities give it free.,Finance,Registrar,Low,synthetic
+There is not enough time between the last exam and the start of the next semester.,Academic,Examination,Low,synthetic
+A group of students keeps passing comments on girls near the main gate every evening.,Administrative,Proctorial,Urgent,synthetic
+Seniors are pressuring juniors to join their club and pay money.,Administrative,Proctorial,High,synthetic
+There are not enough chairs in the library during exams; many students sit on the floor.,Infrastructure,Library,Medium,synthetic
+There is no quiet zone in the library; people take phone calls inside.,Administrative,Library,Medium,synthetic
+The cultural fest fee is compulsory even for students who do not participate.,Finance,Student Welfare,Medium,synthetic
+There is no proper place to pray for female students in the new building.,Infrastructure,Student Welfare,Medium,synthetic

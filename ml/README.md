@@ -21,6 +21,7 @@ pip install -r requirements.txt   # includes PyTorch and sentence-transformers f
 python download_data.py
 python train_svm.py              # about 30 seconds; writes results/ and model/
 python improve_svm.py            # optional: the variant comparison behind v2 (about 11 minutes on 4 CPUs)
+python synthetic_test.py         # optional: does AI-written training data help? (about 1 minute)
 python -m pytest tests           # 12 checks that the saved models work properly
 python predict.py "The WiFi in the computer lab has not worked for a week"
 ```
@@ -64,6 +65,12 @@ score, set by cross-validation on the training data to keep about 75% of complai
 | Category (v2) | 84% | 0.82 | 0.36 |
 | Department (v2) | 66% | 0.89 | 0.50 |
 | Severity (v1) | 75% | 0.69 | 0.36 |
+
+**Synthetic training data (not used).** 94 AI-written complaints for the six rarest departments
+(`synthetic/`, marked synthetic) were added to training only and scored on real complaints (`results/synthetic.md`).
+They helped rare departments (Examination 0% → 50% correct, Library 69% → 94%) but hurt common ones, so overall
+accuracy did not rise (department 0.80 → 0.79, category 0.83 → 0.81, severity 0.67 → 0.59). The final models use
+real data only.
 
 On the 59-complaint test split v2 gets one category and two departments fewer right than v1; that split is too
 small to tell them apart. v2 was chosen after comparing six variants on these same 332 complaints, so its figures

@@ -1,0 +1,95 @@
+complaint_text,category,department,severity,source
+The canteen food is often cold by lunch time and the rice tastes stale.,Administrative,Canteen,Medium,synthetic
+Canteen prices went up again this month without any notice. A plate of rice and dal now costs too much for students.,Administrative,Canteen,Medium,synthetic
+there are flies all over the canteen counter and nobody covers the food,Administrative,Canteen,High,synthetic
+Please add more vegetarian options in the cafeteria menu. Every day it is the same two dishes.,Administrative,Canteen,Low,synthetic
+The cafeteria queue during the lunch break is so long that we miss the start of the next class.,Administrative,Canteen,Medium,synthetic
+Drinking water near the canteen tastes bad and the filter looks like it hasnt been cleaned in months.,Administrative,Canteen,High,synthetic
+Canteen staff are rude when students ask for change.,Administrative,Canteen,Low,synthetic
+I found a hair in my food from the canteen today. Hygiene needs to be checked.,Administrative,Canteen,High,synthetic
+The canteen closes at 4 pm but evening lab students have nowhere to eat.,Administrative,Canteen,Medium,synthetic
+Cafeteria tables are never wiped and there are leftover plates everywhere.,Administrative,Canteen,Low,synthetic
+Snacks in the canteen are sold past their expiry date. I checked the packet yesterday.,Administrative,Canteen,Urgent,synthetic
+Please allow online or UPI payment at the canteen; they only take cash.,Administrative,Canteen,Low,synthetic
+The menu board in the cafeteria shows old prices and they charge more at the counter.,Administrative,Canteen,Medium,synthetic
+Several of us got stomach upset after eating the chicken curry from the canteen on Monday.,Administrative,Canteen,Urgent,synthetic
+Not enough seating in the canteen. Students eat standing outside.,Administrative,Canteen,Low,synthetic
+canteen tea is too sweet and they dont make it without sugar even if asked,Administrative,Canteen,Low,synthetic
+The cafeteria uses the same oil again and again for frying samosas.,Administrative,Canteen,High,synthetic
+Food portions in the canteen have become smaller but the price is the same.,Administrative,Canteen,Low,synthetic
+There is no separate counter for staff and students in the cafeteria so the lines get mixed up.,Administrative,Canteen,Low,synthetic
+My transcript request was submitted three weeks ago and the registrar office still has not issued it.,Administrative,Registrar,High,synthetic
+My name is spelled wrong on my ID card and the registrar keeps saying it will take another month to fix.,Administrative,Registrar,Medium,synthetic
+Need my provisional degree certificate urgently for a job joining date but the registrar office is not responding.,Administrative,Registrar,Urgent,synthetic
+The fee for a duplicate mark sheet is too high.,Finance,Registrar,Medium,synthetic
+Registrar office is only open two hours a day which clashes with our classes.,Administrative,Registrar,Low,synthetic
+I paid for a migration certificate online but the payment does not show in the registrar records.,Finance,Registrar,High,synthetic
+Enrollment verification letters take too long to process; we need them for scholarships.,Administrative,Registrar,Medium,synthetic
+the registrar office lost my submitted documents and is asking me to submit everything again,Administrative,Registrar,High,synthetic
+My date of birth on the university records is wrong. Correction request pending since last semester.,Administrative,Registrar,Medium,synthetic
+The registrar website form for document requests always gives an error when submitting.,Administrative,Registrar,Medium,synthetic
+Course registration records show I am not enrolled in a course I am attending.,Administrative,Registrar,High,synthetic
+Late fee for registering after the deadline is charged even when the portal itself was down.,Finance,Registrar,Medium,synthetic
+Students graduating this year still have not received their convocation registration details.,Administrative,Registrar,Medium,synthetic
+Third semester results are delayed by more than two months.,Academic,Examination,Medium,synthetic
+The exam timetable has two papers on the same day with only one hour gap.,Academic,Examination,High,synthetic
+I applied for revaluation of my maths paper but there is no update even after six weeks.,Academic,Examination,Medium,synthetic
+My hall ticket has the wrong exam centre printed on it.,Academic,Examination,Urgent,synthetic
+Marks for the internal assessment are not shown on the result portal.,Academic,Examination,Medium,synthetic
+The question paper for the data structures exam had questions from topics outside the syllabus.,Academic,Examination,High,synthetic
+Exam schedule was changed one day before the exam and many students did not know.,Academic,Examination,High,synthetic
+I was marked absent in the exam even though I attended and signed the sheet.,Academic,Examination,Urgent,synthetic
+Results of the supplementary exam are still not published.,Academic,Examination,Medium,synthetic
+The answer sheets are not shown to students after evaluation so we cant check mistakes.,Academic,Examination,Medium,synthetic
+Exam hall was too hot with no working fans during the end semester exams.,Academic,Examination,Medium,synthetic
+The grading for the lab exam is not consistent between different examiners.,Academic,Examination,Medium,synthetic
+Fee for re-checking an answer script is too expensive per subject.,Academic,Examination,Low,synthetic
+Mark sheet shows grade F for a subject I passed; please correct before placement season.,Academic,Examination,Urgent,synthetic
+Invigilators were talking loudly on the phone during the exam.,Academic,Examination,Low,synthetic
+The online exam portal crashed in the middle of the quiz and we lost our answers.,Academic,Examination,High,synthetic
+Exam results are released without any prior notice and the website crashes every time.,Academic,Examination,Medium,synthetic
+Please publish the exam timetable at least three weeks before exams start.,Academic,Examination,Low,synthetic
+Seniors in the hostel force first year students to do their work and threaten them if they refuse.,Administrative,Proctorial,Urgent,synthetic
+Some students are smoking inside the washroom on the second floor.,Administrative,Proctorial,Medium,synthetic
+There was a fight between two groups in the parking area yesterday and nobody from security came.,Administrative,Proctorial,High,synthetic
+I am being bullied in my class group chat and it is affecting my studies.,Administrative,Proctorial,Urgent,synthetic
+Outsiders enter the campus at night and sit near the hostel blocks.,Administrative,Proctorial,High,synthetic
+Students play loud music in the corridors during class hours.,Administrative,Proctorial,Low,synthetic
+Freshers are being ragged in the name of introduction sessions.,Administrative,Proctorial,Urgent,synthetic
+Someone is sharing edited photos of female students on social media.,Administrative,Proctorial,Urgent,synthetic
+Students break the queue at the bus stop and push others.,Administrative,Proctorial,Low,synthetic
+A teaching assistant makes inappropriate remarks to female students in the lab.,Administrative,Proctorial,Urgent,synthetic
+people keep stealing bags and phones from the prayer room shelf,Administrative,Proctorial,High,synthetic
+Bikes are raced inside the campus road near the library which is dangerous.,Administrative,Proctorial,High,synthetic
+Some students use abusive language with the cleaning staff.,Administrative,Proctorial,Medium,synthetic
+I received threatening messages after I reported cheating in the exam.,Administrative,Proctorial,Urgent,synthetic
+Students sit on the stairs and block the way for others every break.,Administrative,Proctorial,Low,synthetic
+The library does not have enough copies of the main textbooks for our course.,Administrative,Library,Medium,synthetic
+Library closes at 6 pm but we need it open later during exam weeks.,Administrative,Library,Medium,synthetic
+The air conditioner in the library reading room is not working.,Infrastructure,Library,Medium,synthetic
+Wi-Fi does not reach the back section of the library.,Infrastructure,Library,Medium,synthetic
+Library fine of 10 per day is too high for a one day late return.,Administrative,Library,Low,synthetic
+students keep reserving seats in the library with bags and leave for hours,Administrative,Library,Low,synthetic
+The library catalogue shows books available but they are not on the shelf.,Administrative,Library,Medium,synthetic
+Please subscribe to IEEE and Springer journals in the library; final year projects need them.,Administrative,Library,Medium,synthetic
+The library computers are very old and take ten minutes to start.,Infrastructure,Library,Medium,synthetic
+Group study rooms in the library cannot be booked online.,Administrative,Library,Low,synthetic
+The lights in the library basement flicker and it is hard to read.,Infrastructure,Library,Medium,synthetic
+Library staff do not let us take reference books to the photocopy room.,Administrative,Library,Low,synthetic
+Old editions of books are kept in the library while new syllabus needs the latest edition.,Administrative,Library,Medium,synthetic
+Library membership renewal takes more than a week every semester.,Administrative,Library,Low,synthetic
+The counselling cell has only one counsellor for the whole university and appointments take weeks.,Administrative,Student Welfare,High,synthetic
+Please start a mental health helpline for students during exam season.,Administrative,Student Welfare,High,synthetic
+The common room for female students has no fan and no proper seating.,Infrastructure,Student Welfare,Medium,synthetic
+Students with disabilities cannot reach the second floor labs as there is no ramp or lift.,Infrastructure,Student Welfare,High,synthetic
+There is no first aid kit available in the department during evening labs.,Administrative,Student Welfare,High,synthetic
+Club activities are scheduled during our lab hours so we cannot take part.,Academic,Student Welfare,Low,synthetic
+Scholarship information is not shared with students on time; we miss the deadlines.,Administrative,Student Welfare,Medium,synthetic
+The sports equipment for students is broken and never replaced.,Infrastructure,Student Welfare,Low,synthetic
+Please arrange a day care or feeding room for student mothers.,Infrastructure,Student Welfare,Medium,synthetic
+international students do not get any help with hostel and visa paperwork,Administrative,Student Welfare,Medium,synthetic
+The annual sports week was cancelled without any explanation.,Administrative,Student Welfare,Low,synthetic
+Students from rural areas need extra support classes in English communication.,Academic,Student Welfare,Low,synthetic
+Event organisers collect money for t-shirts but never deliver them.,Finance,Student Welfare,Medium,synthetic
+The medical room has no doctor after 2 pm.,Administrative,Student Welfare,High,synthetic
+"Please organise career guidance sessions for second year students too, not only final year.",Academic,Student Welfare,Low,synthetic

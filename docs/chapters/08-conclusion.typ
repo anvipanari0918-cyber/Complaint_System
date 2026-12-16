@@ -119,6 +119,23 @@ For severity, automatic selection did worse than version 1 (61% against 67%): th
   caption: [Suggestions only when the model is sure: threshold set on the training part, mean over the original 5 grouped folds (run 2026-12-16)],
 ) <tab:svm-sure>
 
+*Synthetic training data.* Rare departments have only three to eight real complaints, so a further experiment (`ml/synthetic_test.py`) asked whether AI-written complaints could fill the gap. An AI assistant wrote 104 labelled complaints for the six rarest departments (Canteen, Registrar, Examination, Proctorial, Library and Student Welfare), marked as synthetic. They were added to the training part of each fold only: every score comes from real complaints, on the same 15 folds as before.
+
+The assistant had read the real dataset before writing them, and the first run showed the risk of this. Some synthetic complaints restated specific real ones, such as a canteen complaint about small teacups and a complaint about paying for a student certificate. With them included, the Registrar department went from 0% to 58% correct, which reflected copying, not learning. Ten such complaints were removed, and the experiment was run again with the remaining 94 (@tab:svm-synthetic).
+
+#figure(
+  table(
+    columns: (auto, 1fr, 1fr, 1fr, 1fr, auto),
+    table.header([*Task*], [*Accuracy, real data only*], [*Accuracy, + synthetic*], [*Macro F1, real only*], [*Macro F1, + synthetic*], [*Folds where F1 is better*]),
+    [Category], [0.83], [0.81], [0.78], [0.78], [7 of 15],
+    [Department], [0.80], [0.79], [0.66], [0.70], [11 of 15],
+    [Severity], [0.67], [0.59], [0.59], [0.52], [3 of 15],
+  ),
+  caption: [Adding 94 synthetic complaints to the training data only; all scores on real complaints, 15 grouped folds (run 2026-12-16)],
+) <tab:svm-synthetic>
+
+The synthetic complaints helped the rare departments: across the folds, Examination complaints went from 0% to 50% correct, Library from 69% to 94% and Student Welfare from 27% to 40%. But they pulled complaints away from the common departments (Department Head fell from 88% to 72%), so overall department accuracy did not rise, and category and severity got worse. Severity suffered most, because the assistant's idea of "urgent" does not match how the dataset's students rated their own complaints. The synthetic complaints are therefore not used in the final models. Synthetic data cannot replace real complaints; the rare departments need real examples, which CampusVoice will collect in use.
+
 *Checks.* Twelve automated tests (`ml/tests`, pytest) check that the saved models load with their thresholds, return only known labels, refuse empty or wordless text, give the same answer for the same text, and give the obvious answer for three plain complaints written for the tests; they also check that the final models beat both baselines. All twelve pass.
 
 Version 2 fixes the most visible weakness of version 1: "Exam results for 3rd semester are not published yet" was sent to Maintenance by version 1 and goes to Examination with version 2. Severity remains the hardest task, as Jin and Aletras [10] also found, and no variant tried improved it; it depends on details such as how long a problem has lasted, which a short text often leaves out. Rare departments with three to eight examples (Canteen, Registrar, Examination) are still learned poorly.
