@@ -33,6 +33,7 @@ local cache; `features.py` pins its revision.
 
 - **SVM v1** (first prototype): TF-IDF of words, word pairs and character fragments (2–5 letters, for typos);
   `LinearSVC(class_weight="balanced")` with library defaults. Used for **severity**.
+- **Department**: SVM v2 below, with the 94 synthetic complaints in `synthetic/` added to its training data only.
 - **SVM v2**: sentence embeddings from `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
   (revision `e8f8c211`, Reimers & Gurevych 2020), then an SVM whose kernel (linear or RBF) and C are chosen by
   4-fold grouped cross-validation on the training data only. Used for **category** and **department**.
@@ -63,14 +64,15 @@ score, set by cross-validation on the training data to keep about 75% of complai
 | Task | Complaints with a suggestion | Accuracy of suggestions | Accuracy when "not sure" |
 | --- | --- | --- | --- |
 | Category (v2) | 84% | 0.82 | 0.36 |
-| Department (v2) | 66% | 0.89 | 0.50 |
+| Department (v2 + synthetic) | 79% | 0.86 | 0.37 |
 | Severity (v1) | 75% | 0.69 | 0.36 |
 
-**Synthetic training data (not used).** 94 AI-written complaints for the six rarest departments
+**Synthetic training data (department model only).** 94 AI-written complaints for the six rarest departments
 (`synthetic/`, marked synthetic) were added to training only and scored on real complaints (`results/synthetic.md`).
 They helped rare departments (Examination 0% → 50% correct, Library 69% → 94%) but hurt common ones, so overall
-accuracy did not rise (department 0.80 → 0.79, category 0.83 → 0.81, severity 0.67 → 0.59). The final models use
-real data only.
+accuracy did not rise (department 0.80 → 0.79, category 0.83 → 0.81, severity 0.67 → 0.59). Decided 2026-12-17:
+the **department** model is trained with them (rare departments become usable; 5-fold accuracy 0.75 either way);
+category and severity use real data only. All scores come from real complaints.
 
 On the 59-complaint test split v2 gets one category and two departments fewer right than v1; that split is too
 small to tell them apart. v2 was chosen after comparing six variants on these same 332 complaints, so its figures

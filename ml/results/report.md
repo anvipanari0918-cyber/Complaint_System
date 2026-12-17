@@ -42,24 +42,25 @@ Infrastructure       1.00      0.86      0.93        29
 | Naive Bayes (baseline) | 0.542 | 0.289 | 0.480 ± 0.121 | 0.242 ± 0.086 |
 | SVM v1 (TF-IDF) | 0.847 | 0.762 | 0.672 ± 0.142 | 0.535 ± 0.154 |
 | SVM v2 (sentence embeddings, tuned) | 0.814 | 0.738 | 0.750 ± 0.071 | 0.577 ± 0.125 |
+| SVM v2 + synthetic training data | 0.881 | 0.740 | 0.753 ± 0.086 | 0.597 ± 0.093 |
 
-Suggestions only when sure (SVM v2 (sentence embeddings, tuned); threshold set on training data to keep about 75%):
+Suggestions only when sure (SVM v2 + synthetic training data; threshold set on training data to keep about 75%):
 
 | Evaluation | Complaints with a suggestion | Accuracy of suggestions | Accuracy on the rest |
 | --- | --- | --- | --- |
-| Test split | 78% | 0.913 | 0.462 |
-| 5-fold (mean) | 66% | 0.888 | 0.497 |
+| Test split | 92% | 0.963 | 0.000 |
+| 5-fold (mean) | 79% | 0.859 | 0.368 |
 
-SVM v2 (sentence embeddings, tuned) on the test split, per class:
+SVM v2 + synthetic training data on the test split, per class:
 
 ```
                      precision    recall  f1-score   support
 
             Canteen       0.00      0.00      0.00         0
-    Department Head       0.53      1.00      0.70         8
-        Examination       0.00      0.00      0.00         8
+    Department Head       1.00      0.75      0.86         8
+        Examination       0.60      0.38      0.46         8
             Finance       1.00      1.00      1.00         4
-                 IT       1.00      0.77      0.87        13
+                 IT       1.00      1.00      1.00        13
             Library       0.00      0.00      0.00         0
         Maintenance       1.00      1.00      1.00        19
          Proctorial       0.00      0.00      0.00         0
@@ -67,9 +68,9 @@ SVM v2 (sentence embeddings, tuned) on the test split, per class:
     Student Welfare       0.43      1.00      0.60         3
 Transport & Parking       1.00      1.00      1.00         4
 
-           accuracy                           0.81        59
-          macro avg       0.45      0.52      0.47        59
-       weighted avg       0.77      0.81      0.77        59
+           accuracy                           0.88        59
+          macro avg       0.55      0.56      0.54        59
+       weighted avg       0.92      0.88      0.89        59
 ```
 
 ## Severity (Severity, 4 classes)

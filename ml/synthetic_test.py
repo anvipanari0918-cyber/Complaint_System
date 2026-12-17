@@ -40,7 +40,7 @@ def main():
              "| --- | --- | --- | --- | --- | --- | --- |"]
     recall_lines = []
     for task, column in TASKS.items():
-        name = list(models(task))[-1]
+        name = [n for n in models(task) if "synthetic" not in n][-1]  # the model without synthetic data
         make = models(task)[name]
         y = real[column].to_numpy()
         s_x, s_y = syn["complaint_text"], syn[SYN_COLUMNS[task]]

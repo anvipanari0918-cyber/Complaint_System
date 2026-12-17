@@ -18,7 +18,9 @@ Two SVM versions are reported:
           (class_weight="balanced"); the first prototype, nothing tuned.
   SVM v2  multilingual sentence embeddings (features.py) with an SVM whose kernel (linear or RBF)
           and C are chosen by 4-fold grouped cross-validation inside the training data only.
-          Used for category and routing; for severity no variant beat v1 (improve_svm.py), so
+          Used for category; for routing it is also given the AI-written complaints in
+          synthetic/ as extra training data (training only; see synthetic_test.py).
+          For severity no variant beat v1 (improve_svm.py), so
           severity keeps v1. The embedding model was chosen with improve_svm.py on the same
           332 complaints, so these figures carry a small selection bias (report §8.4).
 
@@ -77,6 +79,26 @@ class TunedSVM:
         return self.search.best_estimator_
 
 
+SYNTHETIC = HERE / "synthetic" / "synthetic_complaints.csv"
+
+
+class TunedSVMWithSynthetic(TunedSVM):
+    """As TunedSVM, but the AI-written complaints (labelled synthetic) are added to every training set.
+
+    Only the department model uses this (decided 2026-12-17): it helped rare departments while overall
+    department accuracy fell by about one point (results/synthetic.md). Scores always come from real
+    complaints: the synthetic ones are added at fit time only, never to a test fold.
+    """
+    def fit(self, X, y, groups):
+        syn = pd.read_csv(SYNTHETIC)
+        assert (syn["source"] == "synthetic").all()
+        X = pd.concat([pd.Series(list(X)), syn["complaint_text"]], ignore_index=True)
+        y = pd.concat([pd.Series(list(y)), syn["department"]], ignore_index=True)
+        groups = pd.concat([pd.Series(list(groups)).astype(str),
+                            pd.Series([f"synthetic-{i}" for i in range(len(syn))])], ignore_index=True)
+        return super().fit(X, y, groups)
+
+
 def models(task):
     m = {
         "Majority class (baseline)": lambda: DummyClassifier(strategy="most_frequent"),
@@ -85,6 +107,8 @@ def models(task):
     }
     if task in V2_TASKS:
         m["SVM v2 (sentence embeddings, tuned)"] = TunedSVM
+    if task == "routing":
+        m["SVM v2 + synthetic training data"] = TunedSVMWithSynthetic
     return m
 
 

@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-16 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
+**Last updated:** 2026-12-17 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
 
 | Phase | Done / Total |
 | --- | --- |
@@ -134,7 +134,7 @@ matching report chapter in `docs/chapters/`.
 - [x] SVM round 2: automatic (bias-free) selection check, "not sure" threshold in saved models, 12 pytest checks (`ml/tests`)
 - [x] Data collection kit for real complaints: Google Form script, guide, response cleaner + tests (`ml/collect/`)
 - [ ] **Team:** run the form and collect at least 30 real complaints per category (300–500 in total); review labels in pairs; send the CSV (`ml/collect/README.md`)
-- [x] Synthetic training data test: 94 AI-written complaints, training only, scored on real data; no overall gain, not used (`ml/synthetic_test.py`, report §8.4)
+- [x] Synthetic training data test: 94 AI-written complaints, training only, scored on real data; no overall gain; used for the department model only (decided 2026-12-17) (`ml/synthetic_test.py`, report §8.4)
 - [x] Remove all demo data: demo accounts and complaints cleared from the development database, demo seed turned into test-only fixtures, demo logins removed from the login page, `demo-history.js` and `demo-video.js` deleted
 - [ ] *(Team)* Re-record the demo video and retake the report screenshots once real data exists (current ones show the removed demonstration data)
 - [ ] *(Team)* Proofread against the college's formatting guidelines, fill `docs/project-info.typ`, add UAT results (§6.5, §7.4, Ch 8, abstract), then recompile and submit (Milestone M8)

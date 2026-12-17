@@ -73,10 +73,11 @@ The model was chosen in a separate experiment (`ml/improve_svm.py`) that compare
     [Naive Bayes], [0.54], [0.34], [0.58],
     [SVM v1 (TF-IDF)], [0.72], [0.64], [0.95],
     [*SVM v2 (embeddings)*], [*0.76*], [*0.66*], [*0.93*],
-    table.cell(rowspan: 4)[Department (11)], [Most common class], [0.30], [0.06], [0.32],
+    table.cell(rowspan: 5)[Department (11)], [Most common class], [0.30], [0.06], [0.32],
     [Naive Bayes], [0.48], [0.24], [0.54],
     [SVM v1 (TF-IDF)], [0.67], [0.54], [0.85],
-    [*SVM v2 (embeddings)*], [*0.75*], [*0.58*], [*0.81*],
+    [SVM v2 (embeddings)], [0.75], [0.58], [0.81],
+    [*SVM v2 + synthetic training data*], [*0.75*], [*0.60*], [*0.88*],
     table.cell(rowspan: 3)[Severity (4)], [Most common class], [0.25], [0.10], [0.19],
     [Naive Bayes], [0.54], [0.43], [0.64],
     [*SVM v1 (TF-IDF)*], [*0.60*], [*0.51*], [*0.75*],
@@ -106,14 +107,14 @@ On the 15 folds of @tab:svm-improve, version 2 raised category accuracy from 75%
 
 For severity, automatic selection did worse than version 1 (61% against 67%): the inner cross-validation picked a different setup in almost every fold, a sign that 332 complaints are too few to choose reliably for this task. Severity therefore keeps version 1, with its fixed settings.
 
-*Suggesting only when sure.* An SVM gives each class a score, and the gap between the best and second-best score shows how sure it is. On the 15 folds, when only the most confident three-quarters of each fold's complaints were counted, category accuracy rose from 82% to 92% and department accuracy from 80% to 90%; for the most confident half it was 98% and 96%. Each saved model therefore stores a threshold, set from cross-validation on its training data so that it makes a suggestion for about three-quarters of complaints, and answers "not sure" otherwise. Measured honestly, with the threshold set on the training part only (@tab:svm-sure), the fixed threshold works less well than this ranking: on the five folds the category model made a suggestion for 84% of complaints and was right 82% of the time, against 36% for the complaints it was not sure about. The department model made a suggestion for 66% and was right 89% of the time.
+*Suggesting only when sure.* An SVM gives each class a score, and the gap between the best and second-best score shows how sure it is. On the 15 folds, when only the most confident three-quarters of each fold's complaints were counted, category accuracy rose from 82% to 92% and department accuracy from 80% to 90%; for the most confident half it was 98% and 96%. Each saved model therefore stores a threshold, set from cross-validation on its training data so that it makes a suggestion for about three-quarters of complaints, and answers "not sure" otherwise. Measured honestly, with the threshold set on the training part only (@tab:svm-sure), the fixed threshold works less well than this ranking: on the five folds the category model made a suggestion for 84% of complaints and was right 82% of the time, against 36% for the complaints it was not sure about. The department model (with the synthetic training data described below) made a suggestion for 79% and was right 86% of the time.
 
 #figure(
   table(
     columns: (auto, 1fr, 1fr, 1fr),
     table.header([*Task (model)*], [*Complaints with a suggestion*], [*Accuracy of suggestions*], [*Accuracy when "not sure"*]),
     [Category (v2)], [84%], [0.82], [0.36],
-    [Department (v2)], [66%], [0.89], [0.50],
+    [Department (v2 + synthetic)], [79%], [0.86], [0.37],
     [Severity (v1)], [75%], [0.69], [0.36],
   ),
   caption: [Suggestions only when the model is sure: threshold set on the training part, mean over the original 5 grouped folds (run 2026-12-16)],
@@ -134,7 +135,7 @@ The assistant had read the real dataset before writing them, and the first run s
   caption: [Adding 94 synthetic complaints to the training data only; all scores on real complaints, 15 grouped folds (run 2026-12-16)],
 ) <tab:svm-synthetic>
 
-The synthetic complaints helped the rare departments: across the folds, Examination complaints went from 0% to 50% correct, Library from 69% to 94% and Student Welfare from 27% to 40%. But they pulled complaints away from the common departments (Department Head fell from 88% to 72%), so overall department accuracy did not rise, and category and severity got worse. Severity suffered most, because the assistant's idea of "urgent" does not match how the dataset's students rated their own complaints. The synthetic complaints are therefore not used in the final models. Synthetic data cannot replace real complaints; the rare departments need real examples, which CampusVoice will collect in use. To start sooner, a data collection kit is ready in `ml/collect/`: an anonymous Google Form using CampusVoice's ten categories and three priorities, and a script that cleans the responses and removes personal details. The next step is to collect at least 30 real complaints per category and train a CampusVoice model on them.
+The synthetic complaints helped the rare departments: across the folds, Examination complaints went from 0% to 50% correct, Library from 69% to 94% and Student Welfare from 27% to 40%. But they pulled complaints away from the common departments (Department Head fell from 88% to 72%), so overall department accuracy did not rise, and category and severity got worse. Severity suffered most, because the assistant's idea of "urgent" does not match how the dataset's students rated their own complaints. The synthetic complaints are therefore used only for the department model, where they make the rare departments usable at almost no cost in overall accuracy (on the original five folds, 0.75 with and without them, and macro F1 0.58 to 0.60; @tab:svm). The category and severity models are trained on real complaints only. All scores, with or without synthetic data, come from real complaints. Synthetic data cannot replace real complaints; the rare departments need real examples, which CampusVoice will collect in use. To start sooner, a data collection kit is ready in `ml/collect/`: an anonymous Google Form using CampusVoice's ten categories and three priorities, and a script that cleans the responses and removes personal details. The next step is to collect at least 30 real complaints per category and train a CampusVoice model on them.
 
 *Checks.* Twelve automated tests (`ml/tests`, pytest) check that the saved models load with their thresholds, return only known labels, refuse empty or wordless text, give the same answer for the same text, and give the obvious answer for three plain complaints written for the tests; they also check that the final models beat both baselines. All twelve pass.
 
