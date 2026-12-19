@@ -162,7 +162,7 @@ export default function AdminCategories() {
       </PageHeader>
 
       {adding && (
-        <section className="surface page-in mb-14 p-6 md:p-10" aria-labelledby="newcat-h">
+        <section className="surface drop-in mb-14 p-6 md:p-10" aria-labelledby="newcat-h">
           <h2 id="newcat-h" className="mb-6 text-3xl">
             New category
           </h2>

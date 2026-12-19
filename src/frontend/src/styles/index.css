@@ -47,6 +47,13 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   /* On-screen movement (a line filling, a bar growing): strong ease-in-out. */
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Shared timings. Deliberate one-offs stay as numbers: toast entrance, landing .page-in and .draw,
+     the reduced-motion fade and the decoration loops. */
+  --dur-colour: 140ms; /* colour and background changes on hover */
+  --dur-press: 160ms; /* button press, focus rings, small transforms */
+  --dur-panel: 200ms; /* popovers, menus, panels that drop in, toast exit */
+  --dur-lift: 260ms; /* card lift on hover, button arrow */
+  --dur-reveal: 700ms; /* landing-page reveals while scrolling */
 }
 
 @layer base {
@@ -131,9 +138,9 @@
      never fights the reveal animation (transform) or Tailwind offsets (--tw-translate-y). */
   .card-lift {
     transition:
-      translate 260ms var(--ease-out-soft),
-      box-shadow 260ms var(--ease-out-soft),
-      border-color 260ms ease;
+      translate var(--dur-lift) var(--ease-out-soft),
+      box-shadow var(--dur-lift) var(--ease-out-soft),
+      border-color var(--dur-lift) ease;
   }
   /* Hover lifts only where a real pointer can hover: on phones a tap would leave the card lifted. */
   @media (hover: hover) and (pointer: fine) {
@@ -172,11 +179,11 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      transform 160ms var(--ease-out-soft),
-      background-color 160ms ease,
-      border-color 160ms ease,
-      box-shadow 160ms var(--ease-out-soft),
-      color 160ms ease;
+      transform var(--dur-press) var(--ease-out-soft),
+      background-color var(--dur-press) ease,
+      border-color var(--dur-press) ease,
+      box-shadow var(--dur-press) var(--ease-out-soft),
+      color var(--dur-press) ease;
     -webkit-tap-highlight-color: transparent;
   }
   .btn:disabled {
@@ -209,7 +216,7 @@
   /* Arrow inside a button moves forward on hover. */
   .btn-arrow {
     display: inline-block;
-    transition: transform 220ms var(--ease-out-soft);
+    transition: transform var(--dur-lift) var(--ease-out-soft);
   }
   .btn:focus-visible .btn-arrow {
     transform: translateX(4px);
@@ -262,7 +269,7 @@
     color: inherit;
     text-decoration: underline;
     text-decoration-color: rgb(23 43 70 / 0.35);
-    transition: text-decoration-color 160ms ease;
+    transition: text-decoration-color var(--dur-press) ease;
   }
   .link:hover {
     text-decoration-color: var(--color-tangerine-deep);
@@ -301,8 +308,8 @@
     border-radius: var(--radius-ui);
     font: inherit;
     transition:
-      box-shadow 160ms ease,
-      border-color 160ms ease;
+      box-shadow var(--dur-press) ease,
+      border-color var(--dur-press) ease;
   }
   .input::placeholder {
     color: var(--color-navy-soft);
@@ -342,7 +349,7 @@
     display: grid;
     place-content: center;
     cursor: pointer;
-    transition: background-color 140ms ease;
+    transition: background-color var(--dur-colour) ease;
   }
   .check::after {
     content: "";
@@ -355,8 +362,8 @@
     opacity: 0;
     transform: rotate(-45deg) translate(1px, -1px) scale(0.6);
     transition:
-      transform 160ms var(--ease-out-soft),
-      opacity 120ms ease;
+      transform var(--dur-press) var(--ease-out-soft),
+      opacity var(--dur-colour) ease;
   }
   .check:checked {
     background: var(--color-tangerine);
@@ -399,7 +406,7 @@
     border-bottom: 1px solid var(--color-line);
   }
   .ledger tbody tr {
-    transition: background-color 140ms ease;
+    transition: background-color var(--dur-colour) ease;
   }
   .ledger tbody tr:hover {
     background: rgb(217 238 244 / 0.5);
@@ -437,8 +444,8 @@
   opacity: 0;
   transform: translateY(14px);
   transition:
-    opacity 700ms var(--ease-out-soft),
-    transform 700ms var(--ease-out-soft);
+    opacity var(--dur-reveal) var(--ease-out-soft),
+    transform var(--dur-reveal) var(--ease-out-soft);
 }
 .js-motion .reveal.is-visible {
   opacity: 1;
@@ -447,11 +454,11 @@
 /* A revealed card keeps its hover transitions. */
 .js-motion .reveal.card-lift {
   transition:
-    opacity 700ms var(--ease-out-soft),
-    transform 700ms var(--ease-out-soft),
-    translate 260ms var(--ease-out-soft),
-    box-shadow 260ms var(--ease-out-soft),
-    border-color 260ms ease;
+    opacity var(--dur-reveal) var(--ease-out-soft),
+    transform var(--dur-reveal) var(--ease-out-soft),
+    translate var(--dur-lift) var(--ease-out-soft),
+    box-shadow var(--dur-lift) var(--ease-out-soft),
+    border-color var(--dur-lift) ease;
 }
 
 /* Page enter */
@@ -475,7 +482,21 @@
   }
 }
 .page-in-fast {
-  animation: cv-fade 180ms ease both;
+  animation: cv-fade var(--dur-panel) ease both;
+}
+/* A panel that opens below its trigger (admin "Add" forms, the phone menu): drops in, short. */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.drop-in {
+  animation: drop-in var(--dur-panel) var(--ease-out-soft) both;
+}
+/* Content of an opened <details> section fades in; closing is instant. */
+details[open] > .details-in {
+  animation: cv-fade var(--dur-panel) ease both;
 }
 
 /* Toast: rises from the bottom edge it sits on, and leaves the same way, a little faster.
@@ -495,8 +516,8 @@
   opacity: 0;
   transform: translateY(8px);
   transition:
-    opacity 180ms ease,
-    transform 180ms ease;
+    opacity var(--dur-panel) ease,
+    transform var(--dur-panel) ease;
 }
 
 /* Popovers (notifications, menus) */
@@ -511,7 +532,7 @@
   }
 }
 .pop-in {
-  animation: pop-in 180ms var(--ease-out-soft) both;
+  animation: pop-in var(--dur-panel) var(--ease-out-soft) both;
   transform-origin: top right;
 }
 
@@ -593,7 +614,8 @@
   }
   .page-in,
   .page-in-fast,
-  .pop-in {
+  .pop-in,
+  .drop-in {
     animation: cv-fade 150ms ease both !important;
   }
   .js-motion .reveal {

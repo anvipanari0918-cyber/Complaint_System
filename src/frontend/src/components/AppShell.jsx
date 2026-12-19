@@ -132,7 +132,7 @@ export default function AppShell() {
           </div>
         </div>
         {menuOpen && (
-          <nav id="mobile-menu" aria-label="Main" className="pop-in border-t border-paper/15 px-5 pb-6 pt-2 lg:hidden">
+          <nav id="mobile-menu" aria-label="Main" className="drop-in border-t border-paper/15 px-5 pb-6 pt-2 lg:hidden">
             <ul>
               {links.map((l) => (
                 <li key={l.to}>

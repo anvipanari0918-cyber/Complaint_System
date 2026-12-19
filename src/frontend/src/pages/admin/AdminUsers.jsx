@@ -91,7 +91,7 @@ export default function AdminUsers() {
       </PageHeader>
 
       {showCreate && (
-        <section className="surface page-in mb-14 p-6 md:p-10" aria-labelledby="create-h">
+        <section className="surface drop-in mb-14 p-6 md:p-10" aria-labelledby="create-h">
           <h2 id="create-h" className="mb-6 text-3xl">
             New staff account
           </h2>

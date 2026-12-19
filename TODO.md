@@ -139,3 +139,4 @@ matching report chapter in `docs/chapters/`.
 - [ ] *(Team)* Re-record the demo video and retake the report screenshots once real data exists (current ones show the removed demonstration data)
 - [ ] *(Team)* Proofread against the college's formatting guidelines, fill `docs/project-info.typ`, add UAT results (§6.5, §7.4, Ch 8, abstract), then recompile and submit (Milestone M8)
 - [x] UI motion polish from the design review (hover only on hover devices, press feedback, faster page changes, toast transitions, clip-path chart bars, gentler reduced motion); 44/44 browser tests pass, decoration check clean (2026-12-19)
+- [x] Five improvement plans applied (`plans/`): phone overflow in the landing hero fixed, admin forms and phone menu drop in, action sections fade in, shared duration tokens; 44/44 browser tests pass (2026-12-19)

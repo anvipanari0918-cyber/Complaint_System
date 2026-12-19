@@ -39,11 +39,11 @@ function ActionBlock({ title, children, defaultOpen = false }) {
     <details className="group border-t border-line py-5 first:border-t-0 first:pt-0" open={defaultOpen}>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
         {title}
-        <span className="text-xl leading-none text-navy-soft transition-transform duration-300 group-open:rotate-45" aria-hidden="true">
+        <span className="text-xl leading-none text-navy-soft transition-transform duration-200 ease-[var(--ease-out-soft)] group-open:rotate-45" aria-hidden="true">
           +
         </span>
       </summary>
-      <div className="pt-5">{children}</div>
+      <div className="details-in pt-5">{children}</div>
     </details>
   );
 }

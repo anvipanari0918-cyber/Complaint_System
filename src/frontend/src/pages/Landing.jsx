@@ -52,7 +52,7 @@ function DashboardPreview() {
   return (
     <figure className="relative mx-auto w-full max-w-[31rem] lg:mx-0">
       <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper shadow-[var(--shadow-lift)]">
-        <div className="flex items-center justify-between bg-navy px-5 py-3.5 text-paper">
+        <div className="flex items-center justify-between bg-navy px-4 py-3.5 text-paper min-[360px]:px-5">
           <span className="font-display text-xl">My complaints</span>
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2 w-2 rounded-full bg-paper/30" />
@@ -60,7 +60,7 @@ function DashboardPreview() {
             <span className="h-2 w-2 rounded-full bg-tangerine" />
           </span>
         </div>
-        <div className="px-6 pb-6 pt-5">
+        <div className="px-4 pb-6 pt-5 min-[360px]:px-6">
           <p className="code-tag text-xs text-navy-soft">CV-2027-000184</p>
           <p className="mt-1 font-display text-[1.75rem] leading-tight">Projector in room 204 is not working</p>
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
@@ -77,11 +77,11 @@ function DashboardPreview() {
           </div>
         </div>
         <ul className="divide-y divide-line border-t border-line text-sm">
-          <li className="flex items-center justify-between gap-3 px-6 py-3">
+          <li className="flex items-center justify-between gap-3 px-4 py-3 min-[360px]:px-6">
             <span className="truncate">Wi-Fi drops in hostel block C</span>
             <StatusBadge status="UNDER_REVIEW" size="sm" />
           </li>
-          <li className="flex items-center justify-between gap-3 px-6 py-3">
+          <li className="flex items-center justify-between gap-3 px-4 py-3 min-[360px]:px-6">
             <span className="truncate">Library closes before posted time</span>
             <StatusBadge status="RESOLVED" size="sm" />
           </li>
@@ -153,8 +153,8 @@ export default function Landing() {
         {/* Hero */}
         <section className="relative overflow-hidden">
           <HeroDecor />
-          <div className="relative z-10 mx-auto grid max-w-6xl gap-16 px-5 pb-20 pt-16 md:px-8 md:pt-24 lg:grid-cols-12 lg:gap-10 lg:pb-28">
-            <div className="lg:col-span-7 lg:pr-4">
+          <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 gap-16 px-5 pb-20 pt-16 md:px-8 md:pt-24 lg:grid-cols-12 lg:gap-10 lg:pb-28">
+            <div className="min-w-0 lg:col-span-7 lg:pr-4">
               <p className="page-in inline-flex items-center gap-2.5 rounded-full border border-line bg-paper/70 px-3.5 py-1.5 text-sm font-medium">
                 <span className="dot-accent" aria-hidden="true" />
                 Complaint &amp; grievance tracking
@@ -180,7 +180,7 @@ export default function Landing() {
                 )}
               </div>
             </div>
-            <div className="page-in lg:col-span-5 lg:pt-4" style={{ animationDelay: "200ms" }}>
+            <div className="page-in min-w-0 lg:col-span-5 lg:pt-4" style={{ animationDelay: "200ms" }}>
               <DashboardPreview />
             </div>
           </div>

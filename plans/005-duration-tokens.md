@@ -1,6 +1,6 @@
 # 005 — Share the animation timings as tokens
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-19)
 - **Commit**: 9c82cc3
 - **Severity**: LOW
 - **Category**: Cohesion & tokens

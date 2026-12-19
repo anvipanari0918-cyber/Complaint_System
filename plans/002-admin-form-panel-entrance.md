@@ -1,6 +1,6 @@
 # 002 — Give the admin "Add" form panels a short entrance
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-19)
 - **Commit**: 9c82cc3
 - **Severity**: LOW
 - **Category**: Easing & duration / Purpose & frequency

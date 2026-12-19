@@ -1,6 +1,6 @@
 # 001 — Stop the landing hero running off phone screens
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-19)
 - **Commit**: 9c82cc3
 - **Severity**: HIGH (found by the taste-skill page check, not by the animation audit; it is a layout bug, listed first because it is the most visible problem)
 - **Category**: Layout / responsiveness

@@ -1,6 +1,6 @@
 # 004 — Match the "+" turn to the section it opens
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-19)
 - **Commit**: 9c82cc3
 - **Severity**: LOW
 - **Category**: Easing & duration / Missed opportunity

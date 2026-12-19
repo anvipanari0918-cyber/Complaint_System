@@ -6,11 +6,19 @@ Each plan is self-contained: give one plan file to any agent or follow it by han
 
 | # | Title | Severity | Status |
 | --- | --- | --- | --- |
-| 001 | [Stop the landing hero running off phone screens](001-hero-phone-overflow.md) | HIGH | TODO |
-| 002 | [Give the admin "Add" form panels a short entrance](002-admin-form-panel-entrance.md) | LOW | TODO |
-| 003 | [Drop the phone menu down from the top bar](003-phone-menu-entrance.md) | LOW | TODO |
-| 004 | [Match the "+" turn to the section it opens](004-action-section-toggle.md) | LOW | TODO |
-| 005 | [Share the animation timings as tokens](005-duration-tokens.md) | LOW | TODO |
+| 001 | [Stop the landing hero running off phone screens](001-hero-phone-overflow.md) | HIGH | DONE |
+| 002 | [Give the admin "Add" form panels a short entrance](002-admin-form-panel-entrance.md) | LOW | DONE |
+| 003 | [Drop the phone menu down from the top bar](003-phone-menu-entrance.md) | LOW | DONE |
+| 004 | [Match the "+" turn to the section it opens](004-action-section-toggle.md) | LOW | DONE |
+| 005 | [Share the animation timings as tokens](005-duration-tokens.md) | LOW | DONE |
+
+## Result (2026-12-19)
+
+All five applied. Build passes, 44/44 browser tests pass, and the decoration check shows no overlap or sideways
+scrolling at five widths. At 320px the hero paragraph now ends 20px from the edge (it ran 73px past it).
+Plan 001's step 4 was needed: the shared `StatusTrack` labels were cut with "…" at 320px; they now wrap
+whole words (`components/status.jsx`), and the landing preview card uses 16px side padding below 360px so
+"Submitted" fits on one line.
 
 ## Order and dependencies
 

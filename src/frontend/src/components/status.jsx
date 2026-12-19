@@ -156,7 +156,7 @@ export function StatusTrack({ status }) {
               </span>
             )}
             <StepNode state={state} status={status} />
-            <span className={`mt-2.5 block truncate pr-2 text-xs ${current ? "font-semibold text-navy" : done ? "text-navy" : "text-navy-soft"}`}>
+            <span className={`mt-2.5 block hyphens-auto break-words pr-0.5 text-xs leading-snug ${current ? "font-semibold text-navy" : done ? "text-navy" : "text-navy-soft"}`}>
               {label}
               {done && !current && <span className="sr-only"> (done)</span>}
               {current && <span className="sr-only"> (current)</span>}

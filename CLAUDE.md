@@ -169,7 +169,10 @@ change, update the design files and Chapter 4 first, rebuild figures with
     buttons press to `scale(0.97)`; app pages use `.page-in-fast` (180ms fade), the landing page `.page-in`; toasts use
     CSS transitions (`.toast`, `.is-leaving`) and pause on hover or a hidden tab; animate only transform, opacity or
     clip-path (chart bars use clip-path, not width/height), moving elements get `.cv-move`; never grow from `scale(0)`;
-    reduced motion removes movement but keeps short fades.
+    reduced motion removes movement but keeps short fades. Panels that open below their trigger (admin "Add"
+    forms, the phone menu) use `.drop-in`; opened `<details>` content uses `.details-in`. Durations come from the
+    `--dur-*` tokens in index.css (colour, press, panel, lift, reveal); typed numbers only for listed one-offs.
+  - Improvement plans live in `plans/` (status table in `plans/README.md`).
 - `e2e/testcases.spec.js` runs the report's test cases (§6.4) through the interface. `scripts/smoke-live.js`
   checks a deployed site; `scripts/page-timing.js` measures page loads (report §6.6).
 - In tests, wait for the new page's heading before typing after a link click (pages share field labels).

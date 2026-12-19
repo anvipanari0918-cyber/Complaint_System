@@ -1,6 +1,6 @@
 # 003 — Drop the phone menu down from the top bar
 
-- **Status**: TODO
+- **Status**: DONE (2026-12-19)
 - **Commit**: 9c82cc3
 - **Severity**: LOW
 - **Category**: Physicality & origin
