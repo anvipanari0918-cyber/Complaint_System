@@ -83,6 +83,19 @@ export function StatusBadge({ status, size = "md" }) {
   );
 }
 
+// Shown wherever an anonymous complaint appears, so the student can see their choice was kept (BR-5).
+export function AnonymousTag() {
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-navy/30 bg-paper px-2.5 py-0.5 text-sm font-medium">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="7" width="10" height="7" rx="1.5" />
+        <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+      </svg>
+      Anonymous
+    </span>
+  );
+}
+
 export function PriorityTag({ priority }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm whitespace-nowrap">
@@ -137,17 +150,32 @@ function StepNode({ state, status }) {
   return <span className={`${base} border-2 border-navy/15 bg-paper`} />;
 }
 
-export function StatusTrack({ status }) {
-  const idx = { SUBMITTED: 0, UNDER_REVIEW: 1, IN_PROGRESS: 2, ESCALATED: 2, RESOLVED: 3 }[status];
+// Steps are marked done only if the complaint really reached them (from its timeline, when given).
+// Escalation is not a step: it is a handover, shown on the last step the complaint reached.
+function trackPosition(status, timeline) {
+  const ORDER = { SUBMITTED: 0, UNDER_REVIEW: 1, IN_PROGRESS: 2, RESOLVED: 3 };
+  if (status !== "ESCALATED") return ORDER[status];
+  if (!timeline) return 1;
+  const lastEscalation = timeline.map((t) => t.to).lastIndexOf("ESCALATED");
+  const before = timeline.slice(0, lastEscalation === -1 ? timeline.length : lastEscalation);
+  const step = [...before].reverse().find((t) => t.to in ORDER);
+  return step ? ORDER[step.to] : 0;
+}
+
+export function StatusTrack({ status, timeline }) {
   const ended = status === "REJECTED" || status === "WITHDRAWN";
+  const escalated = status === "ESCALATED";
+  const idx = trackPosition(status, timeline);
+  const reached = timeline ? new Set(timeline.map((t) => t.to)) : null;
+  const wasReached = (i) => i === idx || !reached || reached.has(STEPS[i]);
   return (
     <ol className="grid grid-cols-4" aria-label="Progress">
       {STEPS.map((step, i) => {
-        const done = !ended && idx !== undefined && i <= idx;
+        const done = !ended && idx !== undefined && i <= idx && wasReached(i);
         const current = !ended && i === idx;
-        const label = current && status === "ESCALATED" ? "Escalated" : i === 3 && ended ? STATUS[status].label : STATUS[step].label;
+        const label = i === 3 && ended ? STATUS[status].label : STATUS[step].label;
         const state = current ? "current" : done ? "done" : i === 3 && ended ? "ended" : "todo";
-        const lineDone = !ended && idx !== undefined && i + 1 <= idx;
+        const lineDone = !ended && idx !== undefined && i + 1 <= idx && wasReached(i + 1);
         return (
           <li key={step} className="relative min-w-0" aria-current={current ? "step" : undefined}>
             {i < STEPS.length - 1 && (
@@ -158,8 +186,9 @@ export function StatusTrack({ status }) {
             <StepNode state={state} status={status} />
             <span className={`mt-2.5 block hyphens-auto break-words pr-0.5 text-xs leading-snug ${current ? "font-semibold text-navy" : done ? "text-navy" : "text-navy-soft"}`}>
               {label}
+              {current && escalated && <span className="mt-0.5 block font-semibold">Now with the grievance cell</span>}
               {done && !current && <span className="sr-only"> (done)</span>}
-              {current && <span className="sr-only"> (current)</span>}
+              {current && <span className="sr-only"> (current{escalated ? ", escalated" : ""})</span>}
             </span>
           </li>
         );

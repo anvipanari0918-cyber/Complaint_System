@@ -65,7 +65,7 @@ export default function StaffDashboard() {
                   Needs attention today
                   <span className="dot-accent" aria-hidden="true" />
                 </h2>
-                <ComplaintRows items={urgent} showStudent />
+                <ComplaintRows items={urgent} showStudent compact />
               </section>
             )}
             {rest.length > 0 && (
@@ -73,7 +73,7 @@ export default function StaffDashboard() {
                 <h2 id="rest-h" className="mb-5 border-b border-line-strong pb-4 text-3xl">
                   {urgent.length ? "Later this week" : "In your queue"}
                 </h2>
-                <ComplaintRows items={rest} showStudent />
+                <ComplaintRows items={rest} showStudent compact />
               </section>
             )}
             <Link to="/app/complaints" className="link text-sm">

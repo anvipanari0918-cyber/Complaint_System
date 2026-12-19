@@ -35,6 +35,7 @@ Complaints are addressed by their public code (`CV-2027-000123`), never by datab
 | PATCH | `/complaints/:code/assign` | A | `{staffId}` reassign | FR-22 |
 | PATCH | `/complaints/:code/priority` | S (own, raise to HIGH with reason), A | Change priority; recomputes due date | FR-10 |
 | POST | `/complaints/:code/forward` | T (assigned) | Send to admin with a note | FR-20 |
+| POST | `/complaints/:code/mark-sensitive` | T (assigned) A | Mark as ragging/harassment with a note: sensitive category, High priority, new deadline, to the grievance cell | FR-34, BR-4 |
 | POST | `/complaints/:code/reopen` | S (own) | Within 7 days of resolution | FR-15, BR-7 |
 | POST | `/complaints/:code/withdraw` | S (own) | Only while not resolved | FR-16 |
 | GET | `/complaints/:code/comments` | S (own), T, A | Students never receive internal notes | FR-13, FR-19 |

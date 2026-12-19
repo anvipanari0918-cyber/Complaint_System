@@ -105,8 +105,8 @@ matching report chapter in `docs/chapters/`.
 ## Phase 7: Testing & deployment (2027-03-08 → 2027-03-21)
 
 - [x] Write test cases table (report §6.4): TC-1 to TC-12
-- [x] Unit and API tests passing (121/121, coverage 95.3% of statements)
-- [x] UI tests with Playwright: journeys, accessibility, phone layout, test cases through the interface (44/44)
+- [x] Unit and API tests passing (127/127, coverage 95.3% of statements)
+- [x] UI tests with Playwright: journeys, accessibility, phone layout, test cases through the interface (46/46)
 - [x] Run the test cases through the user interface (`e2e/testcases.spec.js`; TC-11 and TC-12 at API and load level)
 - [x] Fix bugs found: old sessions after password change, campus-wide login lockout, slow report figures, uncompressed pages, unclear category message, scripts using the wrong database
 - [x] Security check: `npm audit` (Prisma CLI libraries pinned to fixed versions; Prisma 7 not needed), headers, sessions, login limit (report §6.7)
@@ -140,3 +140,4 @@ matching report chapter in `docs/chapters/`.
 - [ ] *(Team)* Proofread against the college's formatting guidelines, fill `docs/project-info.typ`, add UAT results (§6.5, §7.4, Ch 8, abstract), then recompile and submit (Milestone M8)
 - [x] UI motion polish from the design review (hover only on hover devices, press feedback, faster page changes, toast transitions, clip-path chart bars, gentler reduced motion); 44/44 browser tests pass, decoration check clean (2026-12-19)
 - [x] Five improvement plans applied (`plans/`): phone overflow in the landing hero fixed, admin forms and phone menu drop in, action sections fade in, shared duration tokens; 44/44 browser tests pass (2026-12-19)
+- [x] Design critique fixes (impeccable + Emil Kowalski review, score 25/40, 2026-12-19): students see that their complaint is anonymous; ragging question on the form and staff/admin move to the grievance cell (FR-34, BR-4 lock); error summary on a failed submit; staff queue fits laptop screens; role changes and hiding a category need confirmation; reject needs confirmation; reply/internal-note switch; progress track built from real history with escalation as a handover flag. Backend 127/127, browser 46/46

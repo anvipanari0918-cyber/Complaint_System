@@ -90,7 +90,7 @@ Students submit complaints online, track their status and get updates from the c
 The requirements are fixed in report Chapter 3 (`docs/chapters/03-system-analysis.typ`). The team chose
 not to run a survey (2026-12-11): requirements rest on the literature review and the AICTE 2019 / UGC 2023
 grievance regulations (§3.1), and are checked by guide review and user acceptance testing (§6.5).
-IDs: FR-1 to FR-33 (functional, MoSCoW priority), BR-1 to BR-8 (business rules), NFR-1 to NFR-12
+IDs: FR-1 to FR-34 (functional, MoSCoW priority), BR-1 to BR-8 (business rules), NFR-1 to NFR-12
 (non-functional). Build and test against these IDs, and cite them in commit messages and
 test cases (e.g. `Add escalation job (FR-28, BR-3)`). If a requirement changes, edit
 Chapter 3 first, add a row to the SRS version table in `docs/srs.typ`, and log the change.

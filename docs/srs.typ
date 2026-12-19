@@ -39,6 +39,7 @@
   [0.1], [2026-12-10], [First draft for guide review],
   [0.2], [2026-12-11], [Requirements based on the literature review and the AICTE and UGC grievance regulations instead of interviews (Section 3.1)],
   [0.3], [2026-12-11], [Software list: charts built in HTML and CSS instead of Chart.js; PDFKit added for PDF reports (Section 3.10)],
+  [0.4], [2026-12-19], [FR-34 added (mark a complaint as ragging or harassment); BR-4 extended (the sensitive category cannot be lowered or hidden), after a design review found that a ragging complaint filed under another category missed its route],
 )
 #table(
   columns: (1fr, 1fr),

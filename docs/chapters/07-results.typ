@@ -6,7 +6,7 @@ This chapter brings together the results of the finished system. Every figure in
 
 == The Finished System
 
-All 33 functional requirements (FR-1 to FR-33) and the eight business rules (BR-1 to BR-8) of Chapter 3 are built, and each is covered by at least one automated test that names it. The system runs as a production build in a Docker container with its own MySQL database (§5.6), and it passed the deployment test in §6.8. The screens of the finished system are shown in Chapter 5:
+All 34 functional requirements (FR-1 to FR-34) and the eight business rules (BR-1 to BR-8) of Chapter 3 are built, and each is covered by at least one automated test that names it. The system runs as a production build in a Docker container with its own MySQL database (§5.6), and it passed the deployment test in §6.8. The screens of the finished system are shown in Chapter 5:
 
 - *Students:* the landing page (@fig:screen-landing), overview (@fig:screen-student), complaint form (@fig:screen-new), complaint page with its timeline (@fig:screen-detail-student) and rating (@fig:screen-feedback).
 - *Staff:* the queue with personal figures (@fig:screen-staff) and the complaint page with its actions (@fig:screen-detail-staff).
@@ -23,8 +23,8 @@ These screenshots show demonstration data marked "[DEMO]"; the figures in them a
   table(
     columns: (1fr, 1.6fr, auto),
     table.header([*Check*], [*Result*], [*Section*]),
-    [Backend API tests], [121 of 121 passed; 95.3% of statements and 80.8% of branches covered], [§6.2],
-    [Browser tests], [44 of 44 passed, including the full student–staff journey], [§6.3],
+    [Backend API tests], [127 of 127 passed; 95.3% of statements and 81.3% of branches covered], [§6.2],
+    [Browser tests], [46 of 46 passed, including the full student–staff journey], [§6.3],
     [Accessibility], [17 pages checked with axe-core against WCAG 2.1 A and AA; no serious or critical problems], [§6.3],
     [Phone layout], [No sideways scrolling on 9 pages at Pixel 7 size; menu works], [§6.3],
     [Test cases], [TC-1 to TC-12 all passed; 10 of them run through the interface], [§6.4],

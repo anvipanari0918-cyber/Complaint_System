@@ -17,7 +17,7 @@ Each test names the requirement it checks (FR-, BR- or NFR- number), so the resu
 
 == Backend API Tests
 
-@tab:api-tests summarises the automated backend tests as run on 2026-12-15 (Node.js 22, MySQL 8.0, development machine).
+@tab:api-tests summarises the automated backend tests as last run on 2026-12-19 (Node.js 22, MySQL 8.0, development machine).
 
 #figure(
   table(
@@ -35,7 +35,8 @@ Each test names the requirement it checks (FR-, BR- or NFR- number), so the resu
     [`reports.test.js`], [Rating only after resolution and only by the owner, change until closed, report figures, date and category filters, CSV contents and formula guard, PDF download, staff figures, deadline settings and their order rule, admin-only access (FR-14, FR-24, FR-30 to FR-33, BR-5)], [11], [11],
     [`login-limit.test.js`], [Failed logins limited per account and address: one account blocked after 10 failures, other students on the same address unaffected, successful logins never counted, 100 failures from one address block it (NFR-4)], [4], [4],
     [`static.test.js`], [Production mode: page addresses answered with the web app, built files cached, API answers still JSON, gzip compression (NFR-3)], [4], [4],
-    table.cell(colspan: 2)[*Total*], [*121*], [*121*],
+    [`mark-sensitive.test.js`], [Staff move a complaint filed elsewhere to the ragging/harassment category: High priority with a new deadline, the grievance cell owns it, the student and admins are told, an internal note keeps the reason; refused for closed complaints, complaints already in that category and other staff's complaints; the admin cannot hide that category or turn off its sensitive flag (FR-34, BR-4, NFR-5)], [6], [6],
+    table.cell(colspan: 2)[*Total*], [*127*], [*127*],
   ),
   caption: [Backend API test results],
 ) <tab:api-tests>
@@ -55,17 +56,17 @@ Phase 7 found three more, also fixed and covered by the tests above:
 
 == Browser Tests
 
-The browser tests start the backend on the test database and the frontend development server, reset the test database and fill it with the test fixtures (test accounts and five test complaints), and then drive Chromium like a user. Sign-up and password-reset emails are written to a folder, where the tests read them and open their links. @tab:browser-tests lists the tests as run on 2026-12-15. In Phase 5 the 29 tests then available passed in three consecutive runs; Phase 6 added 10 more, the redesign one and Phase 7 four, and all 44 passed in a full run.
+The browser tests start the backend on the test database and the frontend development server, reset the test database and fill it with the test fixtures (test accounts and five test complaints), and then drive Chromium like a user. Sign-up and password-reset emails are written to a folder, where the tests read them and open their links. @tab:browser-tests lists the tests as last run on 2026-12-19. In Phase 5 the 29 tests then available passed in three consecutive runs; Phase 6 added 10 more, the redesign one and Phase 7 four, and all 44 passed in a full run.
 
 #figure(
   table(
     columns: (auto, 1fr, auto, auto),
     table.header([*Test file*], [*What it checks*], [*Tests*], [*Passed*]),
-    [`journey.spec.js`], [A new student registers, confirms the email through the emailed link, raises a complaint with a photo and receives a tracking ID; the hostel warden finds it in the queue, cannot save "Resolved" with a short remark, and resolves it; the student sees the unread notification, opens it and can reopen the complaint; an anonymous complaint shows "Anonymous student" to staff; the grievance cell assigns an unassigned complaint; a student cannot open another student's complaint; the student rates the resolution and the rating reaches staff and reports; the grievance cell reads the reports and downloads the CSV and PDF; the admin changes the deadlines; a student resets a forgotten password from the emailed link], [10], [10],
+    [`journey.spec.js`], [A new student registers, confirms the email through the emailed link, raises a complaint with a photo and receives a tracking ID; the hostel warden finds it in the queue, cannot save "Resolved" with a short remark, and resolves it; the student sees the unread notification, opens it and can reopen the complaint; an anonymous complaint shows "Anonymous student" to staff; the grievance cell assigns an unassigned complaint; a student cannot open another student's complaint; the student rates the resolution and the rating reaches staff and reports; the grievance cell reads the reports and downloads the CSV and PDF; the admin changes the deadlines; a student resets a forgotten password from the emailed link; staff move a Hostel complaint describing ragging to the grievance cell, and the student then sees it there (FR-34); rejecting asks for confirmation and can be cancelled], [12], [12],
     [`a11y.spec.js`], [Every page (17, covering all three roles, including reports, password reset and email confirmation) checked with axe-core against WCAG 2.1 A and AA rules, failing on any serious or critical problem; skip link and visible focus; notification panel opened and closed with the keyboard; background decorations hidden from screen readers, not clickable and still under reduced motion], [20], [20],
     [`responsive.spec.js`], [On a phone-sized screen (Pixel 7): no sideways scrolling on 9 pages, including reports; the menu opens, navigates and closes], [10], [10],
     [`testcases.spec.js`], [Test cases first checked only through the API, now through the interface: a complaint without a category is refused with a clear message (TC-2); a text file is refused in the browser, and one renamed to `.png` is refused by the server (TC-9); a complaint past its deadline is escalated and appears on the grievance cell's dashboard (TC-4); changing the password keeps the current session and signs out the other one (TC-10)], [4], [4],
-    table.cell(colspan: 2)[*Total*], [*44*], [*44*],
+    table.cell(colspan: 2)[*Total*], [*46*], [*46*],
   ),
   caption: [Browser test results],
 ) <tab:browser-tests>

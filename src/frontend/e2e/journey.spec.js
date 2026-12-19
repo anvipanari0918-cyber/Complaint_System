@@ -51,11 +51,11 @@ test("the hostel warden finds it in the queue and resolves it", async ({ page })
   await page.getByRole("link", { name: /Water cooler on 3rd floor leaking/ }).first().click();
 
   await page.getByLabel("New status").selectOption({ label: "In progress" });
-  await page.getByRole("button", { name: "Update status" }).click();
+  await page.getByRole("button", { name: "Move to In progress" }).click();
   await expect(page.getByRole("status")).toContainText("Status changed to In progress");
 
   await page.getByLabel("New status").selectOption({ label: "Resolved" });
-  const save = page.getByRole("button", { name: "Update status" });
+  const save = page.getByRole("button", { name: "Mark as resolved" });
   await page.getByLabel("Remark for the student").fill("Fixed.");
   await expect(save).toBeDisabled(); // BR-6: remark too short
   await page.getByLabel("Remark for the student").fill(REMARK);
@@ -93,6 +93,53 @@ test("anonymous complaints never show the student's name to staff", async ({ pag
   await staff.goto(`/app/complaints/${anonCode}`);
   await expect(staff.getByText("Anonymous student").first()).toBeVisible();
   await expect(staff.getByText("Test Student 1")).toHaveCount(0);
+  await staff.close();
+});
+
+test("staff move a complaint filed elsewhere to the grievance cell as ragging (FR-34, BR-4)", async ({ page, browser }) => {
+  await loginAs(page, USERS.student);
+  await page.goto("/app/complaints/new");
+  await page.getByLabel("Category").selectOption({ label: "Hostel" });
+  await page.getByLabel("Title").fill("Seniors make us stand outside at night");
+  await page.getByLabel("Description").fill("Every night two seniors make first-year students stand in the corridor for an hour.");
+  await page.getByRole("button", { name: "Submit complaint" }).click();
+  const code = (await page.locator("#tracking-id").textContent()).trim();
+
+  const staff = await browser.newPage();
+  await loginAs(staff, USERS.warden);
+  await staff.goto(`/app/complaints/${code}`);
+  await staff.getByText("This is ragging or harassment").click();
+  await staff.getByLabel("What makes it ragging or harassment?").fill("Seniors forcing juniors to stand at night is ragging.");
+  await staff.getByRole("button", { name: "Move to the grievance cell" }).click();
+  await expect(staff.getByRole("heading", { name: "Moved to the grievance cell" })).toBeVisible();
+  await staff.close();
+
+  await page.goto(`/app/complaints/${code}`);
+  await expect(page.getByText("Ragging/Harassment").first()).toBeVisible();
+  await expect(page.getByText("Moved to the grievance cell").first()).toBeVisible();
+});
+
+test("rejecting a complaint asks for confirmation first", async ({ page, browser }) => {
+  await loginAs(page, USERS.student);
+  await page.goto("/app/complaints/new");
+  await page.getByLabel("Category").selectOption({ label: "Hostel" });
+  await page.getByLabel("Title").fill("Common room television remote missing");
+  await page.getByLabel("Description").fill("The remote for the common room television has been missing for two weeks now.");
+  await page.getByRole("button", { name: "Submit complaint" }).click();
+  const code = (await page.locator("#tracking-id").textContent()).trim();
+
+  const staff = await browser.newPage();
+  await loginAs(staff, USERS.warden);
+  await staff.goto(`/app/complaints/${code}`);
+  await staff.getByLabel("New status").selectOption({ label: "Rejected" });
+  await staff.getByLabel("Remark for the student").fill("The remote is not hostel property; please ask the student council.");
+  await staff.getByRole("button", { name: "Reject complaint" }).click();
+  await expect(staff.getByText(/Reject this complaint\?/)).toBeVisible();
+  await staff.getByRole("button", { name: "Keep it open" }).click();
+  await expect(staff.getByText(/Reject this complaint\?/)).toHaveCount(0);
+  await staff.getByRole("button", { name: "Reject complaint" }).click();
+  await staff.getByRole("button", { name: "Yes, reject it" }).click();
+  await expect(staff.getByRole("status")).toContainText("Rejected");
   await staff.close();
 });
 

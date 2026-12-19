@@ -12,7 +12,7 @@ export default function Timeline({ items }) {
             aria-hidden="true"
           />
           <p className="font-semibold">
-            {STATUS[t.to]?.label || t.to}
+            {t.from && t.from === t.to ? "Moved to the grievance cell" : STATUS[t.to]?.label || t.to}
             {i === 0 && <span className="sr-only"> (latest)</span>}
           </p>
           <p className="text-sm text-navy-soft">

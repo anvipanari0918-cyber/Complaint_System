@@ -6,8 +6,8 @@ import { api, downloadAttachment } from "../lib/api";
 import { useApi } from "../lib/useApi";
 import { useAuth } from "../lib/auth";
 import { STATUS, PRIORITY, OPEN_STATUSES, nextStatuses, needsRemark, MIN_REMARK, fmtDate, fmtDateTime, dueText, fileSize, relative } from "../lib/format";
-import { StatusBadge, StatusTrack, PriorityTag } from "../components/status";
-import { TextArea, Select, Checkbox, TextField, FormError, Loading, EmptyState } from "../components/ui";
+import { StatusBadge, StatusTrack, PriorityTag, AnonymousTag } from "../components/status";
+import { TextArea, Select, TextField, FormError, Loading, EmptyState } from "../components/ui";
 import Timeline from "../components/Timeline";
 import { useToast } from "../components/Toast";
 
@@ -52,6 +52,7 @@ function StatusForm({ c, role, onDone }) {
   const options = nextStatuses(c.status, role);
   const [status, setStatus] = useState(options[0] || "");
   const [remark, setRemark] = useState("");
+  const [confirming, setConfirming] = useState(false);
   const { busy, error, run } = useAction(onDone);
   if (!options.length) return <p className="text-sm text-navy-soft">{c.status === "SUBMITTED"
           ? "Assign the complaint first; it then moves to Under review."
@@ -60,17 +61,21 @@ function StatusForm({ c, role, onDone }) {
             : "No further status changes are possible."}</p>;
   const required = needsRemark(status);
   const short = required && remark.trim().length < MIN_REMARK;
+  const rejecting = status === "REJECTED";
+  const ACTION = { UNDER_REVIEW: "Move to Under review", IN_PROGRESS: "Move to In progress", RESOLVED: "Mark as resolved", REJECTED: "Reject complaint" };
   return (
     <form
       className="space-y-5"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (rejecting && !confirming) return setConfirming(true);
         const ok = await run(() => api(`/complaints/${c.code}/status`, { method: "PATCH", body: { status, remark: remark.trim() || undefined } }), `Status changed to ${STATUS[status].label}`);
         if (ok) setRemark("");
+        setConfirming(false);
       }}
     >
       <FormError error={error} />
-      <Select label="New status" required value={status} onChange={(e) => setStatus(e.target.value)}>
+      <Select label="New status" required value={status} onChange={(e) => (setStatus(e.target.value), setConfirming(false))}>
         {options.map((s) => (
           <option key={s} value={s}>
             {STATUS[s].label}
@@ -85,9 +90,25 @@ function StatusForm({ c, role, onDone }) {
         onChange={(e) => setRemark(e.target.value)}
         hint={required ? `Required: say what was done or why (${remark.trim().length}/${MIN_REMARK} characters minimum).` : "Shown on the student’s timeline."}
       />
-      <button className="btn btn-primary w-full" disabled={busy || short}>
-        {busy ? "Saving…" : "Update status"}
-      </button>
+      {confirming ? (
+        <div className="rounded-[var(--radius-ui)] border border-danger/40 bg-blush/60 p-4" role="alert">
+          <p className="text-sm">
+            <strong>Reject this complaint?</strong> The student sees your remark, and a rejected complaint closes at once: it cannot be reopened.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button className="btn btn-danger" disabled={busy}>
+              {busy ? "Rejecting…" : "Yes, reject it"}
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setConfirming(false)}>
+              Keep it open
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button className={`btn w-full ${rejecting ? "btn-danger" : "btn-primary"}`} disabled={busy || short || !status}>
+          {busy ? "Saving…" : ACTION[status] || "Update status"}
+        </button>
+      )}
     </form>
   );
 }
@@ -323,7 +344,8 @@ function Feedback({ c, role, onDone }) {
 }
 
 function StaffActions({ c, role, onDone }) {
-  const forward = useAction((res, msg) => onDone(null, msg, true));
+  const forward = useAction((res, msg) => onDone(null, msg, "forwarded"));
+  const sensitive = useAction((res, msg) => (role === "STAFF" ? onDone(null, msg, "sensitive") : onDone(res, msg)));
   const open = OPEN_STATUSES.includes(c.status);
   return (
     <section className="surface p-6 md:p-7" aria-labelledby="actions-h">
@@ -343,6 +365,22 @@ function StaffActions({ c, role, onDone }) {
           {role === "ADMIN" && open && (
             <ActionBlock title="Change priority">
               <PriorityForm c={c} role="ADMIN" onDone={onDone} />
+            </ActionBlock>
+          )}
+          {open && !c.category.isSensitive && (
+            <ActionBlock title="This is ragging or harassment">
+              <p className="hint mb-4">
+                Use this when the complaint describes ragging, harassment or bullying but was filed under another category. It moves to the grievance cell at High priority with a new deadline, and the student is told.{role === "STAFF" ? " It leaves your queue." : ""}
+              </p>
+              <ReasonForm
+                label="What makes it ragging or harassment?"
+                required
+                minLength={5}
+                button="Move to the grievance cell"
+                busy={sensitive.busy}
+                error={sensitive.error}
+                onSubmit={(note) => sensitive.run(() => api(`/complaints/${c.code}/mark-sensitive`, { method: "POST", body: { note } }), "Moved to the grievance cell as ragging or harassment")}
+              />
             </ActionBlock>
           )}
           {role === "STAFF" && open && (
@@ -416,11 +454,36 @@ function Conversation({ c, role, onAdded }) {
       {canWrite && (
         <form onSubmit={submit} className="mt-6 space-y-4 border-t border-line-strong pt-6">
           <FormError error={error} />
-          <TextArea label={role === "STUDENT" ? "Add a message" : "Reply or note"} required rows={3} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            {role !== "STUDENT" ? <Checkbox label="Internal note" hint="Only staff and the grievance cell can see it." checked={internal} onChange={(e) => setInternal(e.target.checked)} /> : <span />}
+          {role !== "STUDENT" && (
+            <fieldset>
+              <legend className="label">Who should see it?</legend>
+              <div className="mt-2 inline-flex rounded-full border border-line-strong bg-paper p-1" role="radiogroup">
+                {[
+                  [false, "Reply to the student"],
+                  [true, "Internal note"],
+                ].map(([value, text]) => (
+                  <label key={text} className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-[var(--dur-colour)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy ${internal === value ? "bg-navy text-paper" : "text-navy"}`}>
+                    <input type="radio" name="comment-mode" className="sr-only" checked={internal === value} onChange={() => setInternal(value)} />
+                    {text}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <div className={internal ? "-mx-3 rounded-[var(--radius-ui)] border-2 border-dashed border-navy/40 bg-ice/50 p-3" : ""}>
+            <TextArea
+              label={role === "STUDENT" ? "Add a message" : internal ? "Internal note" : "Reply to the student"}
+              required
+              rows={3}
+              maxLength={2000}
+              value={body}
+              onChange={(e) => setBody(e.target.value)}
+              hint={role === "STUDENT" ? undefined : internal ? "Only staff and the grievance cell can see this. The student never sees it." : "The student sees this reply and gets a notification."}
+            />
+          </div>
+          <div className="flex justify-end">
             <button className="btn btn-primary" disabled={busy || !body.trim()}>
-              {busy ? "Sending…" : internal ? "Add note" : "Send"}
+              {busy ? "Sending…" : role === "STUDENT" ? "Send" : internal ? "Save internal note" : "Send to the student"}
             </button>
           </div>
         </form>
@@ -447,8 +510,10 @@ export default function ComplaintDetail() {
 
   if (gone)
     return (
-      <EmptyState title="Forwarded" action={<Link to="/app/staff" className="btn btn-primary">Back to your queue</Link>}>
-        The complaint is now with the grievance cell and has left your queue.
+      <EmptyState title={gone === "sensitive" ? "Moved to the grievance cell" : "Forwarded"} action={<Link to="/app/staff" className="btn btn-primary">Back to your queue</Link>}>
+        {gone === "sensitive"
+          ? "The grievance cell now handles it as a ragging or harassment complaint, at High priority. It has left your queue."
+          : "The complaint is now with the grievance cell and has left your queue."}
       </EmptyState>
     );
   if (loading && !data) return <Loading />;
@@ -463,7 +528,7 @@ export default function ComplaintDetail() {
 
   const c = data.complaint;
   const onDone = (res, message, left) => {
-    if (left) setGone(true);
+    if (left) setGone(left);
     else if (res?.complaint) setData(res);
     else reload();
     if (message) toast(message);
@@ -480,6 +545,7 @@ export default function ComplaintDetail() {
           <h1 className="mt-2 text-4xl md:text-5xl">{c.title}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-4 md:col-span-4 md:justify-end">
+          {c.isAnonymous && <AnonymousTag />}
           <StatusBadge status={c.status} />
           <PriorityTag priority={c.priority} />
         </div>
@@ -488,8 +554,17 @@ export default function ComplaintDetail() {
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <div className="surface p-6 md:p-8">
-          <StatusTrack status={c.status} />
-          {c.status === "ESCALATED" && <p className="mt-5 rounded-[var(--radius-ui)] bg-apricot px-4 py-3 text-sm">The deadline passed, so this complaint was sent to the grievance cell.</p>}
+          <StatusTrack status={c.status} timeline={c.timeline} />
+          {c.status === "ESCALATED" && (
+            <div className="mt-5 rounded-[var(--radius-ui)] bg-apricot px-4 py-3 text-sm">
+              <p className="font-semibold">The grievance cell has taken this complaint over.</p>
+              <p className="mt-1">
+                {user.role === "STUDENT"
+                  ? "Its deadline passed, so the college's grievance cell now handles it. They will assign it to someone or deal with it themselves, and you will get a notification and an email when anything changes. You do not need to do anything."
+                  : "Its deadline passed, so it went to the grievance cell. The grievance cell assigns it again or deals with it, with a new deadline."}
+              </p>
+            </div>
+          )}
 
           <Feedback key={`${c.status}-${c.feedback?.rating ?? "none"}`} c={c} role={user.role} onDone={onDone} />
 
@@ -532,7 +607,16 @@ export default function ComplaintDetail() {
               {PRIORITY[c.priority]}
               {c.priorityReason && <span className="block text-navy-soft">“{c.priorityReason}”</span>}
             </Detail>
-            <Detail label="Raised by">{c.student?.name}</Detail>
+            <Detail label="Raised by">
+              {c.isAnonymous && user.role === "STUDENT" ? (
+                <>
+                  You, anonymously
+                  <span className="block text-navy-soft">Staff and the grievance cell see “Anonymous student”, never your name, roll number or email.</span>
+                </>
+              ) : (
+                c.student?.name
+              )}
+            </Detail>
             <Detail label="With">{c.assignedTo?.name || "Not assigned yet"}</Detail>
             <Detail label="Location">{c.location || "—"}</Detail>
             <Detail label="Raised on">{fmtDateTime(c.createdAt)}</Detail>

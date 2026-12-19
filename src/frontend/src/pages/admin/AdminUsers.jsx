@@ -65,6 +65,56 @@ function CreateForm({ onCreated }) {
   );
 }
 
+// A role change is chosen, then saved: one slip on the select must not grant grievance-cell access.
+const ROLE_EFFECT = {
+  ADMIN: "They will see every complaint, every person and the reports, and can change roles.",
+  STAFF: "They will see only complaints assigned to them.",
+  STUDENT: "They will lose staff access and see only their own complaints.",
+};
+function RoleCell({ u, onSave }) {
+  const [role, setRole] = useState(u.role);
+  const [saving, setSaving] = useState(false);
+  const changed = role !== u.role;
+  return (
+    <div className="min-w-[12rem]">
+      <label htmlFor={`role-${u.id}`} className="sr-only">
+        Role of {u.name}
+      </label>
+      <select id={`role-${u.id}`} className="input min-h-9 py-1.5 text-sm" value={role} onChange={(e) => setRole(e.target.value)}>
+        {Object.entries(ROLE_LABEL).map(([k, l]) => (
+          <option key={k} value={k}>
+            {l}
+          </option>
+        ))}
+      </select>
+      {changed && (
+        <div className={`mt-2 rounded-[var(--radius-ui)] p-3 text-sm ${role === "ADMIN" ? "border border-danger/40 bg-blush/50" : "bg-ice/60"}`} role="status">
+          <p>
+            Make {u.name} {ROLE_LABEL[role]}? {ROLE_EFFECT[role]}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`btn btn-sm ${role === "ADMIN" ? "btn-danger" : "btn-primary"}`}
+              disabled={saving}
+              onClick={async () => {
+                setSaving(true);
+                await onSave(role);
+                setSaving(false);
+              }}
+            >
+              {saving ? "Saving…" : `Save role`}
+            </button>
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setRole(u.role)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminUsers() {
   const { user: me } = useAuth();
   const toast = useToast();
@@ -154,18 +204,7 @@ export default function AdminUsers() {
                       {u.id === me.id ? (
                         ROLE_LABEL[u.role]
                       ) : (
-                        <>
-                          <label htmlFor={`role-${u.id}`} className="sr-only">
-                            Role of {u.name}
-                          </label>
-                          <select id={`role-${u.id}`} className="input min-h-9 py-1.5 text-sm" value={u.role} onChange={(e) => patch(u, { role: e.target.value }, `${u.name} is now ${ROLE_LABEL[e.target.value]}`)}>
-                            {Object.entries(ROLE_LABEL).map(([k, l]) => (
-                              <option key={k} value={k}>
-                                {l}
-                              </option>
-                            ))}
-                          </select>
-                        </>
+                        <RoleCell key={`${u.id}-${u.role}`} u={u} onSave={(role) => patch(u, { role }, `${u.name} is now ${ROLE_LABEL[role]}`)} />
                       )}
                     </td>
                     <td>{u.department || "—"}</td>

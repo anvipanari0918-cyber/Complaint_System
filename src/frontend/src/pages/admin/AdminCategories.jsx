@@ -141,6 +141,7 @@ export default function AdminCategories() {
   const staff = useApi("/users?role=STAFF&active=true&pageSize=100");
   const admins = useApi("/users?role=ADMIN&active=true&pageSize=100");
   const [adding, setAdding] = useState(false);
+  const [hiding, setHiding] = useState(null);
   const people = [...(staff.data?.items || []), ...(admins.data?.items || [])];
 
   const save = async (c, body, message) => {
@@ -243,12 +244,41 @@ export default function AdminCategories() {
                       ))}
                     </select>
                   </td>
-                  <td className="whitespace-nowrap">
-                    <span className="mr-3 inline-block w-14 text-sm">{c.isActive ? "Shown" : "Hidden"}</span>
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => save(c, { isActive: !c.isActive }, `${c.name} ${c.isActive ? "hidden from" : "shown on"} the complaint form`)}>
-                      {c.isActive ? "Hide" : "Show"}
-                      <span className="sr-only"> {c.name} on the complaint form</span>
-                    </button>
+                  <td>
+                    {c.isSensitive ? (
+                      <span className="block max-w-[14rem] text-sm text-navy-soft">Always shown and always High, so students can always reach the grievance cell.</span>
+                    ) : hiding === c.id ? (
+                      <div className="max-w-[16rem] text-sm" role="status">
+                        <p>Hide {c.name}? Students can no longer choose it. Complaints already filed keep it.</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => {
+                              setHiding(null);
+                              save(c, { isActive: false }, `${c.name} hidden from the complaint form`);
+                            }}
+                          >
+                            Yes, hide it
+                          </button>
+                          <button type="button" className="btn btn-quiet btn-sm" onClick={() => setHiding(null)}>
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <span className="whitespace-nowrap">
+                        <span className="mr-3 inline-block w-14 text-sm">{c.isActive ? "Shown" : "Hidden"}</span>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => (c.isActive ? setHiding(c.id) : save(c, { isActive: true }, `${c.name} shown on the complaint form`))}
+                        >
+                          {c.isActive ? "Hide" : "Show"}
+                          <span className="sr-only"> {c.name} on the complaint form</span>
+                        </button>
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -28,7 +28,7 @@ function complaintSummary(c, viewer) {
   return {
     code: c.code,
     title: c.title,
-    category: c.category ? { id: c.category.id, name: c.category.name } : undefined,
+    category: c.category ? { id: c.category.id, name: c.category.name, isSensitive: c.category.isSensitive } : undefined,
     priority: c.priority,
     status: c.status,
     isAnonymous: c.isAnonymous,

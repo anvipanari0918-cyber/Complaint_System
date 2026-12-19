@@ -29,7 +29,7 @@ function Latest({ code }) {
         <span>Raised {fmtDate(c.createdAt)}</span>
       </div>
       <div className="mt-8">
-        <StatusTrack status={c.status} />
+        <StatusTrack status={c.status} timeline={c.timeline} />
       </div>
       {last && (
         <div className="mt-8 border-t border-line pt-6">

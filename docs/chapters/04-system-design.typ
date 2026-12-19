@@ -173,6 +173,8 @@ The frontend and backend communicate through a REST API under `/api/v1`. @tab:ap
     [GET], [/complaints/:code], [Owner, assignee, admin], [FR-12],
     [PATCH], [/complaints/:code/status], [Staff, admin], [FR-18],
     [PATCH], [/complaints/:code/assign], [Admin], [FR-22],
+    [POST], [/complaints/:code/forward], [Staff], [FR-20],
+    [POST], [/complaints/:code/mark-sensitive], [Staff, admin], [FR-34],
     [POST], [/complaints/:code/comments], [All], [FR-13],
     [POST], [/complaints/:code/feedback], [Student], [FR-14],
     [POST], [/complaints/:code/reopen, /withdraw], [Student], [FR-15, FR-16],

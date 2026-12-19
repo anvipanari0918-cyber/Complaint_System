@@ -7,7 +7,7 @@ const validate = require("../middleware/validate");
 const { authenticate, requireRole } = require("../middleware/auth");
 const { userPublic } = require("../services/users");
 const { BCRYPT_ROUNDS, password } = require("./auth");
-const { badRequest, notFound, conflict } = require("../utils/errors");
+const { badRequest, notFound, conflict, ruleViolation } = require("../utils/errors");
 
 const PRIORITIES = ["LOW", "MEDIUM", "HIGH"];
 const idParam = (req) => {
@@ -76,6 +76,10 @@ categories.patch("/:id", requireRole("ADMIN"), validate(categoryUpdateSchema), a
   if (!existing) throw notFound("Category");
   await checkStaff(req.body.staffId);
   const sensitive = req.body.isSensitive ?? existing.isSensitive;
+  // BR-4: the ragging and harassment category stays shown and High priority.
+  if (existing.isSensitive && (req.body.isActive === false || req.body.isSensitive === false)) {
+    throw ruleViolation("SENSITIVE_CATEGORY_LOCKED", "The ragging and harassment category cannot be hidden or made ordinary");
+  }
   const data = { ...req.body, ...(sensitive && { defaultPriority: "HIGH" }) }; // BR-4
   const c = await prisma.category.update({ where: { id }, data, include: { staff: true } });
   res.json({ category: categoryPublic(c, "ADMIN") });

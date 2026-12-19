@@ -114,7 +114,9 @@ Files are stored under random names in a folder that is not served by the web se
 
 === Assignment
 
-Complaints in a category with a responsible staff member are assigned automatically when they are submitted. An admin can assign or reassign any open complaint to an active staff member or admin (FR-22); assigning a Submitted complaint moves it to Under Review. Admins also manage categories, including which staff member is responsible for each, and staff and admin accounts (FR-23). A sensitive category is always kept at High priority, and an admin cannot deactivate or demote their own account.
+Complaints in a category with a responsible staff member are assigned automatically when they are submitted. An admin can assign or reassign any open complaint to an active staff member or admin (FR-22); assigning a Submitted complaint moves it to Under Review. Admins also manage categories, including which staff member is responsible for each, and staff and admin accounts (FR-23). A sensitive category is always kept at High priority and cannot be hidden or lose its sensitive flag (BR-4), and an admin cannot deactivate or demote their own account. On the categories page that row shows why it is locked; hiding any other category asks for confirmation first, and a role change is chosen first and then saved, with a warning when it gives grievance-cell access.
+
+A student may file a ragging complaint under the wrong category, for example Hostel. The complaint form therefore asks "Is this about ragging, harassment or bullying?"; answering yes chooses the Ragging/Harassment category and ticks "Raise anonymously". If such a complaint still lands elsewhere, the assigned staff member or an admin can move it to the grievance cell with a short reason (FR-34). It then gets the sensitive category, High priority and a new deadline, the student and the admins are told, and the reason is kept as an internal note.
 
 === Error Handling
 
@@ -167,6 +169,8 @@ Each of the seven statuses has a text label, a colour and its own mark (@tab:sta
 ) <tab:status-colours>
 
 The decorations are drawn with plain HTML and CSS keyframe animations (no animation library), in one component (`components/Decor.jsx`). They are hidden from screen readers, never receive clicks, sit behind the content, and are placed only in the empty margins of each section; the ones in the side margins appear only on wide screens, and phones show three small ones. An automated check measured every decoration against the text, buttons and cards at five screen widths (1440, 1280, 1024, 768 and 390 pixels) and found no overlap.
+
+Since the design critique of 2026-12-19, the progress track marks a step as done only when the complaint's history shows it was reached. An escalated complaint is shown on the last step it reached, with the line "Now with the grievance cell" and a short explanation of what happens next, rather than as a separate step.
 
 === Pages
 

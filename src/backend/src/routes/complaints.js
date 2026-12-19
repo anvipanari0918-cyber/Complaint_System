@@ -96,6 +96,11 @@ r.post("/:code/forward", requireRole("STAFF"), validate(noteSchema), async (req,
   res.json(await svc.forwardToAdmin(req.user, req.params.code, req.body.note))
 );
 
+// FR-34, BR-4: staff or the admin mark a complaint as ragging or harassment.
+r.post("/:code/mark-sensitive", requireRole("STAFF", "ADMIN"), validate(noteSchema), async (req, res) =>
+  detail(req, res, await svc.markSensitive(req.user, req.params.code, req.body.note))
+);
+
 // FR-16, FR-15: student actions.
 r.post("/:code/withdraw", requireRole("STUDENT"), validate(withdrawSchema), async (req, res) =>
   detail(req, res, await svc.withdraw(req.user, req.params.code, req.body.reason))

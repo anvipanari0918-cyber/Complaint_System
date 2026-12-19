@@ -5,7 +5,7 @@ import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { fileSize } from "../../lib/format";
 import { TextField, TextArea, Select, Checkbox, FormError, PageHeader, Loading } from "../../components/ui";
-import { StatusBadge, StatusTrack } from "../../components/status";
+import { StatusBadge, StatusTrack, AnonymousTag } from "../../components/status";
 import { Mark } from "../../components/Brand";
 import { useToast } from "../../components/Toast";
 
@@ -38,8 +38,13 @@ function Receipt({ complaint, onAnother }) {
           Copy tracking ID
         </button>
         <div className="mx-auto mt-10 max-w-md text-left">
-          <StatusTrack status={complaint.status} />
+          <StatusTrack status={complaint.status} timeline={complaint.timeline} />
         </div>
+        {complaint.isAnonymous && (
+          <p className="mx-auto mt-8 flex max-w-md items-center justify-center gap-2 font-medium">
+            <AnonymousTag /> Staff will see “Anonymous student”, never your name.
+          </p>
+        )}
         <p className="mx-auto mt-8 max-w-md text-navy-soft">
           {complaint.assignedTo
             ? `It has been sent to ${complaint.assignedTo.name}. You will be notified when the status changes.`
@@ -70,11 +75,36 @@ export default function NewComplaint() {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [created, setCreated] = useState(null);
+  const [aboutRagging, setAboutRagging] = useState(null); // null until answered, then "yes" or "no"
   const fileInput = useRef(null);
+  const summary = useRef(null);
 
   const categories = data?.categories || [];
   const category = useMemo(() => categories.find((c) => String(c.id) === String(form.categoryId)), [categories, form.categoryId]);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  const sensitiveCategory = categories.find((c) => c.isSensitive);
+  // FR-34 / BR-4: ask about ragging first, so a sensitive complaint is not filed under another category.
+  const answerRagging = (answer) => {
+    setAboutRagging(answer);
+    if (answer === "yes" && sensitiveCategory) setForm((f) => ({ ...f, categoryId: String(sensitiveCategory.id), isAnonymous: true, urgent: false }));
+    if (answer === "no" && category?.isSensitive) setForm((f) => ({ ...f, categoryId: "" }));
+  };
+  const chooseCategory = (e) => {
+    const picked = categories.find((c) => String(c.id) === e.target.value);
+    if (picked?.isSensitive) answerRagging("yes");
+    else setForm({ ...form, categoryId: e.target.value });
+  };
+  // After a failed submit, move to the list of problems so it is seen (on a phone it is far above the button).
+  const showProblems = () =>
+    requestAnimationFrame(() => {
+      summary.current?.focus({ preventScroll: true });
+      summary.current?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  const goToField = (field) => (e) => {
+    e.preventDefault();
+    const el = document.querySelector(`#f-${field} input, #f-${field} select, #f-${field} textarea`);
+    el?.focus();
+  };
 
   const addFiles = (list) => {
     setFileError(null);
@@ -100,6 +130,18 @@ export default function NewComplaint() {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (busy) return;
+    const local = {};
+    if (!form.categoryId) local.categoryId = "Choose a category";
+    if (form.title.trim().length < 5) local.title = "Title must be at least 5 characters";
+    if (form.description.trim().length < 20) local.description = "Describe the problem in at least 20 characters";
+    if (form.urgent && !category?.isSensitive && !form.priorityReason.trim()) local.priorityReason = "Say why it is urgent";
+    if (Object.keys(local).length) {
+      setError(null);
+      setErrors(local);
+      showProblems();
+      return;
+    }
     setBusy(true);
     setError(null);
     setErrors({});
@@ -116,6 +158,7 @@ export default function NewComplaint() {
     } catch (err) {
       setErrors(err.fieldErrors?.() || {});
       setError(err);
+      showProblems();
     } finally {
       setBusy(false);
     }
@@ -129,6 +172,7 @@ export default function NewComplaint() {
           setCreated(null);
           setForm(EMPTY);
           setFiles([]);
+          setAboutRagging(null);
         }}
       />
     );
@@ -139,8 +183,48 @@ export default function NewComplaint() {
       <PageHeader eyebrow="New complaint" title="What needs attention?" lead="Be specific: what happened, where and since when. Clear complaints are resolved faster." />
       <form onSubmit={submit} noValidate className="grid gap-8 lg:grid-cols-12">
         <div className="surface space-y-8 p-6 md:p-9 lg:col-span-8">
-          <FormError error={error} />
-          <Select label="Category" required value={form.categoryId} onChange={set("categoryId")} error={errors.categoryId} hint={category?.description}>
+          <div ref={summary} tabIndex={-1} className="outline-none">
+            {Object.keys(errors).length > 0 ? (
+              <div role="alert" className="rounded-[var(--radius-ui)] border border-danger/40 bg-blush/50 px-4 py-3 text-sm">
+                <p className="font-semibold">Please fix {Object.keys(errors).length === 1 ? "this" : "these"} before submitting:</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {Object.entries(errors).map(([field, message]) => (
+                    <li key={field}>
+                      <a href={`#f-${field}`} className="link" onClick={goToField(field)}>
+                        {message}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <FormError error={error} />
+            )}
+          </div>
+          {sensitiveCategory && (
+            <fieldset>
+              <legend className="label">Is this about ragging, harassment or bullying?</legend>
+              <div className="mt-2 flex flex-wrap gap-3">
+                {[
+                  ["yes", "Yes"],
+                  ["no", "No, something else"],
+                ].map(([value, text]) => (
+                  <label
+                    key={value}
+                    className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-[var(--dur-colour)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy ${
+                      (value === "yes" ? category?.isSensitive : aboutRagging === "no" && !category?.isSensitive) ? "border-navy bg-navy text-paper" : "border-line-strong bg-paper text-navy"
+                    }`}
+                  >
+                    <input type="radio" name="about-ragging" value={value} className="sr-only" checked={value === "yes" ? !!category?.isSensitive : aboutRagging === "no" && !category?.isSensitive} onChange={() => answerRagging(value)} />
+                    {text}
+                  </label>
+                ))}
+              </div>
+              <p className="hint mt-1.5">These complaints go straight to the grievance cell, not to a department.</p>
+            </fieldset>
+          )}
+          <div id="f-categoryId">
+          <Select label="Category" required value={form.categoryId} onChange={chooseCategory} error={errors.categoryId} hint={category?.description}>
             <option value="">Choose a category</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -148,13 +232,31 @@ export default function NewComplaint() {
               </option>
             ))}
           </Select>
+          </div>
           {category?.isSensitive && (
             <div className="rounded-[var(--radius-ui)] bg-apricot px-5 py-4 text-[0.95rem]" role="note">
               <p className="font-semibold">This goes straight to the grievance cell at High priority.</p>
-              <p className="mt-1 text-navy-soft">You can raise it anonymously below. Only you will be able to see that you raised it.</p>
+              <Checkbox
+                className="mt-3"
+                label="Raise anonymously"
+                checked={form.isAnonymous}
+                onChange={set("isAnonymous")}
+                hint="Ticked for you. Staff and the grievance cell will see “Anonymous student”. Untick it if you want them to be able to contact you by name."
+              />
             </div>
           )}
-          <TextField label="Title" required maxLength={150} value={form.title} onChange={set("title")} error={errors.title} placeholder="e.g. No water on the 2nd floor of hostel block B" />
+          <div id="f-title">
+            <TextField
+              label="Title"
+              required
+              maxLength={150}
+              value={form.title}
+              onChange={set("title")}
+              error={errors.title}
+              placeholder={category?.isSensitive ? "A short summary; you can add detail below" : "e.g. No water on the 2nd floor of hostel block B"}
+            />
+          </div>
+          <div id="f-description">
           <TextArea
             label="Description"
             required
@@ -165,6 +267,7 @@ export default function NewComplaint() {
             error={errors.description}
             hint={`${form.description.trim().length} characters · at least 20`}
           />
+          </div>
           <TextField label="Location" maxLength={150} value={form.location} onChange={set("location")} error={errors.location} placeholder="Building, floor or room" />
 
           <fieldset>
@@ -218,16 +321,20 @@ export default function NewComplaint() {
 
         <aside className="lg:col-span-4">
           <div className="surface space-y-7 p-6 md:p-8 lg:sticky lg:top-28">
-            <Checkbox
-              label="Raise anonymously"
-              checked={form.isAnonymous}
-              onChange={set("isAnonymous")}
-              hint="Staff will see “Anonymous student” instead of your name. You can still track it."
-            />
+            {!category?.isSensitive && (
+              <Checkbox
+                label="Raise anonymously"
+                checked={form.isAnonymous}
+                onChange={set("isAnonymous")}
+                hint="Staff will see “Anonymous student” instead of your name. You can still track it."
+              />
+            )}
+            {category?.isSensitive && <p className="text-sm text-navy-soft">Anonymity is set in the grievance cell note under the category.</p>}
             {!category?.isSensitive && (
               <div className="border-t border-line pt-7">
                 <Checkbox label="This is urgent" checked={form.urgent} onChange={set("urgent")} hint="Urgent complaints get a 2-day deadline. Say why." />
                 {form.urgent && (
+                  <div id="f-priorityReason">
                   <TextField
                     className="mt-4"
                     label="Why is it urgent?"
@@ -237,11 +344,12 @@ export default function NewComplaint() {
                     onChange={set("priorityReason")}
                     error={errors.priorityReason}
                   />
+                  </div>
                 )}
               </div>
             )}
             <div className="border-t border-line pt-7">
-              <button className="btn btn-primary w-full" disabled={busy}>
+              <button className="btn btn-primary w-full" aria-disabled={busy || undefined}>
                 {busy ? "Submitting…" : "Submit complaint"}
               </button>
               <p className="hint mt-3 text-center">You will get a tracking ID straight away.</p>

@@ -214,6 +214,39 @@ async function forwardToAdmin(staff, code, note) {
   return { code: c.code, forwarded: true };
 }
 
+// ---------- mark as ragging or harassment (FR-34, BR-4) ----------
+// For a complaint filed under another category: it moves to the sensitive category, becomes High
+// priority with a deadline counted from now, goes to that category's person (the grievance cell)
+// or to no one so the admins pick it up, and the student and the admins are told.
+async function markSensitive(user, code, note) {
+  const c = await getVisible(user, code, { category: true });
+  if (!OPEN.includes(c.status)) throw conflict("COMPLAINT_CLOSED", "Only open complaints can be marked as ragging or harassment");
+  if (c.category.isSensitive) throw conflict("ALREADY_SENSITIVE", "This complaint is already in the ragging and harassment category");
+  const target = await prisma.category.findFirst({ where: { isSensitive: true, isActive: true }, include: { staff: true }, orderBy: { id: "asc" } });
+  if (!target) throw ruleViolation("NO_SENSITIVE_CATEGORY", "There is no ragging and harassment category to move it to");
+  const owner = target.staff && target.staff.isActive ? target.staff : null;
+  const now = new Date();
+  const dueAt = await computeDueAt(prisma, "HIGH", now);
+  const toAdmins = N.recipients(await N.activeAdminIds(prisma), user.id).filter((id) => id !== owner?.id);
+  await prisma.$transaction([
+    prisma.complaint.update({
+      where: { id: c.id },
+      data: { categoryId: target.id, priority: "HIGH", dueAt, assignedToId: owner ? owner.id : null },
+    }),
+    // BR-8: kept in the record; the status itself does not change.
+    prisma.statusHistory.create({
+      data: { complaintId: c.id, fromStatus: c.status, toStatus: c.status, changedById: user.id, remark: "Moved to the grievance cell as a ragging or harassment complaint, at High priority" },
+    }),
+    prisma.comment.create({ data: { complaintId: c.id, authorId: user.id, isInternal: true, body: `Marked as ragging or harassment: ${note}` } }),
+    N.createMany(prisma, [
+      N.entry(c.studentId, c, "STATUS_CHANGED", N.messages.markedSensitiveForStudent(c)),
+      ...(owner && owner.id !== user.id ? [N.entry(owner.id, c, "ASSIGNED", N.messages.assignedToYou(c))] : []),
+      ...toAdmins.map((id) => N.entry(id, c, "FORWARDED", N.messages.markedSensitiveForAdmin(c))),
+    ]),
+  ]);
+  return prisma.complaint.findUnique({ where: { id: c.id }, include: DETAIL_INCLUDE });
+}
+
 // ---------- student actions: withdraw (FR-16), reopen (FR-15) ----------
 async function withdraw(student, code, reason) {
   const c = await getVisible(student, code, {});
@@ -288,6 +321,7 @@ module.exports = {
   changePriority,
   assignComplaint,
   forwardToAdmin,
+  markSensitive,
   withdraw,
   reopen,
   addComment,

@@ -144,6 +144,7 @@ Priorities follow the MoSCoW method: *Must* (needed for the system to work), *Sh
     [FR-31], [The admin filters dashboard figures by date range and category.], [Should],
     [FR-32], [The admin exports the complaint list as CSV and a summary report as PDF.], [Should],
     [FR-33], [Staff see their own counts: open, overdue, resolved this month and average rating.], [Could],
+    [FR-34], [Staff or the admin mark an open complaint as ragging or harassment when it was filed under another category. It moves to the Ragging/Harassment category, becomes High priority with a new deadline, goes to the grievance cell, and the student and the admins are told.], [Should],
   ),
   caption: [Functional requirements],
 ) <tab:fr>
@@ -157,7 +158,7 @@ Priorities follow the MoSCoW method: *Must* (needed for the system to work), *Sh
     [BR-1], [Complaint IDs have the form `CV-YYYY-NNNNNN`, for example `CV-2027-000123`, numbered from 1 each year.],
     [BR-2], [Allowed status changes: Submitted → Under Review (on assignment); Under Review → In Progress or Rejected; In Progress → Resolved; any open status → Escalated (system only); Escalated → In Progress, Resolved or Rejected; Resolved → In Progress (reopened by the student within 7 days); Submitted, Under Review or In Progress → Withdrawn (by the student, FR-16).],
     [BR-3], [Default deadlines from submission: High priority 2 days, Medium 5 days, Low 7 days. The admin can change these values.],
-    [BR-4], [Complaints in the Ragging/Harassment category are always High priority, are assigned directly to the admin and may always be anonymous.],
+    [BR-4], [Complaints in the Ragging/Harassment category are always High priority, are assigned directly to the admin and may always be anonymous. The admin cannot lower this category's priority or hide it.],
     [BR-5], [For an anonymous complaint, the system keeps the link to the student's account so the student can track it, but no staff page, notification or report shows the student's name, email or roll number.],
     [BR-6], [Resolving or rejecting a complaint requires a remark of at least 20 characters.],
     [BR-7], [A complaint closes 7 days after being resolved, after which it cannot be reopened. Rejected complaints close at once.],
