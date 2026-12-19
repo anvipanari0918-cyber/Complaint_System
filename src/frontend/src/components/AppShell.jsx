@@ -169,7 +169,7 @@ export default function AppShell() {
         )}
       </header>
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 md:px-8 md:py-16" key={location.pathname}>
-        <div className="page-in">
+        <div className="page-in-fast">
           <Outlet />
         </div>
       </main>

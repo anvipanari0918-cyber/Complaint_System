@@ -190,7 +190,7 @@ export default function Landing() {
         <section aria-label="Our commitments" className="relative z-10 mx-auto max-w-6xl px-5 md:px-8">
           <ul className="grid gap-4 md:grid-cols-3">
             {TRUST.map((t, i) => (
-              <Reveal as="li" key={t.title} delay={i * 90} className="surface card-lift group h-full px-6 py-7 md:px-7">
+              <Reveal as="li" key={t.title} delay={[0, 50, 90, 120][i] ?? i * 40} className="surface card-lift group h-full px-6 py-7 md:px-7">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-ice text-navy transition-colors duration-300 group-hover:bg-tangerine/35">
                   <Icon name={t.title} />
                 </span>
@@ -218,7 +218,7 @@ export default function Landing() {
           </Reveal>
           <ol className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
             {STEPS.map((s, i) => (
-              <Reveal as="li" key={s.n} delay={i * 70} className={`surface card-lift p-6 md:p-7 ${i % 2 ? "sm:translate-y-8" : ""}`}>
+              <Reveal as="li" key={s.n} delay={[0, 40, 70, 110, 140][i] ?? i * 35} className={`surface card-lift p-6 md:p-7 ${i % 2 ? "sm:translate-y-8" : ""}`}>
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-ice font-semibold tabular text-navy" aria-hidden="true">
                   {s.n}
                 </span>

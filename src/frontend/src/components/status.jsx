@@ -152,7 +152,7 @@ export function StatusTrack({ status }) {
           <li key={step} className="relative min-w-0" aria-current={current ? "step" : undefined}>
             {i < STEPS.length - 1 && (
               <span className="absolute left-7 right-0 top-[13px] h-0.5 overflow-hidden rounded-full bg-navy/10" aria-hidden="true">
-                <span className={`block h-full origin-left rounded-full bg-navy transition-transform duration-700 ease-out ${lineDone ? "scale-x-100" : "scale-x-0"}`} />
+                <span className={`cv-move block h-full origin-left rounded-full bg-navy transition-transform duration-500 ease-[var(--ease-in-out-strong)] ${lineDone ? "scale-x-100" : "scale-x-0"}`} />
               </span>
             )}
             <StepNode state={state} status={status} />

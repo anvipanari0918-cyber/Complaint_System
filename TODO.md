@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-17 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
+**Last updated:** 2026-12-19 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
 
 | Phase | Done / Total |
 | --- | --- |
@@ -138,3 +138,4 @@ matching report chapter in `docs/chapters/`.
 - [x] Remove all demo data: demo accounts and complaints cleared from the development database, demo seed turned into test-only fixtures, demo logins removed from the login page, `demo-history.js` and `demo-video.js` deleted
 - [ ] *(Team)* Re-record the demo video and retake the report screenshots once real data exists (current ones show the removed demonstration data)
 - [ ] *(Team)* Proofread against the college's formatting guidelines, fill `docs/project-info.typ`, add UAT results (§6.5, §7.4, Ch 8, abstract), then recompile and submit (Milestone M8)
+- [x] UI motion polish from the design review (hover only on hover devices, press feedback, faster page changes, toast transitions, clip-path chart bars, gentler reduced motion); 44/44 browser tests pass, decoration check clean (2026-12-19)

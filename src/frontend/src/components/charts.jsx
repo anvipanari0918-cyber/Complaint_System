@@ -130,8 +130,8 @@ export function BarList({ items, caption, format = (v) => v, valueLabel = "Compl
                   <span className="relative block h-5">
                     {it.value > 0 && (
                       <span
-                        className="absolute inset-y-0.5 left-0 rounded-r-[4px] bg-chart-1 transition-[opacity,width] duration-500 ease-[var(--ease-out-soft)] group-hover:opacity-80"
-                        style={{ width: `max(${pct}%, 3px)` }}
+                        className="cv-move absolute inset-y-0.5 left-0 w-full bg-chart-1 transition-[opacity,clip-path] duration-500 ease-[var(--ease-in-out-strong)] group-hover:opacity-80"
+                        style={{ clipPath: `inset(0 calc(100% - max(${pct}%, 3px)) 0 0 round 0 4px 4px 0)` }}
                       />
                     )}
                     <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-sm font-semibold leading-none tabular" style={{ left: `max(${pct}%, 3px)` }}>
@@ -209,8 +209,8 @@ export function Columns({ series, points, caption, height = 200, table }) {
                       {series.map((s) => (
                         <span
                           key={s.key}
-                          className="block w-full max-w-4 rounded-t-[4px] transition-[height] duration-500 ease-[var(--ease-out-soft)]"
-                          style={{ height: `${(p.values[s.key] / top) * 100}%`, background: s.color }}
+                          className="cv-move block h-full w-full max-w-4 transition-[clip-path] duration-500 ease-[var(--ease-in-out-strong)]"
+                          style={{ clipPath: `inset(${100 - (p.values[s.key] / top) * 100}% 0 0 0 round 4px 4px 0 0)`, background: s.color }}
                         />
                       ))}
                     </li>

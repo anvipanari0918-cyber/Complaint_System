@@ -165,6 +165,11 @@ change, update the design files and Chapter 4 first, rebuild figures with
     pointer-events none, z-0 behind content, placed in empty margins; never over text, buttons or cards
     (check with `node scripts/decor-check.js` in `src/frontend/` against `npm run preview`). Keep them sparse.
   - Hover: `.card-lift` for cards, `.btn-arrow` for arrows in buttons. Line icons only where they add meaning.
+  - Motion rules (UI review 2026-12-19): custom hover effects only inside `@media (hover: hover) and (pointer: fine)`;
+    buttons press to `scale(0.97)`; app pages use `.page-in-fast` (180ms fade), the landing page `.page-in`; toasts use
+    CSS transitions (`.toast`, `.is-leaving`) and pause on hover or a hidden tab; animate only transform, opacity or
+    clip-path (chart bars use clip-path, not width/height), moving elements get `.cv-move`; never grow from `scale(0)`;
+    reduced motion removes movement but keeps short fades.
 - `e2e/testcases.spec.js` runs the report's test cases (§6.4) through the interface. `scripts/smoke-live.js`
   checks a deployed site; `scripts/page-timing.js` measures page loads (report §6.6).
 - In tests, wait for the new page's heading before typing after a link click (pages share field labels).
