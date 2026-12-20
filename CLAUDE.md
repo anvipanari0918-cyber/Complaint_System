@@ -29,6 +29,7 @@ Students submit complaints online, track their status and get updates from the c
 | `docs/demo/` | Demo video recorded 2026-12-15 with demonstration data (since removed); re-record by screen recording real use |
 | `ml/` | SVM complaint classifier prototype on a public dataset (report §8.4); `download_data.py`, `train_svm.py` (v1 TF-IDF and v2 embedding SVMs), `improve_svm.py` (variant comparison), `synthetic_test.py` + `synthetic/` (AI-written training data, labelled synthetic; added to the department model's training data only, never to test data), `features.py`, `predict.py`, `tests/` (pytest), `collect/` (Google Form kit for real complaints; responses in `collect/collected/` are git-ignored) |
 | `uat/` | User acceptance testing kit: plan, questionnaire, observation sheet, `score.js` (report §6.5) |
+| `run_campusvoice.bat`, `run_campusvoice.sh`, `scripts/run-campusvoice.mjs`, `RUN_LOCALLY.md` | Run on a laptop: first run asks for MySQL and admin details, writes `src/backend/.env` (email confirmation off, mail saved to files), installs, migrates, sets up, starts both servers |
 | `Dockerfile`, `docker-compose.yml`, `.env.production.example`, `DEPLOY.md` | Production build and deployment (report §5.6, §6.8) |
 
 ## Working rules for Claude
