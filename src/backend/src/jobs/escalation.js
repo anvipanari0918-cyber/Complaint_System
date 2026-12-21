@@ -1,6 +1,6 @@
 // Daily escalation (FR-28, BR-2, BR-3): complaints still being worked on after their deadline
 // move to Escalated, with a system entry in the history and notifications to the student,
-// the assigned staff member and every admin (the grievance cell).
+// the assigned grievance cell member and every admin.
 const prisma = require("../db");
 const config = require("../config");
 const { S, canTransition } = require("../services/workflow");
@@ -34,7 +34,7 @@ async function escalateOverdue(now = new Date()) {
         },
       });
       const rows = [N.entry(c.studentId, c, "ESCALATED", N.messages.escalatedForStudent(c))];
-      if (c.assignedToId && !admins.includes(c.assignedToId)) rows.push(N.entry(c.assignedToId, c, "ESCALATED", N.messages.escalatedForStaff(c)));
+      if (c.assignedToId && !admins.includes(c.assignedToId)) rows.push(N.entry(c.assignedToId, c, "ESCALATED", N.messages.escalatedForAssignee(c)));
       for (const id of admins) rows.push(N.entry(id, c, "ESCALATED", N.messages.escalatedForAdmin(c)));
       await N.createMany(tx, rows);
       return true;

@@ -10,10 +10,6 @@ const LINKS = {
     { to: "/app/student", label: "Overview", end: true },
     { to: "/app/complaints", label: "My complaints" },
   ],
-  STAFF: [
-    { to: "/app/staff", label: "My queue", end: true },
-    { to: "/app/complaints", label: "All assigned" },
-  ],
   ADMIN: [
     { to: "/app/admin", label: "Overview", end: true },
     { to: "/app/complaints", label: "Complaints" },

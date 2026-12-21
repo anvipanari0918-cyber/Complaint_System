@@ -14,15 +14,12 @@ if (!/\/campusvoice_test(\?|$)/.test(process.env.DATABASE_URL || "")) {
 const PASSWORD = "Test@12345";
 const DOMAIN = "test.campusvoice.test"; // reserved .test domain: these addresses never receive mail
 
-const STAFF = [
-  { key: "academic", name: "Test Academic Coordinator", department: "Academic Office" },
-  { key: "warden", name: "Test Hostel Warden", department: "Hostel" },
-  { key: "estate", name: "Test Estate Officer", department: "Maintenance" },
-  { key: "librarian", name: "Test Librarian", department: "Library" },
-  { key: "transport", name: "Test Transport Officer", department: "Transport" },
-  { key: "exam", name: "Test Exam Controller", department: "Examination Cell" },
-  { key: "accounts", name: "Test Accounts Officer", department: "Accounts" },
-];
+// Grievance cell members besides the main admin. All are admins: there is no staff role
+// (removed 2026-12-21). The "warden" key is kept so the browser tests read naturally.
+const MEMBERS = [{ key: "warden", name: "Test Grievance Cell Member (Hostel)", department: "Grievance Cell" }];
+// Which member owns which category in the tests: Hostel goes to the second member, Other is
+// assigned by hand, everything else to the main admin.
+const OWNER = { Hostel: "warden", Other: null };
 
 async function upsertUser(data, hash) {
   return prisma.user.upsert({
@@ -40,18 +37,19 @@ async function main() {
   }
 
   const admin = await upsertUser({ name: "Test Grievance Cell Admin", email: `admin@${DOMAIN}`, role: "ADMIN", department: "Grievance Cell" }, hash);
-  const staff = { admin };
-  for (const s of STAFF) {
-    staff[s.key] = await upsertUser({ name: s.name, email: `${s.key}@${DOMAIN}`, role: "STAFF", department: s.department }, hash);
+  const members = { admin };
+  for (const m of MEMBERS) {
+    members[m.key] = await upsertUser({ name: m.name, email: `${m.key}@${DOMAIN}`, role: "ADMIN", department: m.department }, hash);
   }
 
   const categories = {};
   for (const c of CATEGORIES) {
-    const { staff: key, ...rest } = c;
+    const { owner, ...rest } = c;
+    const key = c.name in OWNER ? OWNER[c.name] : owner;
     categories[c.name] = await prisma.category.upsert({
       where: { name: c.name },
       update: {},
-      create: { ...rest, staffId: key ? staff[key].id : null },
+      create: { ...rest, staffId: key ? members[key].id : null },
     });
   }
 
@@ -79,7 +77,7 @@ async function main() {
     }
   }
 
-  console.log(`Seeded ${CATEGORIES.length} categories, ${STAFF.length + 1} staff/admin and 3 test students.`);
+  console.log(`Seeded ${CATEGORIES.length} categories, ${MEMBERS.length + 1} grievance cell admins and 3 test students.`);
   console.log(`Test logins: admin@${DOMAIN}, warden@${DOMAIN}, student1@${DOMAIN} ... (password Test@12345)`);
 }
 

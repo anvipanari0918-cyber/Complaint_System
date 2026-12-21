@@ -42,9 +42,6 @@ reports.get("/export.pdf", validate(filterSchema, "query"), async (req, res) => 
   renderSummaryPdf(data, { categoryName: category?.name }).pipe(res);
 });
 
-const stats = express.Router();
-stats.use(authenticate, requireRole("STAFF", "ADMIN"));
-stats.get("/me", async (req, res) => res.json(await R.staffStats(req.user)));
 
 // FR-24: deadlines per priority. New deadlines apply to complaints submitted afterwards.
 const days = z.number().int().min(1, "At least 1 day").max(60, "At most 60 days");
@@ -72,4 +69,4 @@ slaRules.put("/", validate(slaSchema), async (req, res) => {
   res.json({ rules: await currentRules() });
 });
 
-module.exports = { reports, stats, slaRules };
+module.exports = { reports, slaRules };

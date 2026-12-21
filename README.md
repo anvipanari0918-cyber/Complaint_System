@@ -1,8 +1,8 @@
 # CampusVoice
 
 An online complaint and grievance tracking system for colleges. Students raise complaints online and
-track them to resolution; staff handle the complaints assigned to them; the grievance cell (admin) assigns
-work, sees escalations and reads reports.
+track them to resolution; the college's grievance cell (admin) receives and resolves every complaint, shares
+the work among its members, sees escalations and reads reports. There is no separate staff login.
 
 - **Website:** React + Vite (`src/frontend/`), http://localhost:5173
 - **API:** Node.js + Express + Prisma (`src/backend/`), http://localhost:4000/api/v1
@@ -26,7 +26,7 @@ More detail: `CLAUDE.md` (project guide), `DEPLOY.md` (putting it online), `docs
   close Notepad, and double-click `run_campusvoice.bat` again. The secret key (`JWT_SECRET`) is made for you.
 - It then installs packages (first time, and again only when the package list changes), creates the database
   tables, categories and deadlines, starts the API and the website, and opens **http://localhost:5173**.
-- **Log in:** choose **Log in**, then **Admin Login** (grievance cell), **Student Login** or **Staff Login**. The admin
+- **Log in:** choose **Log in**, then **Admin Login** (grievance cell) or **Student Login**. The admin
   email and password in `.env` are used only the first time; if MySQL already has an admin, that one is kept
   and the window says which email it uses.
 - Keep its window open while you use CampusVoice. To stop, press **Ctrl+C** and answer **Y** (or close the window); the

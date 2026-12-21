@@ -42,7 +42,7 @@ function Receipt({ complaint, onAnother }) {
         </div>
         {complaint.isAnonymous && (
           <p className="mx-auto mt-8 flex max-w-md items-center justify-center gap-2 font-medium">
-            <AnonymousTag /> Staff will see “Anonymous student”, never your name.
+            <AnonymousTag /> The grievance cell will see “Anonymous student”, never your name.
           </p>
         )}
         <p className="mx-auto mt-8 max-w-md text-navy-soft">
@@ -241,7 +241,7 @@ export default function NewComplaint() {
                 label="Raise anonymously"
                 checked={form.isAnonymous}
                 onChange={set("isAnonymous")}
-                hint="Ticked for you. Staff and the grievance cell will see “Anonymous student”. Untick it if you want them to be able to contact you by name."
+                hint="Ticked for you. The grievance cell will see “Anonymous student”. Untick it if you want them to be able to contact you by name."
               />
             </div>
           )}
@@ -326,7 +326,7 @@ export default function NewComplaint() {
                 label="Raise anonymously"
                 checked={form.isAnonymous}
                 onChange={set("isAnonymous")}
-                hint="Staff will see “Anonymous student” instead of your name. You can still track it."
+                hint="The grievance cell will see “Anonymous student” instead of your name. You can still track it."
               />
             )}
             {category?.isSensitive && <p className="text-sm text-navy-soft">Anonymity is set in the grievance cell note under the category.</p>}

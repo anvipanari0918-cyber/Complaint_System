@@ -165,6 +165,8 @@ auth.post("/login", ...loginLimiters, validate(loginSchema), async (req, res) =>
   const ok = user && (await bcrypt.compare(req.body.password, user.passwordHash));
   if (!ok) throw unauthorized("Email or password is incorrect");
   if (!user.isActive) throw forbidden("This account has been deactivated; contact the administrator");
+  // The staff role was removed (2026-12-21): old staff accounts cannot log in any more.
+  if (user.role === "STAFF") throw forbidden("Staff accounts are no longer used; contact the grievance cell");
   if (config.requireEmailVerification && !user.emailVerifiedAt) {
     throw new AppError(403, "EMAIL_NOT_VERIFIED", "Confirm your email before logging in. Check your inbox for the link.");
   }

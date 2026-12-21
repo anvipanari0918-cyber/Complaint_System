@@ -70,23 +70,23 @@ test("TC-4: a complaint past its deadline is escalated and shows up for the grie
 
 test("TC-10: changing the password signs out the account's other sessions (NFR-4)", async ({ page, browser }) => {
   const other = await (await browser.newContext()).newPage();
-  await loginAs(other, USERS.warden);
-  await other.goto("/app/staff");
+  await loginAs(other, USERS.member);
+  await other.goto("/app/admin");
   await expect(other.getByRole("heading", { name: "Your queue", exact: true })).toBeVisible();
 
   // Log in through the form (not loginAs, which would put the old token back on every page load).
-  await page.goto("/staff");
-  await page.getByLabel(/email/i).fill(USERS.warden);
+  await page.goto("/admin");
+  await page.getByLabel(/email/i).fill(USERS.member);
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: /log in/i }).click();
-  await expect(page).toHaveURL(/\/app\/staff/);
+  await expect(page).toHaveURL(/\/app\/admin/);
   await page.goto("/app/profile");
   await page.getByLabel("Current password").fill(TEST_PASSWORD);
   await page.getByLabel("New password").fill("Warden2027new");
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByRole("status")).toContainText("Password changed");
   // This session carries on…
-  await page.goto("/app/staff");
+  await page.goto("/app/admin");
   await expect(page.getByRole("heading", { name: "Your queue", exact: true })).toBeVisible();
   // …the other one is sent back to the login page.
   await other.reload();

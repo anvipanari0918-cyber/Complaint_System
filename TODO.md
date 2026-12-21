@@ -8,7 +8,7 @@
 | 2. Requirements & analysis | 10 / 12 |
 | 3. System design | 8 / 9 |
 | 4. Setup & backend core | 12 / 12 |
-| 5. Frontend & user modules | 15 / 15 |
+| 5. Frontend & user modules | 16 / 16 |
 | 6. Advanced features | 12 / 12 |
 | 7. Testing & deployment | 10 / 13 |
 | 8. Report & presentation | 20 / 23 |
@@ -88,6 +88,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Update report Chapter 5 (implementation: frontend) with screenshots
 - [x] Separate student portal (`/student`) and staff portal (`/staff`), each with its own page and login, linked from the home page; 5 new browser tests, all 55 pass (FR-3, report §5.3, §6.3)
 - [x] Login page redesign: two equal buttons, Student Login and Admin Login (plus a Staff Login link), each opening its own login page (`/student`, `/admin`, `/staff`) that accepts only its own role; a visitor returns to the page that asked them to log in; 61/61 browser tests pass (FR-3, report §5.3, §6.3, Appendix A)
+- [x] Staff role removed (team decision 2026-12-21): Staff Login, staff queue, forwarding and staff figures gone; grievance cell handles every complaint, member's own queue on the admin overview; requirements (Ch 3, SRS 0.5), design, diagrams, Chapters 1–8, user manual, synopsis, UAT kit and README updated; 129/129 API and 58/58 browser tests pass
 
 ## Phase 6: Advanced features (2027-02-22 → 2027-03-07)
 
@@ -116,7 +117,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Docker image, docker-compose, first-time setup script, `DEPLOY.md`; tested locally with the smoke test (report §5.6, §6.8)
 - [x] User acceptance testing kit: plan, tasks, questionnaire, observation sheet, scoring script (`uat/`)
 - [x] Record test results in report Chapter 6
-- [ ] *(Team)* Run user acceptance testing with 6–10 students, 2–3 staff and 1 admin (`uat/UAT-PLAN.md`); send the results for report §6.5; change Chapter 3 for any requirement they find wrong or missing (§3.1.4)
+- [ ] *(Team)* Run user acceptance testing with 6–10 students and 2–4 grievance cell members (`uat/UAT-PLAN.md`); send the results for report §6.5; change Chapter 3 for any requirement they find wrong or missing (§3.1.4)
 - [ ] *(Team)* Choose a host and create the account (`DEPLOY.md`: own server with Docker, or Railway); then deploy, run `scripts/smoke-live.js` against it, and put the address in report §5.6
 - [ ] Milestone M7: tested and deployed
 

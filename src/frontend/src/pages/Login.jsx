@@ -1,5 +1,5 @@
 // Login chooser: two equal buttons, Student Login and Admin Login, each leading to its own login
-// page; faculty and staff have a quiet link. A page that sent the visitor here (state.from) is
+// page. A page that sent the visitor here (state.from) is
 // passed on, so after logging in they still land where they were going.
 import { Link, useLocation } from "react-router";
 import AuthLayout from "./AuthLayout";
@@ -47,15 +47,9 @@ export default function Login() {
     <AuthLayout eyebrow="Log in" title="Welcome back." lead="Choose how you want to log in." side="A complaint that is written down can be followed up.">
       <div className="grid gap-4 sm:grid-cols-2">
         <RoleButton to="/student" kind="student" title="Student Login" text="Raise complaints and track their progress." state={state} />
-        <RoleButton to="/admin" kind="admin" title="Admin Login" text="Grievance cell: assign, oversee and report." state={state} />
+        <RoleButton to="/admin" kind="admin" title="Admin Login" text="Grievance cell: receive, resolve and report." state={state} />
       </div>
       <div className="mt-8 space-y-2 border-t border-line pt-6 text-center text-sm text-navy-soft">
-        <p>
-          Faculty or staff?{" "}
-          <Link to="/staff" state={state} className="link font-semibold">
-            Staff Login
-          </Link>
-        </p>
         <p>
           New student?{" "}
           <Link to="/register" className="link">

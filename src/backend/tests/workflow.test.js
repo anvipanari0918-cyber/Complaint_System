@@ -6,9 +6,9 @@ describe("BR-2 status transitions", () => {
   test.each([
     [S.SUBMITTED, S.UNDER_REVIEW, "ADMIN"],
     [S.SUBMITTED, S.UNDER_REVIEW, "SYSTEM"],
-    [S.UNDER_REVIEW, S.IN_PROGRESS, "STAFF"],
-    [S.UNDER_REVIEW, S.REJECTED, "STAFF"],
-    [S.IN_PROGRESS, S.RESOLVED, "STAFF"],
+    [S.UNDER_REVIEW, S.IN_PROGRESS, "ADMIN"],
+    [S.UNDER_REVIEW, S.REJECTED, "ADMIN"],
+    [S.IN_PROGRESS, S.RESOLVED, "ADMIN"],
     [S.IN_PROGRESS, S.ESCALATED, "SYSTEM"],
     [S.ESCALATED, S.RESOLVED, "ADMIN"],
     [S.RESOLVED, S.IN_PROGRESS, "STUDENT"],
@@ -16,9 +16,10 @@ describe("BR-2 status transitions", () => {
   ])("%s -> %s allowed for %s", (from, to, actor) => expect(canTransition(from, to, actor)).toBe(true));
 
   test.each([
-    [S.SUBMITTED, S.RESOLVED, "STAFF"], // must be reviewed first
-    [S.UNDER_REVIEW, S.ESCALATED, "STAFF"], // only the system escalates
-    [S.ESCALATED, S.RESOLVED, "STAFF"], // escalated complaints belong to the admin
+    [S.SUBMITTED, S.RESOLVED, "ADMIN"], // must be reviewed first
+    [S.UNDER_REVIEW, S.ESCALATED, "ADMIN"], // only the system escalates
+    [S.UNDER_REVIEW, S.IN_PROGRESS, "STAFF"], // the staff role was removed (2026-12-21)
+    [S.IN_PROGRESS, S.RESOLVED, "STAFF"],
     [S.RESOLVED, S.REJECTED, "ADMIN"],
     [S.RESOLVED, S.WITHDRAWN, "STUDENT"], // FR-16: not after resolution
     [S.IN_PROGRESS, S.RESOLVED, "STUDENT"],

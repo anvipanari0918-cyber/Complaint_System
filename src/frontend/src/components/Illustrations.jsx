@@ -16,7 +16,7 @@ export function LetterSketch({ className = "" }) {
   );
 }
 
-// Two speech bubbles in conversation: student and staff.
+// Two speech bubbles in conversation: student and grievance cell.
 export function ConversationSketch({ className = "" }) {
   return (
     <svg className={className} viewBox="0 0 240 170" fill="none" stroke="#172B46" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

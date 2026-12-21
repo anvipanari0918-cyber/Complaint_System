@@ -18,11 +18,14 @@ const DETAIL_INCLUDE = {
 };
 const SUMMARY_INCLUDE = { student: true, category: true, assignedTo: true };
 
+// A grievance cell member who can own complaints: an active admin account (FR-21, FR-22).
+const isMember = (u) => Boolean(u && u.isActive && u.role === "ADMIN");
+
 // ---------- access control (NFR-5) ----------
 function canView(user, c) {
   if (user.role === "ADMIN") return true;
   if (user.role === "STUDENT") return c.studentId === user.id;
-  return c.assignedToId === user.id; // STAFF
+  return false; // no other roles (the staff role was removed 2026-12-21)
 }
 
 async function getVisible(user, code, include = DETAIL_INCLUDE) {
@@ -58,7 +61,7 @@ async function createComplaint(student, input, files = []) {
     priority = "HIGH"; // FR-10
     priorityReason = input.priorityReason;
   }
-  const assignee = category.staff && category.staff.isActive ? category.staff : null; // FR-21
+  const assignee = isMember(category.staff) ? category.staff : null; // FR-21
 
   const created = await withRetry(() => prisma.$transaction(async (tx) => {
     const now = new Date();
@@ -88,7 +91,7 @@ async function createComplaint(student, input, files = []) {
         data: { complaintId: complaint.id, fromStatus: S.SUBMITTED, toStatus: S.UNDER_REVIEW, changedById: null, remark: `Assigned to ${assignee.name}` },
       });
     }
-    // FR-26: tell the assigned staff member, or the admins if nobody is assigned yet.
+    // FR-27: tell the assigned grievance cell member, or all admins if nobody is assigned yet.
     const toNotify = assignee ? [assignee.id] : await N.activeAdminIds(tx);
     const msg = assignee ? N.messages.assignedToYou(complaint) : N.messages.needsAssignment(complaint);
     await N.createMany(tx, N.recipients(toNotify, student.id).map((id) => N.entry(id, complaint, "ASSIGNED", msg)));
@@ -113,7 +116,6 @@ async function createComplaint(student, input, files = []) {
 async function listComplaints(user, q) {
   const where = {};
   if (user.role === "STUDENT") where.studentId = user.id;
-  if (user.role === "STAFF") where.assignedToId = user.id;
   if (user.role === "ADMIN" && q.assignedTo !== undefined) where.assignedToId = q.assignedTo === "none" ? null : Number(q.assignedTo);
   if (q.status?.length) where.status = { in: q.status };
   if (q.categoryId) where.categoryId = q.categoryId;
@@ -138,10 +140,10 @@ async function listComplaints(user, q) {
   return { items, total, page: q.page, pageSize: q.pageSize };
 }
 
-// ---------- status change by staff / admin (FR-18, BR-2, BR-6, BR-8) ----------
+// ---------- status change by the grievance cell (FR-18, BR-2, BR-6, BR-8) ----------
 async function changeStatus(user, code, { status, remark }) {
   const c = await getVisible(user, code, {});
-  const actor = user.role; // STAFF or ADMIN (route already checked)
+  const actor = user.role; // ADMIN (route already checked)
   if (!canTransition(c.status, status, actor)) {
     throw conflict("INVALID_TRANSITION", `Cannot change status from ${c.status} to ${status}`);
   }
@@ -156,7 +158,7 @@ async function changeStatus(user, code, { status, remark }) {
   // escalation run would escalate it again at once (FR-28).
   if (c.status === S.ESCALATED && status === S.IN_PROGRESS) data.dueAt = await computeDueAt(prisma, c.priority, now);
   const notes = [N.entry(c.studentId, c, "STATUS_CHANGED", N.messages.statusForStudent(c, status))];
-  if (c.assignedToId && c.assignedToId !== user.id) notes.push(N.entry(c.assignedToId, c, "STATUS_CHANGED", N.messages.statusForStaff(c, status)));
+  if (c.assignedToId && c.assignedToId !== user.id) notes.push(N.entry(c.assignedToId, c, "STATUS_CHANGED", N.messages.statusForAssignee(c, status)));
   await prisma.$transaction([
     prisma.complaint.update({ where: { id: c.id }, data }),
     prisma.statusHistory.create({ data: { complaintId: c.id, fromStatus: c.status, toStatus: status, changedById: user.id, remark: remark?.trim() || null } }),
@@ -189,8 +191,8 @@ async function assignComplaint(admin, code, staffId) {
   if (!c) throw notFound("Complaint");
   if (!OPEN.includes(c.status)) throw conflict("COMPLAINT_CLOSED", "Only open complaints can be assigned");
   const staff = await prisma.user.findUnique({ where: { id: staffId } });
-  if (!staff || !staff.isActive || !["STAFF", "ADMIN"].includes(staff.role)) {
-    throw badRequest("Choose an active staff member", [{ field: "staffId", message: "Not an active staff or admin account" }]);
+  if (!isMember(staff)) {
+    throw badRequest("Choose an active grievance cell member", [{ field: "staffId", message: "Not an active admin account" }]);
   }
   const ops = [prisma.complaint.update({ where: { id: c.id }, data: { assignedToId: staff.id, ...(c.status === S.SUBMITTED && { status: S.UNDER_REVIEW }) } })];
   if (staff.id !== admin.id) ops.push(N.createMany(prisma, [N.entry(staff.id, c, "ASSIGNED", N.messages.assignedToYou(c))]));
@@ -200,18 +202,6 @@ async function assignComplaint(admin, code, staffId) {
   }
   await prisma.$transaction(ops);
   return prisma.complaint.findUnique({ where: { id: c.id }, include: DETAIL_INCLUDE });
-}
-
-// ---------- forward to admin by staff (FR-20) ----------
-async function forwardToAdmin(staff, code, note) {
-  const c = await getVisible(staff, code, {});
-  if (!OPEN.includes(c.status)) throw conflict("COMPLAINT_CLOSED", "Only open complaints can be forwarded");
-  await prisma.$transaction([
-    prisma.complaint.update({ where: { id: c.id }, data: { assignedToId: null } }),
-    prisma.comment.create({ data: { complaintId: c.id, authorId: staff.id, isInternal: true, body: `Forwarded to the grievance cell: ${note}` } }),
-    N.createMany(prisma, N.recipients(await N.activeAdminIds(prisma), staff.id).map((id) => N.entry(id, c, "FORWARDED", N.messages.forwarded(c)))),
-  ]);
-  return { code: c.code, forwarded: true };
 }
 
 // ---------- mark as ragging or harassment (FR-34, BR-4) ----------
@@ -224,7 +214,7 @@ async function markSensitive(user, code, note) {
   if (c.category.isSensitive) throw conflict("ALREADY_SENSITIVE", "This complaint is already in the ragging and harassment category");
   const target = await prisma.category.findFirst({ where: { isSensitive: true, isActive: true }, include: { staff: true }, orderBy: { id: "asc" } });
   if (!target) throw ruleViolation("NO_SENSITIVE_CATEGORY", "There is no ragging and harassment category to move it to");
-  const owner = target.staff && target.staff.isActive ? target.staff : null;
+  const owner = isMember(target.staff) ? target.staff : null;
   const now = new Date();
   const dueAt = await computeDueAt(prisma, "HIGH", now);
   const toAdmins = N.recipients(await N.activeAdminIds(prisma), user.id).filter((id) => id !== owner?.id);
@@ -281,9 +271,9 @@ async function addComment(user, code, { body, isInternal }) {
   const c = await getVisible(user, code, {});
   if (isInternal && user.role === "STUDENT") throw forbidden("Students cannot add internal notes");
   if (user.role === "STUDENT" && !OPEN.includes(c.status)) throw conflict("COMPLAINT_CLOSED", "Comments can be added only to open complaints");
-  // FR-26: a student's comment goes to the assigned staff; a staff reply (not an internal note) goes to the student.
+  // FR-26, FR-27: a student's comment goes to the assigned member; a grievance cell reply (not an internal note) goes to the student.
   const to = user.role === "STUDENT" ? N.recipients([c.assignedToId], user.id) : isInternal ? [] : N.recipients([c.studentId], user.id);
-  const msg = user.role === "STUDENT" ? N.messages.commentForStaff(c) : N.messages.commentForStudent(c);
+  const msg = user.role === "STUDENT" ? N.messages.commentForAssignee(c) : N.messages.commentForStudent(c);
   const [comment] = await prisma.$transaction([
     prisma.comment.create({ data: { complaintId: c.id, authorId: user.id, body: body.trim(), isInternal: Boolean(isInternal) }, include: { author: true } }),
     N.createMany(prisma, to.map((id) => N.entry(id, c, "COMMENT_ADDED", msg))),
@@ -320,7 +310,6 @@ module.exports = {
   changeStatus,
   changePriority,
   assignComplaint,
-  forwardToAdmin,
   markSensitive,
   withdraw,
   reopen,

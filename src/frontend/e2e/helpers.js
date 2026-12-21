@@ -8,7 +8,7 @@ const API = "http://localhost:4100/api/v1";
 export const TEST_PASSWORD = "Test@12345";
 export const USERS = {
   student: "student1@test.campusvoice.test",
-  warden: "warden@test.campusvoice.test",
+  member: "warden@test.campusvoice.test", // grievance cell member (admin) responsible for Hostel
   admin: "admin@test.campusvoice.test",
 };
 

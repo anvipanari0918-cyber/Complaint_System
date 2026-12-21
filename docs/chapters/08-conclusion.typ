@@ -9,18 +9,18 @@ This project set out to replace verbal complaint reporting in colleges with an o
 + *Online complaints by category, with attachments and anonymity.* Students raise complaints in ten categories with up to three photos or documents, and can stay anonymous; their identity is hidden on every page, notification, email and export (BR-5).
 + *Unique ID and visible history.* Each complaint gets a code such as `CV-2026-000123` and a timeline that records every status change, remark and reply. History rows can only be added, never edited.
 + *Notifications.* Students are told in the app and by email at every status change.
-+ *Routing and escalation.* Each complaint goes to the staff member responsible for its category, gets a deadline by priority, and is escalated to the grievance cell automatically when the deadline passes. Staff get a reminder the day before the deadline.
++ *Routing and escalation.* Each complaint goes to the grievance cell member responsible for its category, gets a deadline by priority, and is escalated to the whole grievance cell automatically when the deadline passes. The responsible member gets a reminder the day before the deadline.
 + *Feedback.* Students rate the resolution from 1 to 5 and can reopen a complaint within 7 days.
 + *Dashboard and reports.* The grievance cell sees complaints by category, status, month and rating, and downloads them as CSV or PDF.
 
-All 127 backend tests and 46 browser tests pass, all twelve test cases pass, and the system met the performance target with 200 users at once (Chapter 7). Compared with the college systems in the literature review, CampusVoice is the only one that combines status alerts, deadline-based escalation, anonymity and a resolution rating (@tab:feature-compare). It also follows the AICTE 2019 and UGC 2023 grievance regulations, which require an online portal and referral of grievances within 15 days.
+All 129 backend tests and 58 browser tests pass, all twelve test cases pass, and the system met the performance target with 200 users at once (Chapter 7). Compared with the college systems in the literature review, CampusVoice is the only one that combines status alerts, deadline-based escalation, anonymity and a resolution rating (@tab:feature-compare). It also follows the AICTE 2019 and UGC 2023 grievance regulations, which require an online portal and referral of grievances within 15 days.
 
-#todo[After user acceptance testing: add the SUS score, the time taken to submit a complaint (NFR-1) and the main feedback from students and staff.]
+#todo[After user acceptance testing: add the SUS score, the time taken to submit a complaint (NFR-1) and the main feedback from students and the grievance cell.]
 
 == Limitations
 
-- The system has been tested with automated tests and on one machine; it has not yet been used by real students and staff (§6.5).
-- Students choose the category themselves; a wrong choice sends the complaint to the wrong person until staff forward it.
+- The system has been tested with automated tests and on one machine; it has not yet been used by real students and grievance cell members (§6.5).
+- Students choose the category themselves; a wrong choice sends the complaint to the wrong member of the grievance cell until someone reassigns it.
 - Appeals to the ombudsperson, required by the UGC regulations, happen outside the system.
 - The sign-in token is kept in browser storage rather than an HTTP-only cookie.
 - It is a website only; there is no mobile app or push notification.
@@ -141,4 +141,4 @@ The synthetic complaints helped the rare departments: across the folds, Examinat
 
 Version 2 fixes the most visible weakness of version 1: "Exam results for 3rd semester are not published yet" was sent to Maintenance by version 1 and goes to Examination with version 2. Severity remains the hardest task, as Jin and Aletras [10] also found, and no variant tried improved it; it depends on details such as how long a problem has lasted, which a short text often leaves out. Rare departments with three to eight examples (Canteen, Registrar, Examination) are still learned poorly.
 
-These results support the plan in the future scope, with two conditions. First, the model should only suggest a category, which the student or staff confirm, since about one complaint in six would still get the wrong category. Second, the dataset's categories differ from CampusVoice's ten, and its students are from one university outside India, so a model for CampusVoice must be retrained on CampusVoice's own complaints. The system already records both the category the student chose and the category a complaint ended in after forwarding, so a term of real use will provide labelled training data.
+These results support the plan in the future scope, with two conditions. First, the model should only suggest a category, which the student or the grievance cell confirms, since about one complaint in six would still get the wrong category. Second, the dataset's categories differ from CampusVoice's ten, and its students are from one university outside India, so a model for CampusVoice must be retrained on CampusVoice's own complaints. The system already records both the category the student chose and the category a complaint ended in after forwarding, so a term of real use will provide labelled training data.

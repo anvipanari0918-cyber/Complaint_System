@@ -57,11 +57,11 @@ The backend has about 1,950 lines of application code and 1,550 lines of tests, 
 
 The Prisma schema from the design (§4.5) was used unchanged. `prisma migrate dev` turned it into the first SQL migration, which creates the 11 tables with their foreign keys, unique keys and indexes. The same migration file is applied to the test database before every test run, and will be applied to the production database at deployment (`prisma migrate deploy`), so all three databases always have the same structure.
 
-The setup script (`scripts/setup-production.js`, run with `npm run setup`) adds the configuration the system needs to work: the 10 complaint categories with their default priorities, and the three SLA rules (High 2 days, Medium 5, Low 7; BR-3). It creates the first grievance-cell admin from details given when it is run; the admin then adds the staff accounts, and students register themselves. No sample accounts or complaints are added, so every record in a running system comes from its real users. A separate set of test fixtures (`prisma/test-seed.js`), with test accounts and five test complaints, is used only by the automated browser tests and refuses to run against any database except the test database.
+The setup script (`scripts/setup-production.js`, run with `npm run setup`) adds the configuration the system needs to work: the 10 complaint categories with their default priorities, and the three SLA rules (High 2 days, Medium 5, Low 7; BR-3). It creates the first grievance-cell admin from details given when it is run and makes them responsible for every category except "Other"; the admin can add more grievance cell members, and students register themselves. No sample accounts or complaints are added, so every record in a running system comes from its real users. A separate set of test fixtures (`prisma/test-seed.js`), with test accounts and five test complaints, is used only by the automated browser tests and refuses to run against any database except the test database.
 
 === Authentication and Roles
 
-Students register with their name, college email, roll number, department and password (FR-1). The server always creates a student account, even if the request asks for another role; staff and admin accounts are created only by an admin (FR-2). An optional setting limits registration to the college's email domain. Passwords must have at least 8 characters with a letter and a number, and are stored only as bcrypt hashes (NFR-4).
+Students register with their name, college email, roll number, department and password (FR-1). The server always creates a student account, even if the request asks for another role; grievance cell (admin) accounts are created only by an admin (FR-2). There is no staff role (decided 2026-12-21): accounts created as staff before then can no longer log in, and any session they still hold is refused. An optional setting limits registration to the college's email domain. Passwords must have at least 8 characters with a letter and a number, and are stored only as bcrypt hashes (NFR-4).
 
 Login returns a JSON Web Token valid for 24 hours. The same error message is returned for an unknown email and a wrong password, so the login form cannot be used to find out who has an account. Failed login attempts are limited to 10 per 15 minutes for one account from one address, and to 100 per 15 minutes from one address in total. Successful logins are not counted, and failures are not counted per address alone, because many students reach the server through the same campus internet address and must not lock each other out (§6.2).
 
@@ -74,13 +74,13 @@ The complaint endpoints follow the API design in §4.8. When a student submits a
 + Checks the category and works out the priority: a sensitive category (Ragging/Harassment) is always High (BR-4); a complaint marked urgent becomes High and must give a reason (FR-10); otherwise the category's default priority is used.
 + Generates the complaint code (BR-1) and the deadline from the SLA rule for that priority (BR-3).
 + Saves the complaint and its attachments, and writes the first status history row (Submitted).
-+ If the category has a responsible staff member, assigns the complaint to them and writes a second history row, Submitted → Under Review, recorded as done by the system (FR-21).
++ If the category has a responsible grievance cell member, assigns the complaint to them and writes a second history row, Submitted → Under Review, recorded as done by the system (FR-21).
 
-The list endpoint returns only what the caller may see: a student gets their own complaints, a staff member the complaints assigned to them, and an admin all complaints (NFR-5). It supports filters for status, category, priority, assigned staff, date range, overdue complaints and text search, and is paginated. Staff and admin lists are sorted by deadline, so the most urgent work is at the top (FR-17).
+The list endpoint returns only what the caller may see: a student gets their own complaints and every grievance cell member gets all complaints (NFR-5). It supports filters for status, category, priority, assignee, date range, overdue complaints and text search, and is paginated; filtering by the member's own id gives their queue (FR-17). The grievance cell's lists are sorted by deadline, so the most urgent work is at the top.
 
 A complaint is always addressed by its public code, never by its database id. If a user asks for a complaint they may not see, the server answers "not found" rather than "forbidden", so nobody can find out whether another student's complaint exists.
 
-For anonymous complaints (BR-5), one function shapes every response. It replaces the student's name, email and roll number with "Anonymous student" for everyone except the student who filed it, in the complaint itself, the status timeline and the comments. Students never receive internal staff notes (FR-19).
+For anonymous complaints (BR-5), one function shapes every response. It replaces the student's name, email and roll number with "Anonymous student" for everyone except the student who filed it, in the complaint itself, the status timeline and the comments. Students never receive the grievance cell's internal notes (FR-19).
 
 === Unique Complaint Code
 
@@ -100,11 +100,11 @@ If MySQL still aborts one of two competing transactions because of a deadlock, t
 
 === Status Workflow
 
-The allowed status changes of BR-2 are written as one table in `src/services/workflow.js`, which lists for each status the next statuses and who may make each change (student, staff, admin or the system). Every status change goes through the same check, so the rules cannot be bypassed by calling an endpoint in an unexpected order. A change that is not allowed is refused with the error code `INVALID_TRANSITION` (HTTP 409). Resolving or rejecting needs a remark of at least 20 characters (BR-6; HTTP 422 otherwise).
+The allowed status changes of BR-2 are written as one table in `src/services/workflow.js`, which lists for each status the next statuses and who may make each change (student, admin or the system). Every status change goes through the same check, so the rules cannot be bypassed by calling an endpoint in an unexpected order. A change that is not allowed is refused with the error code `INVALID_TRANSITION` (HTTP 409). Resolving or rejecting needs a remark of at least 20 characters (BR-6; HTTP 422 otherwise).
 
 Each change updates the complaint and adds a row to `status_history` in one transaction. History rows are only ever inserted, never updated or deleted (BR-8), and form the timeline the student sees (FR-12).
 
-Students can withdraw a complaint that is not yet resolved (FR-16), and reopen a resolved complaint within 7 days (FR-15). Reopening moves it back to In Progress, counts the reopening and sets a new deadline. Staff can forward a complaint they cannot handle to the grievance cell (FR-20); it is then unassigned and appears in the admin's list of unassigned complaints, with an internal note giving the reason.
+Students can withdraw a complaint that is not yet resolved (FR-16), and reopen a resolved complaint within 7 days (FR-15). Reopening moves it back to In Progress, counts the reopening and sets a new deadline.
 
 === File Uploads
 
@@ -114,9 +114,9 @@ Files are stored under random names in a folder that is not served by the web se
 
 === Assignment
 
-Complaints in a category with a responsible staff member are assigned automatically when they are submitted. An admin can assign or reassign any open complaint to an active staff member or admin (FR-22); assigning a Submitted complaint moves it to Under Review. Admins also manage categories, including which staff member is responsible for each, and staff and admin accounts (FR-23). A sensitive category is always kept at High priority and cannot be hidden or lose its sensitive flag (BR-4), and an admin cannot deactivate or demote their own account. On the categories page that row shows why it is locked; hiding any other category asks for confirmation first, and a role change is chosen first and then saved, with a warning when it gives grievance-cell access.
+Complaints in a category with a responsible grievance cell member are assigned automatically when they are submitted (FR-21). Any admin can assign or reassign an open complaint to an active grievance cell member (FR-22); assigning a Submitted complaint moves it to Under Review. Admins also manage categories, including which member is responsible for each, and the grievance cell's accounts (FR-23). A sensitive category is always kept at High priority and cannot be hidden or lose its sensitive flag (BR-4), and an admin cannot deactivate or demote their own account. On the categories page that row shows why it is locked; hiding any other category asks for confirmation first, and a role change is chosen first and then saved, with a warning when it gives grievance-cell access.
 
-A student may file a ragging complaint under the wrong category, for example Hostel. The complaint form therefore asks "Is this about ragging, harassment or bullying?"; answering yes chooses the Ragging/Harassment category and ticks "Raise anonymously". If such a complaint still lands elsewhere, the assigned staff member or an admin can move it to the grievance cell with a short reason (FR-34). It then gets the sensitive category, High priority and a new deadline, the student and the admins are told, and the reason is kept as an internal note.
+A student may file a ragging complaint under the wrong category, for example Hostel. The complaint form therefore asks "Is this about ragging, harassment or bullying?"; answering yes chooses the Ragging/Harassment category and ticks "Raise anonymously". If such a complaint still lands elsewhere, the grievance cell can move it to the ragging category with a short reason (FR-34). It then gets the sensitive category, High priority and a new deadline, the student and the admins are told, and the reason is kept as an internal note.
 
 === Error Handling
 
@@ -176,20 +176,19 @@ Since the design critique of 2026-12-19, the progress track marks a step as done
 
 The application has a public part and a signed-in part. The signed-in part has a navigation bar that changes with the role, a notification panel and an account menu; on phones, the navigation folds into a menu button.
 
-- *Landing page* (@fig:screen-landing, @fig:screen-landing-mobile): a navy navigation bar with three links, Log in and Get started; a split hero with the headline "Every voice on campus deserves an answer", a short explanation, one main tangerine button (Raise a complaint) and a preview of the student dashboard; two cards, *Student portal* and *Staff portal*, shown to visitors who are not logged in; three cards for confidentiality, accountability and transparency; how the process works; the meaning of each status on a navy band; and the privacy commitment for sensitive complaints on a tangerine panel.
-- *Login pages* (@fig:screen-login, @fig:screen-portal-student, @fig:screen-portal-admin, @fig:screen-portal-staff; FR-3): the login page (`/login`) offers two equal buttons, *Student Login* (tangerine) and *Admin Login* (navy), each with a line icon, a one-line description and an arrow that moves on hover; a quieter link leads faculty and staff to *Staff Login*. Each button opens a login page of its own (`/student`, `/admin`, `/staff`) that explains what that role can do. Each login page accepts only its own role: another account is not signed in, and the page names the right login instead (for example, a student on *Admin Login* is pointed to *Student Login*). This is a front-door check only; the server still checks the role on every page and request. A visitor sent to log in from a protected page returns to that page after logging in. The home page also shows the student and staff logins to visitors who are not logged in.
-- *Login and registration*: students register with their college email and roll number and confirm the address through an emailed link; staff accounts are created by the grievance cell. Pages for a forgotten password, a new password and email confirmation complete this part.
+- *Landing page* (@fig:screen-landing, @fig:screen-landing-mobile): a navy navigation bar with three links, Log in and Get started; a split hero with the headline "Every voice on campus deserves an answer", a short explanation, one main tangerine button (Raise a complaint) and a preview of the student dashboard; two cards, *Student Login* and *Admin Login*, shown to visitors who are not logged in; three cards for confidentiality, accountability and transparency; how the process works; the meaning of each status on a navy band; and the privacy commitment for sensitive complaints on a tangerine panel.
+- *Login pages* (@fig:screen-login, @fig:screen-portal-student, @fig:screen-portal-admin; FR-3): the login page (`/login`) offers two equal buttons, *Student Login* (tangerine) and *Admin Login* (navy), each with a line icon, a one-line description and an arrow that moves on hover; There is no staff login (the staff role was removed on 2026-12-21). Each button opens a login page of its own (`/student`, `/admin`) that explains what that role can do. Each login page accepts only its own role: another account is not signed in, and the page names the right login instead (for example, a student on *Admin Login* is pointed to *Student Login*). This is a front-door check only; the server still checks the role on every page and request. A visitor sent to log in from a protected page returns to that page after logging in. The home page also shows both logins to visitors who are not logged in.
+- *Login and registration*: students register with their college email and roll number and confirm the address through an emailed link; grievance cell accounts are created by an admin. Pages for a forgotten password, a new password and email confirmation complete this part.
 - *Student overview* (@fig:screen-student): a greeting, the number of open complaints, the latest complaint with its progress and last remark, recent notifications and the full list.
 - *New complaint* (@fig:screen-new): category, title, description, location and up to three attachments, checked in the browser for type and size before upload; options to raise it anonymously or mark it urgent with a reason. A sensitive category shows a note that it goes straight to the grievance cell. After submission, the tracking ID is shown in large type, with a button to copy it.
-- *Complaint page* (@fig:screen-detail-student, @fig:screen-detail-staff): progress bar, description, attachments, timeline with remarks, conversation and a side panel. The side panel shows what the current user may do: students can reopen, mark as urgent or withdraw; staff can change the status (a remark of at least 20 characters is required before Resolved or Rejected can be saved), reply, write internal notes or forward the complaint; the grievance cell can also assign it and change its priority.
-- *Staff queue* (@fig:screen-staff): five figure cards (open, overdue, due within 24 hours, resolved this month, average rating) and the open complaints assigned to the staff member, with overdue and due-today complaints in a separate "Needs attention today" card.
-- *Grievance cell overview* (@fig:screen-admin): a navy card with the number of open complaints and those past their deadline, a card for each status, and cards listing complaints waiting to be assigned and escalated complaints.
+- *Complaint page* (@fig:screen-detail-student, @fig:screen-detail-admin): progress bar, description, attachments, timeline with remarks, conversation and a side panel. The side panel shows what the current user may do: students can reopen, mark as urgent or withdraw; the grievance cell can change the status (a remark of at least 20 characters is required before Resolved or Rejected can be saved), reply, write internal notes, assign it, change its priority or move it to the ragging category.
+- *Grievance cell overview* (@fig:screen-admin): a navy card with the number of open complaints and those past their deadline, a card for each status, and cards listing the member's own queue of open complaints sorted by deadline, with overdue ones in red (FR-17), complaints waiting to be assigned and escalated complaints.
 - *Complaint list*: one page for all roles, with search, filters for status, priority, category, assignment and overdue complaints, and pagination. Filters are kept in the address, so a filtered view can be bookmarked.
-- *People and categories* (@fig:screen-categories): the grievance cell creates staff accounts, changes roles, deactivates accounts, sets each category's default priority, responsible person and visibility, and sets the deadline for each priority (@fig:screen-deadlines).
+- *People and categories* (@fig:screen-categories): the grievance cell creates accounts for its members, changes roles, deactivates accounts, sets each category's default priority, responsible person and visibility, and sets the deadline for each priority (@fig:screen-deadlines).
 - *Reports* (@fig:screen-reports): the grievance cell's charts and downloads, described in §5.5.
 - *Profile*: name, department, phone and password.
 
-The screenshots in this section were taken during development with demonstration data (marked "[DEMO]"), which has since been removed from the system; they are not real complaints. The login pages (2026-12-21) contain no complaint data.
+The screenshots in this section were taken during development with demonstration data (marked "[DEMO]"), which has since been removed from the system; they are not real complaints. The login pages (2026-12-21) contain no complaint data. The grievance cell overview and its complaint page were retaken on 2026-12-21, after the staff role was removed, with the automated tests' test fixtures, whose complaints are marked "[TEST]"; they are not real complaints either.
 
 #figure(image("../figures/screens/landing.png", width: 100%), caption: [Landing page (desktop)]) <fig:screen-landing>
 
@@ -201,19 +200,15 @@ The screenshots in this section were taken during development with demonstration
 
 #figure(image("../figures/screens/portal-admin.png", width: 100%), caption: [Admin Login page]) <fig:screen-portal-admin>
 
-#figure(image("../figures/screens/portal-staff.png", width: 100%), caption: [Staff Login page]) <fig:screen-portal-staff>
-
 #figure(image("../figures/screens/student-dashboard.png", width: 100%), caption: [Student overview]) <fig:screen-student>
 
 #figure(image("../figures/screens/new-complaint.png", width: 100%), caption: [New complaint form]) <fig:screen-new>
 
 #figure(image("../figures/screens/complaint-detail-student.png", width: 100%), caption: [Complaint page as seen by the student, with the option to reopen]) <fig:screen-detail-student>
 
-#figure(image("../figures/screens/complaint-detail-staff.png", width: 100%), caption: [Complaint page as seen by the assigned staff member]) <fig:screen-detail-staff>
+#figure(image("../figures/screens/complaint-detail-admin.png", width: 100%), caption: [Complaint page as seen by the grievance cell (test data)]) <fig:screen-detail-admin>
 
-#figure(image("../figures/screens/staff-queue.png", width: 100%), caption: [Staff queue]) <fig:screen-staff>
-
-#figure(image("../figures/screens/admin-overview.png", width: 100%), caption: [Grievance cell overview]) <fig:screen-admin>
+#figure(image("../figures/screens/admin-overview.png", width: 100%), caption: [Grievance cell overview with the member's own queue (test data)]) <fig:screen-admin>
 
 #figure(image("../figures/screens/admin-categories.png", width: 100%), caption: [Category settings]) <fig:screen-categories>
 
@@ -239,20 +234,19 @@ In-app notifications (FR-26, FR-27) were built in Phase 5, earlier than planned,
   table(
     columns: (1fr, 1fr),
     table.header([*Event*], [*Who is notified*]),
-    [New complaint], [The responsible staff member, or all grievance cell members if the category has no responsible person],
-    [Status change], [The student; also the assigned staff member if someone else made the change],
+    [New complaint], [The responsible grievance cell member, or all members if the category has no responsible person],
+    [Status change], [The student; also the assigned member if someone else made the change],
     [Assignment by the grievance cell], [The new assignee; the student if the status moves to Under Review],
-    [Forwarded by staff], [All grievance cell members],
-    [Reply by staff], [The student (internal notes notify nobody)],
-    [Comment by the student], [The assigned staff member],
-    [Withdrawn or reopened], [The assigned staff member],
+    [Reply by the grievance cell], [The student (internal notes notify nobody)],
+    [Comment by the student], [The assigned grievance cell member],
+    [Withdrawn or reopened], [The assigned grievance cell member],
   ),
   caption: [In-app notifications],
 ) <tab:notifications>
 
 Messages name the complaint by its tracking ID and title only, never the student, so they are safe to show for anonymous complaints (BR-5). Nobody is notified of their own action. The notification panel in the navigation bar shows the number of unread notifications, refreshes every minute, and opens the complaint when a notification is clicked.
 
-Phase 6 added four more notifications: a complaint is escalated (to the student, the assigned staff member and the grievance cell), a deadline is one day away (to the assigned staff member, FR-29), and a student rates a resolved complaint (to the staff member who resolved it).
+Phase 6 added four more notifications: a complaint is escalated (to the student, the assigned member and the whole grievance cell), a deadline is one day away (to the assigned member, FR-29), and a student rates a resolved complaint (to the assigned member).
 
 === Email
 
@@ -277,15 +271,15 @@ node-cron runs four jobs inside the API server, at times in Indian Standard Time
   table(
     columns: (auto, auto, 1fr),
     table.header([*Job*], [*When*], [*What it does*]),
-    [Escalation (FR-28)], [06:00 daily, and at start-up], [Finds complaints that are Under Review or In Progress with a deadline in the past, moves them to Escalated with the remark "Deadline passed; escalated to the grievance cell automatically", and notifies the student, the assigned staff member and the grievance cell.],
+    [Escalation (FR-28)], [06:00 daily, and at start-up], [Finds complaints that are Under Review or In Progress with a deadline in the past, moves them to Escalated with the remark "Deadline passed; escalated to the grievance cell automatically", and notifies the student, the assigned member and the whole grievance cell.],
     [Auto-close (BR-7)], [06:15 daily, and at start-up], [Closes resolved complaints 7 days after resolution. A closed complaint can no longer be reopened or re-rated.],
-    [Reminders (FR-29)], [09:00 daily], [Reminds the assigned staff member of each complaint due within the next 24 hours, at most once a day per complaint.],
+    [Reminders (FR-29)], [09:00 daily], [Reminds the assigned grievance cell member of each complaint due within the next 24 hours, at most once a day per complaint.],
     [Email], [Every minute], [Sends the emails for new notifications, as described above.],
   ),
   caption: [Scheduled jobs],
 ) <tab:jobs>
 
-Escalation and auto-close also run once when the server starts, so a server that was switched off at 6:00 does not wait a whole day. Every job is safe to run twice: each change is made only if the complaint is still in the expected state, so a complaint is never escalated or closed twice, even if a staff member changes it at the same moment. Escalation goes through the same status table as every other change (§5.2.5), recorded as done by the system.
+Escalation and auto-close also run once when the server starts, so a server that was switched off at 6:00 does not wait a whole day. Every job is safe to run twice: each change is made only if the complaint is still in the expected state, so a complaint is never escalated or closed twice, even if a grievance cell member changes it at the same moment. Escalation goes through the same status table as every other change (§5.2.5), recorded as done by the system.
 
 When the grievance cell moves an escalated complaint back to In Progress, the complaint gets a new deadline from its priority; otherwise it would be escalated again the next morning.
 
@@ -295,7 +289,7 @@ The screenshots in this section were taken during development, with 45 demonstra
 
 === Feedback
 
-When a complaint is resolved, the student's complaint page asks "How did we do?" (@fig:screen-feedback). The student picks a rating from 1 (very poor) to 5 (excellent) and may add a comment (FR-14). The five choices are a group of radio buttons, so they work with the keyboard and screen readers. The staff member who resolved the complaint is notified and sees the rating on the complaint page.
+When a complaint is resolved, the student's complaint page asks "How did we do?" (@fig:screen-feedback). The student picks a rating from 1 (very poor) to 5 (excellent) and may add a comment (FR-14). The five choices are a group of radio buttons, so they work with the keyboard and screen readers. The grievance cell member assigned to the complaint is notified and sees the rating on the complaint page.
 
 The student can change the rating until the complaint is closed, 7 days after resolution (BR-7). This is a change from the design, where a rating could be given only once: a student who reopens a complaint and then gets a better answer can now say so.
 
@@ -323,9 +317,7 @@ Two buttons on the Reports page download the current selection (FR-32):
 - *CSV:* one row per complaint with its tracking ID, title, category, priority, status, student and roll number, assignee, dates of submission, deadline, resolution and closing, whether it is overdue, and its rating. Anonymous complaints show "Anonymous student" (BR-5). The file opens correctly in Excel, including names in other scripts, and cells that start with characters Excel would treat as a formula are made harmless.
 - *PDF:* a short summary generated on the server with PDFKit, with the key figures and tables by status, category, month and rating.
 
-=== Staff Figures and Deadlines
-
-The staff queue shows each staff member their own figures (FR-33): open, overdue and due today, resolved this month and their average rating (@fig:screen-staff).
+=== Deadlines
 
 The grievance cell sets the deadline in days for each priority on the Categories page (FR-24, @fig:screen-deadlines). A High-priority deadline may not be longer than a Medium one, nor Medium longer than Low. New deadlines apply to complaints submitted afterwards; complaints already open keep the deadline they were given.
 

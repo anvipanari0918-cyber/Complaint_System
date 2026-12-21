@@ -6,15 +6,13 @@ const PAGES = [
   ["Landing", null, "/"],
   ["Login", null, "/login"],
   ["Student portal", null, "/student"],
-  ["Staff portal", null, "/staff"],
   ["Admin login", null, "/admin"],
   ["Register", null, "/register"],
   ["Student overview", USERS.student, "/app/student"],
   ["New complaint", USERS.student, "/app/complaints/new"],
   ["My complaints", USERS.student, "/app/complaints"],
   ["Complaint detail (student)", USERS.student, "/app/complaints/CV-YEAR-000001"],
-  ["Staff queue", USERS.warden, "/app/staff"],
-  ["Complaint detail (staff)", USERS.warden, "/app/complaints/CV-YEAR-000001"],
+  ["Complaint detail (grievance cell)", USERS.member, "/app/complaints/CV-YEAR-000001"],
   ["Admin overview", USERS.admin, "/app/admin"],
   ["People", USERS.admin, "/app/admin/users"],
   ["Categories and deadlines", USERS.admin, "/app/admin/categories"],
@@ -47,8 +45,8 @@ test("keyboard users can skip to the content and see where focus is", async ({ p
 });
 
 test("the notification panel opens and closes with the keyboard", async ({ page }) => {
-  await loginAs(page, USERS.warden);
-  await page.goto("/app/staff");
+  await loginAs(page, USERS.member);
+  await page.goto("/app/admin");
   const bell = page.getByRole("button", { name: /^Notifications/ });
   await bell.focus();
   await page.keyboard.press("Enter");

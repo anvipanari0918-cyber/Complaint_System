@@ -1,12 +1,12 @@
 // Marking a complaint as ragging or harassment (FR-34, BR-4, BR-5, BR-8).
 const { api, prisma, resetDb, makeUser, makeCategory, bearer, fileComplaint } = require("./helpers");
 
-let student, staff, admin, cat, sensitive, c;
+let student, member, admin, cat, sensitive, c;
 
 beforeEach(async () => {
   await resetDb();
-  [student, staff, admin] = await Promise.all([makeUser("STUDENT"), makeUser("STAFF"), makeUser("ADMIN")]);
-  cat = await makeCategory({ staffId: staff.id, defaultPriority: "LOW" });
+  [student, member, admin] = await Promise.all([makeUser("STUDENT"), makeUser("ADMIN"), makeUser("ADMIN")]);
+  cat = await makeCategory({ staffId: member.id, defaultPriority: "LOW" });
   sensitive = await makeCategory({ name: "Ragging/Harassment", isSensitive: true, defaultPriority: "HIGH", staffId: null });
   c = await fileComplaint(student, cat.id, { isAnonymous: true });
 });
@@ -16,9 +16,9 @@ const mark = (u, code, note = "Seniors are demanding money from first years") =>
   api().post(`/api/v1/complaints/${code}/mark-sensitive`).set(bearer(u)).send({ note });
 
 describe("POST /complaints/:code/mark-sensitive (FR-34, BR-4)", () => {
-  test("assigned staff marks it: sensitive category, High, new deadline, leaves their queue, recorded", async () => {
+  test("the assigned member marks it: sensitive category, High, new deadline, leaves their queue, recorded", async () => {
     const before = await prisma.complaint.findUnique({ where: { code: c.code } });
-    const res = await mark(staff, c.code);
+    const res = await mark(member, c.code);
     expect(res.status).toBe(200);
     const row = await prisma.complaint.findUnique({ where: { code: c.code }, include: { history: true, comments: true } });
     expect(row.categoryId).toBe(sensitive.id);
@@ -26,14 +26,14 @@ describe("POST /complaints/:code/mark-sensitive (FR-34, BR-4)", () => {
     expect(row.assignedToId).toBeNull();
     expect(row.status).toBe(before.status); // the status itself does not change
     expect(row.dueAt.getTime()).toBeGreaterThan(Date.now());
-    expect(row.history.at(-1)).toMatchObject({ fromStatus: before.status, toStatus: before.status, changedById: staff.id });
-    expect(row.comments.at(-1)).toMatchObject({ isInternal: true, authorId: staff.id });
-    // The complaint is no longer the staff member's, so they can no longer open it (NFR-5).
-    expect((await api().get(`/api/v1/complaints/${c.code}`).set(bearer(staff))).status).toBe(404);
+    expect(row.history.at(-1)).toMatchObject({ fromStatus: before.status, toStatus: before.status, changedById: member.id });
+    expect(row.comments.at(-1)).toMatchObject({ isInternal: true, authorId: member.id });
+    // It leaves the member's own queue and waits for the grievance cell as a whole.
+    expect((await api().get(`/api/v1/complaints?assignedTo=${member.id}`).set(bearer(member))).body.total).toBe(0);
   });
 
   test("the student and the admins are told; messages never name the student (BR-5)", async () => {
-    await mark(staff, c.code);
+    await mark(member, c.code);
     const notes = await prisma.notification.findMany({ where: { complaintId: (await prisma.complaint.findUnique({ where: { code: c.code } })).id } });
     expect(notes.some((n) => n.userId === student.id && /grievance cell/.test(n.message))).toBe(true);
     expect(notes.some((n) => n.userId === admin.id && /ragging or harassment/.test(n.message))).toBe(true);
@@ -49,11 +49,10 @@ describe("POST /complaints/:code/mark-sensitive (FR-34, BR-4)", () => {
     expect(row.assignedToId).toBe(cell.id);
   });
 
-  test("students cannot use it, staff cannot mark complaints they do not hold, and a note is required", async () => {
+  test("students and old staff accounts cannot use it, and a note is required", async () => {
     expect((await mark(student, c.code)).status).toBe(403);
-    const other = await makeUser("STAFF");
-    expect((await mark(other, c.code)).status).toBe(404);
-    expect((await mark(staff, c.code, "no")).status).toBe(400);
+    expect((await mark(await makeUser("STAFF"), c.code)).status).toBe(401); // staff role removed 2026-12-21
+    expect((await mark(member, c.code, "no")).status).toBe(400);
   });
 
   test("already sensitive or closed complaints are refused", async () => {

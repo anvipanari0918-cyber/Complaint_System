@@ -19,8 +19,8 @@ const idParam = (req) => {
 async function checkStaff(staffId) {
   if (staffId == null) return;
   const u = await prisma.user.findUnique({ where: { id: staffId } });
-  if (!u || !u.isActive || u.role === "STUDENT") {
-    throw badRequest("Choose an active staff member", [{ field: "staffId", message: "Not an active staff or admin account" }]);
+  if (!u || !u.isActive || u.role !== "ADMIN") {
+    throw badRequest("Choose an active grievance cell member", [{ field: "staffId", message: "Not an active admin account" }]);
   }
 }
 
@@ -90,7 +90,7 @@ const users = express.Router();
 users.use(authenticate, requireRole("ADMIN"));
 
 const listSchema = z.object({
-  role: z.enum(["STUDENT", "STAFF", "ADMIN"]).optional(),
+  role: z.enum(["STUDENT", "ADMIN"]).optional(),
   active: z.enum(["true", "false"]).transform((v) => v === "true").optional(),
   q: z.string().trim().min(1).max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
@@ -99,7 +99,7 @@ const listSchema = z.object({
 const createSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().toLowerCase().pipe(z.email()),
-  role: z.enum(["STAFF", "ADMIN"]), // FR-2: students register themselves
+  role: z.literal("ADMIN").default("ADMIN"), // FR-2: only grievance cell accounts; students register themselves
   department: z.string().trim().min(2).max(100).optional(),
   phone: z.string().trim().max(20).optional(),
   password,
@@ -107,7 +107,7 @@ const createSchema = z.object({
 const updateSchema = z
   .object({
     name: z.string().trim().min(2).max(100).optional(),
-    role: z.enum(["STUDENT", "STAFF", "ADMIN"]).optional(),
+    role: z.enum(["STUDENT", "ADMIN"]).optional(),
     department: z.string().trim().min(2).max(100).nullable().optional(),
     phone: z.string().trim().max(20).nullable().optional(),
     isActive: z.boolean().optional(),

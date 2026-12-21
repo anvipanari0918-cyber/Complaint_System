@@ -11,7 +11,6 @@ import ComplaintRows from "../components/ComplaintRows";
 
 const TITLES = {
   STUDENT: ["Your record", "My complaints"],
-  STAFF: ["Assigned to you", "Complaints"],
   ADMIN: ["Grievance cell", "All complaints"],
 };
 
@@ -89,6 +88,7 @@ export default function ComplaintList() {
         {user.role === "ADMIN" ? (
           <Select className="lg:col-span-2" label="Assignment" plain value={filters.assignedTo} onChange={(e) => update({ assignedTo: e.target.value })}>
             <option value="">Everyone</option>
+            <option value={String(user.id)}>Assigned to you</option>
             <option value="none">Not assigned</option>
           </Select>
         ) : (

@@ -49,7 +49,7 @@ Students currently have to inform teachers or college staff verbally about their
 + Let students register complaints online by category, with optional attachments and an option to stay anonymous.
 + Give every complaint a unique ID and a visible status history.
 + Notify students by email and in the app whenever their complaint's status changes.
-+ Route each complaint to the responsible staff member and escalate it automatically if it is not resolved in time.
++ Route each complaint to the responsible member of the grievance cell and escalate it automatically if it is not resolved in time.
 + Collect student feedback on how each complaint was resolved.
 + Give the administration a dashboard and reports on complaint volume, categories and resolution time.
 
@@ -67,7 +67,7 @@ A review of 21 papers published between 2019 and 2025 found five groups of work:
 
 = Proposed System
 
-A student logs in and submits a complaint, which receives a unique ID such as `CV-2027-000123`. The complaint is assigned to the responsible staff member by category. Each complaint moves through these statuses, and the student is notified at every change:
+A student logs in and submits a complaint, which receives a unique ID such as `CV-2027-000123`. The complaint is assigned by category to the grievance cell member responsible for it. Each complaint moves through these statuses, and the student is notified at every change:
 
 #align(center)[
   #box(stroke: 0.5pt, inset: 5pt)[Submitted] → #box(stroke: 0.5pt, inset: 5pt)[Under Review] → #box(stroke: 0.5pt, inset: 5pt)[In Progress] → #box(stroke: 0.5pt, inset: 5pt)[Resolved / Rejected]
@@ -81,10 +81,9 @@ A complaint not resolved within the set number of days is marked _Escalated_ and
   table(
     columns: (auto, 1fr),
     table.header([*Module*], [*Main features*]),
-    [Authentication], [Register, login, roles (student, staff, admin), password reset],
+    [Authentication], [Register, login, roles (student and admin, i.e. the grievance cell), password reset],
     [Student], [Submit complaint, attach files, anonymous option, track status, view history, give feedback],
-    [Staff], [View assigned complaints, update status, add remarks, escalate],
-    [Admin], [Assign complaints, manage users and categories, set escalation rules],
+    [Admin (grievance cell)], [View own queue, update status, add remarks and internal notes, assign complaints, manage accounts and categories, set escalation rules],
     [Notifications], [Email and in-app alert on every status change],
     [Escalation], [Daily job that escalates overdue complaints],
     [Dashboard & reports], [Complaints by category and status, average resolution time, CSV/PDF export],
@@ -129,7 +128,7 @@ The project follows an iterative model. Requirements are drawn from the literatu
 
 = Expected Outcomes
 
-- A working web application in which students file and track complaints and staff resolve them.
+- A working web application in which students file and track complaints and the grievance cell resolves them.
 - A written record of every complaint, with its status history and resolution time.
 - Fewer unresolved complaints, through deadlines and automatic escalation.
 - Safer reporting of sensitive issues through anonymous complaints.

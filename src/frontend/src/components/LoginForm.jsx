@@ -1,4 +1,4 @@
-// Login form shared by the student, staff and admin login pages. Each page accepts only its own
+// Login form shared by the student and admin login pages. Each page accepts only its own
 // role (allowedRoles): another account is not signed in, and is pointed to its own login.
 // The server still checks the role on every page and request; this is the front-door check.
 import { useState } from "react";
@@ -10,7 +10,6 @@ import CheckEmail from "../pages/CheckEmail";
 // Where each kind of account logs in.
 export const LOGIN_FOR = {
   STUDENT: { to: "/student", label: "Student Login" },
-  STAFF: { to: "/staff", label: "Staff Login" },
   ADMIN: { to: "/admin", label: "Admin Login" },
 };
 

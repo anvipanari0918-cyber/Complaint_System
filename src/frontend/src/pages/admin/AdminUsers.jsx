@@ -1,12 +1,12 @@
-// People: list, filter, create staff accounts, change role, deactivate (FR-2, FR-23).
+// People: list, filter, create grievance cell accounts, change role, deactivate (FR-2, FR-23).
 import { useState } from "react";
 import { api, qs } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
-import { useAuth, ROLE_LABEL } from "../../lib/auth";
+import { useAuth, ROLE_LABEL, ROLE_LABEL_ANY } from "../../lib/auth";
 import { PageHeader, Select, TextField, FormError, Loading, Pagination } from "../../components/ui";
 import { useToast } from "../../components/Toast";
 
-const NEW = { name: "", email: "", role: "STAFF", department: "", password: "" };
+const NEW = { name: "", email: "", role: "ADMIN", department: "", password: "" };
 
 function CreateForm({ onCreated }) {
   const [form, setForm] = useState(NEW);
@@ -40,10 +40,6 @@ function CreateForm({ onCreated }) {
       </div>
       <TextField label="Full name" required value={form.name} onChange={set("name")} error={errors.name} />
       <TextField label="Email" type="email" required value={form.email} onChange={set("email")} error={errors.email} />
-      <Select label="Role" required value={form.role} onChange={set("role")}>
-        <option value="STAFF">Faculty / staff</option>
-        <option value="ADMIN">Grievance cell (admin)</option>
-      </Select>
       <TextField label="Department" value={form.department} onChange={set("department")} error={errors.department} />
       <TextField
         className="sm:col-span-2"
@@ -68,8 +64,7 @@ function CreateForm({ onCreated }) {
 // A role change is chosen, then saved: one slip on the select must not grant grievance-cell access.
 const ROLE_EFFECT = {
   ADMIN: "They will see every complaint, every person and the reports, and can change roles.",
-  STAFF: "They will see only complaints assigned to them.",
-  STUDENT: "They will lose staff access and see only their own complaints.",
+  STUDENT: "They will lose grievance cell access and see only their own complaints.",
 };
 function RoleCell({ u, onSave }) {
   const [role, setRole] = useState(u.role);
@@ -81,6 +76,11 @@ function RoleCell({ u, onSave }) {
         Role of {u.name}
       </label>
       <select id={`role-${u.id}`} className="input min-h-9 py-1.5 text-sm" value={role} onChange={(e) => setRole(e.target.value)}>
+        {u.role === "STAFF" && (
+          <option value="STAFF" disabled>
+            {ROLE_LABEL_ANY.STAFF}
+          </option>
+        )}
         {Object.entries(ROLE_LABEL).map(([k, l]) => (
           <option key={k} value={k}>
             {l}
@@ -134,16 +134,16 @@ export default function AdminUsers() {
 
   return (
     <>
-      <PageHeader eyebrow="Grievance cell" title="People" lead="Students register themselves. Faculty, staff and grievance cell accounts are created here.">
+      <PageHeader eyebrow="Grievance cell" title="People" lead="Students register themselves. Grievance cell accounts are created here.">
         <button type="button" className="btn btn-primary" aria-expanded={showCreate} onClick={() => setShowCreate((s) => !s)}>
-          {showCreate ? "Close" : "Add staff account"}
+          {showCreate ? "Close" : "Add grievance cell account"}
         </button>
       </PageHeader>
 
       {showCreate && (
         <section className="surface drop-in mb-14 p-6 md:p-10" aria-labelledby="create-h">
           <h2 id="create-h" className="mb-6 text-3xl">
-            New staff account
+            New grievance cell account
           </h2>
           <CreateForm
             onCreated={(u) => {
@@ -202,7 +202,7 @@ export default function AdminUsers() {
                     </td>
                     <td>
                       {u.id === me.id ? (
-                        ROLE_LABEL[u.role]
+                        ROLE_LABEL_ANY[u.role]
                       ) : (
                         <RoleCell key={`${u.id}-${u.role}`} u={u} onSave={(role) => patch(u, { role }, `${u.name} is now ${ROLE_LABEL[role]}`)} />
                       )}

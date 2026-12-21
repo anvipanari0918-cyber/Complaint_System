@@ -17,13 +17,13 @@ Students currently have to inform teachers or college staff verbally about their
 + Let students register complaints online by category, with optional attachments and an option to stay anonymous.
 + Give every complaint a unique ID and a visible status history.
 + Notify students by email and in the app whenever the status of their complaint changes.
-+ Route each complaint to the responsible staff member and escalate it automatically if it is not resolved within a set time.
++ Route each complaint to the responsible member of the grievance cell and escalate it automatically if it is not resolved within a set time.
 + Collect student feedback on how each complaint was resolved.
 + Give the administration a dashboard and reports on complaint volume, categories and resolution time.
 
 == Scope of the Project
 
-*In scope:* a responsive web application for three roles (student, staff and admin) covering complaint submission, assignment, status tracking, notifications, escalation, feedback and reporting for a single college.
+*In scope:* a responsive web application for two roles (student and the grievance cell, or admin) covering complaint submission, assignment, status tracking, notifications, escalation, feedback and reporting for a single college.
 
 *Out of scope for this version:* a native mobile app, automatic complaint classification with machine learning, and integration with university-level or government grievance portals. These are listed as future scope in Chapter 8.
 

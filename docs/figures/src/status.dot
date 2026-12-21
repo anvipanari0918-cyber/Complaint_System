@@ -16,7 +16,7 @@ digraph status {
 
   start -> submitted [label="student submits"];
   submitted -> review [label="assigned"];
-  review -> progress [label="staff starts"];
+  review -> progress [label="grievance cell starts"];
   review -> rejected [label="invalid\n(remark)"];
   progress -> resolved [label="fixed\n(remark)"];
   {submitted review progress} -> escalated [label="deadline passed\n(system)", style=dashed, color="#d93025", fontcolor="#d93025"];

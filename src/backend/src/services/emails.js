@@ -1,5 +1,5 @@
 // Email wording. Messages about a complaint name it by code and title only, never the
-// student, so they are safe for staff on anonymous complaints (BR-5).
+// student, so they are safe for the grievance cell on anonymous complaints (BR-5).
 const config = require("../config");
 
 const escape = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);

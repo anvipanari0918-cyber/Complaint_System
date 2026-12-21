@@ -72,7 +72,7 @@ function DashboardPreview() {
             <StatusTrack status="IN_PROGRESS" />
           </div>
           <div className="mt-6 rounded-[var(--radius-ui)] bg-ice/60 px-4 py-3.5">
-            <p className="eyebrow text-[0.65rem]">Latest update · Estate office</p>
+            <p className="eyebrow text-[0.65rem]">Latest update · Grievance cell</p>
             <p className="mt-1 font-display text-[1.15rem] italic leading-snug">“Technician booked for tomorrow, 10 am. The spare lamp is in stock.”</p>
           </div>
         </div>
@@ -104,8 +104,8 @@ function DashboardPreview() {
 // Two clear entry points for visitors who are not logged in.
 function PortalChoice() {
   const doors = [
-    { to: "/student", eyebrow: "For students", title: "Student portal", text: "Raise a complaint, get a tracking ID and follow it to resolution.", action: "Open student portal" },
-    { to: "/staff", eyebrow: "For faculty and staff", title: "Staff portal", text: "See the complaints assigned to you, update them and reply to students.", action: "Open staff portal" },
+    { to: "/student", eyebrow: "For students", title: "Student Login", text: "Raise a complaint, get a tracking ID and follow it to resolution.", action: "Open student login" },
+    { to: "/admin", eyebrow: "For the grievance cell", title: "Admin Login", text: "See every complaint, resolve it and keep students informed.", action: "Open admin login" },
   ];
   return (
     <section id="portals" aria-labelledby="portals-h" className="relative z-10 mx-auto max-w-6xl px-5 pb-16 md:px-8 md:pb-20">
@@ -160,14 +160,14 @@ function Icon({ name }) {
 }
 
 const TRUST = [
-  { title: "Confidential", text: "Raise sensitive issues anonymously. Staff never see your name, roll number or email." },
+  { title: "Confidential", text: "Raise sensitive issues anonymously. The grievance cell never sees your name, roll number or email." },
   { title: "Accountable", text: "Each complaint has a named owner and a deadline: 2, 5 or 7 days by priority." },
   { title: "Transparent", text: "Every status change is recorded with a remark you can read, from first report to fix." },
 ];
 
 const STEPS = [
   { n: "01", title: "Raise it in two minutes", text: "Choose a category, describe what happened, add up to three photos or documents. You get a tracking ID at once." },
-  { n: "02", title: "It reaches the right desk", text: "Hostel issues go to the warden, exam issues to the exam cell. Nobody has to forward your message by hand." },
+  { n: "02", title: "It reaches the right person", text: "Each category has a member of the grievance cell responsible for it. Nobody has to forward your message by hand." },
   { n: "03", title: "Follow every step", text: "See who is handling it, what they have done and when it is due. You are notified at every change." },
   { n: "04", title: "Close the loop", text: "Rate the fix, or reopen within seven days if the problem comes back. Overdue complaints rise to the grievance cell." },
 ];
@@ -194,7 +194,7 @@ export default function Landing() {
               </h1>
               <p className="page-in mt-8 max-w-xl text-lg leading-relaxed text-navy-soft md:text-xl" style={{ animationDelay: "80ms" }}>
                 Raise a complaint in under two minutes, get a tracking ID, and follow it from <span className="font-medium text-navy">Submitted</span> to{" "}
-                <span className="font-medium text-navy">Resolved</span>, knowing exactly who is handling it and by when. Built for students, faculty and staff.
+                <span className="font-medium text-navy">Resolved</span>, knowing exactly who is handling it and by when. Built for students and the college's grievance cell.
               </p>
               <div className="page-in mt-10 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "140ms" }}>
                 <Link to={cta} className="btn btn-primary px-7 py-3.5 text-base">
@@ -216,7 +216,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Two front doors: student portal and staff portal */}
+        {/* Two front doors: Student Login and Admin Login */}
         {!user && <PortalChoice />}
 
         {/* Trust bar */}
@@ -293,7 +293,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Students and staff: two unequal columns. */}
+        {/* Students and the grievance cell: two unequal columns. */}
         <section className="mx-auto grid max-w-6xl gap-8 px-5 py-24 md:px-8 md:py-32 lg:grid-cols-12">
           <Reveal className="surface card-lift p-8 md:p-10 lg:col-span-7">
             <p className="eyebrow">For students</p>
@@ -313,10 +313,10 @@ export default function Landing() {
           </Reveal>
           <Reveal delay={120} className="card-lift rounded-[var(--radius-card)] bg-mist/45 p-8 md:p-10 lg:col-span-5">
             <ConversationSketch className="mb-8 w-48" />
-            <p className="eyebrow text-navy">For faculty and staff</p>
+            <p className="eyebrow text-navy">For the grievance cell</p>
             <h2 className="mt-4 text-5xl md:text-[3.4rem]">A queue, not an inbox.</h2>
             <p className="mt-5">
-              Complaints arrive already sorted by category and deadline. Update the status, reply to the student, keep internal notes private, or forward a case to the grievance cell.
+              Complaints arrive already sorted by category and deadline. Update the status, reply to the student, keep internal notes private, and share the work among the members of the cell.
             </p>
           </Reveal>
         </section>
@@ -332,7 +332,7 @@ export default function Landing() {
                 </p>
               </blockquote>
               <div className="flex flex-col justify-end gap-6 md:col-span-4 md:col-start-9">
-                <p>Anonymous complaints stay linked to your account only so that you can track them. No staff page, notification or report shows who raised them.</p>
+                <p>Anonymous complaints stay linked to your account only so that you can track them. No grievance cell page, notification or report shows who raised them.</p>
                 <Link to={cta} className="btn self-start bg-navy text-paper hover:-translate-y-px hover:bg-navy-deep">
                   Raise a complaint
                 </Link>
@@ -346,18 +346,18 @@ export default function Landing() {
         <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 md:grid-cols-12 md:px-8">
           <div className="md:col-span-6">
             <BrandLockup />
-            <p className="mt-5 max-w-sm text-sm text-ice/75">An online complaint and grievance tracking system for students, faculty and staff.</p>
+            <p className="mt-5 max-w-sm text-sm text-ice/75">An online complaint and grievance tracking system for students and the college's grievance cell.</p>
           </div>
           <nav aria-label="Footer" className="text-sm md:col-span-3 md:col-start-10">
             <ul className="space-y-2.5">
               <li>
                 <Link to="/student" className="link">
-                  Student portal
+                  Student Login
                 </Link>
               </li>
               <li>
-                <Link to="/staff" className="link">
-                  Staff portal
+                <Link to="/admin" className="link">
+                  Admin Login
                 </Link>
               </li>
               <li>

@@ -1,4 +1,4 @@
-// Daily deadline reminder (FR-29): tells the assigned staff member about complaints due
+// Daily deadline reminder (FR-29): tells the assigned grievance cell member about complaints due
 // within the next 24 hours. At most one reminder per complaint and person in 24 hours,
 // so running the job twice on a day sends nothing new.
 const prisma = require("../db");

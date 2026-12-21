@@ -1,22 +1,22 @@
 // Creating, listing and viewing complaints (FR-6 to FR-12, FR-17, FR-21, BR-1, BR-3, BR-4, BR-5, NFR-5).
 const { api, prisma, resetDb, makeUser, makeCategory, bearer, fileComplaint } = require("./helpers");
 
-let student, other, staff, admin, cat;
+let student, other, member, admin, cat;
 beforeEach(async () => {
   await resetDb();
-  [student, other, staff, admin] = await Promise.all([makeUser("STUDENT"), makeUser("STUDENT"), makeUser("STAFF"), makeUser("ADMIN")]);
-  cat = await makeCategory({ staffId: staff.id });
+  [student, other, member, admin] = await Promise.all([makeUser("STUDENT"), makeUser("STUDENT"), makeUser("ADMIN"), makeUser("ADMIN")]);
+  cat = await makeCategory({ staffId: member.id });
 });
 afterAll(() => prisma.$disconnect());
 
 const DAY = 24 * 60 * 60 * 1000;
 
 describe("POST /complaints", () => {
-  test("returns a code, logs history and auto-assigns to the category's staff (FR-9, FR-21, BR-1)", async () => {
+  test("returns a code, logs history and auto-assigns to the category's grievance cell member (FR-9, FR-21, BR-1)", async () => {
     const c = await fileComplaint(student, cat.id);
     expect(c.code).toMatch(new RegExp(`^CV-${new Date().getFullYear()}-\\d{6}$`));
     expect(c.status).toBe("UNDER_REVIEW");
-    expect(c.assignedTo).toEqual({ id: staff.id, name: staff.name });
+    expect(c.assignedTo).toEqual({ id: member.id, name: member.name });
     expect(c.timeline.map((t) => [t.from, t.to])).toEqual([
       [null, "SUBMITTED"],
       ["SUBMITTED", "UNDER_REVIEW"],
@@ -24,7 +24,7 @@ describe("POST /complaints", () => {
     expect(c.timeline[1].by.role).toBe("SYSTEM");
   });
 
-  test("stays SUBMITTED when the category has no staff mapped", async () => {
+  test("stays SUBMITTED when the category has no grievance cell member mapped", async () => {
     const manual = await makeCategory();
     const c = await fileComplaint(student, manual.id);
     expect(c.status).toBe("SUBMITTED");
@@ -80,7 +80,7 @@ describe("POST /complaints", () => {
   });
 
   test("only students can file complaints", async () => {
-    const res = await api().post("/api/v1/complaints").set(bearer(staff)).send({ categoryId: cat.id, title: "Broken bench", description: "A bench in the corridor is broken and unsafe." });
+    const res = await api().post("/api/v1/complaints").set(bearer(member)).send({ categoryId: cat.id, title: "Broken bench", description: "A bench in the corridor is broken and unsafe." });
     expect(res.status).toBe(403);
   });
 
@@ -94,19 +94,18 @@ describe("POST /complaints", () => {
 });
 
 describe("GET /complaints (FR-11, FR-17, FR-25)", () => {
-  test("each role sees only its own scope", async () => {
-    const staff2 = await makeUser("STAFF");
-    const cat2 = await makeCategory({ staffId: staff2.id });
+  test("students see their own; every grievance cell member sees all and can list their own queue (FR-11, FR-17)", async () => {
+    const member2 = await makeUser("ADMIN");
+    const cat2 = await makeCategory({ staffId: member2.id });
     await fileComplaint(student, cat.id);
     await fileComplaint(other, cat2.id);
 
     const mine = await api().get("/api/v1/complaints").set(bearer(student));
     expect(mine.body.total).toBe(1);
-    const assigned = await api().get("/api/v1/complaints").set(bearer(staff2));
-    expect(assigned.body.total).toBe(1);
-    expect(assigned.body.items[0].category.id).toBe(cat2.id);
-    const all = await api().get("/api/v1/complaints").set(bearer(admin));
-    expect(all.body.total).toBe(2);
+    for (const u of [member, member2, admin]) expect((await api().get("/api/v1/complaints").set(bearer(u))).body.total).toBe(2);
+    const queue = await api().get(`/api/v1/complaints?assignedTo=${member2.id}`).set(bearer(member2));
+    expect(queue.body.total).toBe(1);
+    expect(queue.body.items[0].category.id).toBe(cat2.id);
   });
 
   test("filters by status, priority and search text, and paginates", async () => {
@@ -127,33 +126,30 @@ describe("GET /complaints (FR-11, FR-17, FR-25)", () => {
     const c = await fileComplaint(student, cat.id);
     await fileComplaint(student, cat.id);
     await prisma.complaint.update({ where: { code: c.code }, data: { dueAt: new Date(Date.now() - DAY) } });
-    const res = await api().get("/api/v1/complaints?overdue=true").set(bearer(staff));
+    const res = await api().get("/api/v1/complaints?overdue=true").set(bearer(member));
     expect(res.body.items.map((i) => i.code)).toEqual([c.code]);
     expect(res.body.items[0].isOverdue).toBe(true);
   });
 });
 
 describe("GET /complaints/:code (FR-12, NFR-5)", () => {
-  test("owner, assigned staff and admin can view; others get 404", async () => {
+  test("the owner and any grievance cell member can view; other students get 404", async () => {
     const c = await fileComplaint(student, cat.id);
-    const outsider = await makeUser("STAFF");
-    for (const u of [student, staff, admin]) {
+    for (const u of [student, member, admin]) {
       expect((await api().get(`/api/v1/complaints/${c.code}`).set(bearer(u))).status).toBe(200);
     }
-    for (const u of [other, outsider]) {
-      const res = await api().get(`/api/v1/complaints/${c.code}`).set(bearer(u));
-      expect(res.status).toBe(404); // not 403: do not reveal that the complaint exists
-    }
+    const res = await api().get(`/api/v1/complaints/${c.code}`).set(bearer(other));
+    expect(res.status).toBe(404); // not 403: do not reveal that the complaint exists
     expect((await api().get("/api/v1/complaints/CV-2000-999999").set(bearer(admin))).status).toBe(404);
   });
 });
 
 describe("Anonymous complaints (FR-8, BR-5)", () => {
-  test("staff and admin never see who filed it; the student does", async () => {
+  test("the grievance cell never sees who filed it; the student does", async () => {
     const c = await fileComplaint(student, cat.id, { isAnonymous: true });
     await api().post(`/api/v1/complaints/${c.code}/comments`).set(bearer(student)).send({ body: "Any update on this?" });
 
-    for (const u of [staff, admin]) {
+    for (const u of [member, admin]) {
       const res = await api().get(`/api/v1/complaints/${c.code}`).set(bearer(u));
       const text = JSON.stringify(res.body);
       expect(res.body.complaint.student.name).toBe("Anonymous student");

@@ -23,7 +23,7 @@ async function authenticate(req, _res, next) {
     throw unauthorized("Session expired or invalid; please log in again");
   }
   const user = await prisma.user.findUnique({ where: { id: Number(payload.sub) } });
-  if (!user || !user.isActive) throw unauthorized("Account not found or deactivated");
+  if (!user || !user.isActive || user.role === "STAFF") throw unauthorized("Account not found or deactivated"); // staff role removed 2026-12-21
   // A password change raises tokenVersion, so sessions signed before it are refused (NFR-4).
   if ((payload.ver ?? 0) !== user.tokenVersion) throw unauthorized("Session expired or invalid; please log in again");
   req.user = user;

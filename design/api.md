@@ -1,7 +1,9 @@
 # CampusVoice: REST API design (Phase 3, report §4.8)
 
 Base URL: `/api/v1` · JSON in and out · Auth: `Authorization: Bearer <JWT>` (24 h, NFR-4)
-Roles: **S** = student, **T** = staff, **A** = admin. "own" = only the caller's records (NFR-5).
+Roles: **S** = student, **A** = admin (grievance cell). "own" = only the caller's records (NFR-5).
+There is no staff role (removed 2026-12-21): the grievance cell receives and resolves every complaint. Old staff
+accounts cannot log in (403 on login, 401 on any request). The forward endpoint (FR-20) and `/stats/me` (FR-33) were removed.
 Complaints are addressed by their public code (`CV-2027-000123`), never by database id.
 
 ## Health
@@ -20,50 +22,48 @@ Complaints are addressed by their public code (`CV-2027-000123`), never by datab
 | POST | `/auth/login` | public | Returns JWT and user profile; 403 `EMAIL_NOT_VERIFIED` before confirmation | FR-3 |
 | POST | `/auth/forgot-password` | public | Email a reset link (valid 60 min); always 202 with the same message | FR-4 |
 | POST | `/auth/reset-password` | public | Set new password with token (one use; also confirms the email) | FR-4 |
-| GET | `/me` | S T A | Current profile | FR-5 |
-| PATCH | `/me` | S T A | Update name, phone, department | FR-5 |
-| PATCH | `/me/password` | S T A | Change password; returns a new token and signs out other sessions | FR-5, NFR-4 |
+| GET | `/me` | S A | Current profile | FR-5 |
+| PATCH | `/me` | S A | Update name, phone, department | FR-5 |
+| PATCH | `/me/password` | S A | Change password; returns a new token and signs out other sessions | FR-5, NFR-4 |
 
 ## Complaints
 
 | Method | Path | Roles | Purpose | Req. |
 | --- | --- | --- | --- | --- |
 | POST | `/complaints` | S | Create (multipart: fields + up to 3 files) → returns code | FR-6–FR-10, BR-1 |
-| GET | `/complaints` | S (own), T (assigned), A (all) | List; filters `status, category, priority, from, to, q, assignedTo`; paginated | FR-11, FR-17, FR-25 |
-| GET | `/complaints/:code` | S (own), T (assigned), A | Detail with timeline; student identity hidden for T if anonymous | FR-12, BR-5 |
-| PATCH | `/complaints/:code/status` | T (assigned), A | `{status, remark}`; validates BR-2, BR-6; logs history; notifies | FR-18, FR-26 |
-| PATCH | `/complaints/:code/assign` | A | `{staffId}` reassign | FR-22 |
+| GET | `/complaints` | S (own), A (all) | List; filters `status, category, priority, from, to, q, assignedTo` (`assignedTo=<own id>` is a member's queue); paginated | FR-11, FR-17, FR-25 |
+| GET | `/complaints/:code` | S (own), A | Detail with timeline; student identity hidden for A if anonymous | FR-12, BR-5 |
+| PATCH | `/complaints/:code/status` | A | `{status, remark}`; validates BR-2, BR-6; logs history; notifies | FR-18, FR-26 |
+| PATCH | `/complaints/:code/assign` | A | `{staffId}`: assign or reassign to a grievance cell member (active admin) | FR-22 |
 | PATCH | `/complaints/:code/priority` | S (own, raise to HIGH with reason), A | Change priority; recomputes due date | FR-10 |
-| POST | `/complaints/:code/forward` | T (assigned) | Send to admin with a note | FR-20 |
-| POST | `/complaints/:code/mark-sensitive` | T (assigned) A | Mark as ragging/harassment with a note: sensitive category, High priority, new deadline, to the grievance cell | FR-34, BR-4 |
+| POST | `/complaints/:code/mark-sensitive` | A | Mark as ragging/harassment with a note: sensitive category, High priority, new deadline, to the grievance cell | FR-34, BR-4 |
 | POST | `/complaints/:code/reopen` | S (own) | Within 7 days of resolution | FR-15, BR-7 |
 | POST | `/complaints/:code/withdraw` | S (own) | Only while not resolved | FR-16 |
-| GET | `/complaints/:code/comments` | S (own), T, A | Students never receive internal notes | FR-13, FR-19 |
-| POST | `/complaints/:code/comments` | S (own), T, A | `{body, isInternal}` (isInternal for T/A only) | FR-13, FR-19 |
+| GET | `/complaints/:code/comments` | S (own), A | Students never receive internal notes | FR-13, FR-19 |
+| POST | `/complaints/:code/comments` | S (own), A | `{body, isInternal}` (isInternal for A only) | FR-13, FR-19 |
 | POST | `/complaints/:code/feedback` | S (own) | `{rating 1–5, comment}`; after Resolved; may be changed until the complaint is closed (BR-7) | FR-14 |
-| GET | `/attachments/:id` | owner, T (assigned), A | Download through the API (files not public) | FR-7, NFR-6 |
+| GET | `/attachments/:id` | owner, A | Download through the API (files not public) | FR-7, NFR-6 |
 
 ## Notifications
 
 | Method | Path | Roles | Purpose | Req. |
 | --- | --- | --- | --- | --- |
-| GET | `/notifications` | S T A | Own notifications, newest first; `?unread=true` | FR-26, FR-27 |
-| PATCH | `/notifications/:id/read` | S T A | Mark one read | FR-26 |
-| PATCH | `/notifications/read-all` | S T A | Mark all read | FR-26 |
+| GET | `/notifications` | S A | Own notifications, newest first; `?unread=true` | FR-26, FR-27 |
+| PATCH | `/notifications/:id/read` | S A | Mark one read | FR-26 |
+| PATCH | `/notifications/read-all` | S A | Mark all read | FR-26 |
 
 ## Administration and reports
 
 | Method | Path | Roles | Purpose | Req. |
 | --- | --- | --- | --- | --- |
-| GET / POST | `/users` | A | List (filter by role) / create staff or admin | FR-2, FR-23 |
+| GET / POST | `/users` | A | List (filter by role) / create a grievance cell (admin) account | FR-2, FR-23 |
 | PATCH | `/users/:id` | A | Edit, deactivate, change role | FR-23 |
 | GET / POST | `/categories` | A (GET: all roles) | List / create categories | FR-23 |
-| PATCH | `/categories/:id` | A | Edit, set default priority, map to staff, deactivate | FR-21, FR-23 |
+| PATCH | `/categories/:id` | A | Edit, set default priority, map to a grievance cell member (`staffId`), deactivate | FR-21, FR-23 |
 | GET / PUT | `/sla-rules` | A | Read / set resolution days per priority: `{HIGH, MEDIUM, LOW}`, whole days 1–60, HIGH ≤ MEDIUM ≤ LOW; applies to new complaints | FR-24, BR-3 |
 | GET | `/reports/summary` | A | Totals by status and category, avg. resolution time, avg. rating; `from, to, category` | FR-30, FR-31 |
 | GET | `/reports/export.csv` | A | Complaint list as CSV (UTF-8 with BOM; anonymous students hidden; formula cells neutralised); same filters | FR-32, BR-5 |
 | GET | `/reports/export.pdf` | A | Summary report as PDF; same filters | FR-32 |
-| GET | `/stats/me` | T A | Own counts: open, overdue, resolved this month, avg. rating | FR-33 |
 
 ## Scheduled jobs (no endpoint)
 
