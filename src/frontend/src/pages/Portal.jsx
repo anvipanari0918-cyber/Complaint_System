@@ -1,12 +1,14 @@
-// Separate front doors for students (/student) and staff (/staff). Each explains its side and
-// has its own login; after login the account goes to its own dashboard, whichever door was used.
+// Separate login pages for students (/student), staff (/staff) and the grievance cell (/admin).
+// Each explains its side and accepts only its own role (see LoginForm); /login links to them.
 import { Link } from "react-router";
 import AuthLayout from "./AuthLayout";
 import LoginForm from "../components/LoginForm";
 
 const PORTALS = {
   student: {
-    eyebrow: "Student portal",
+    eyebrow: "Student Login",
+    roles: ["STUDENT"],
+    emailLabel: "College email",
     title: "Raise and track your complaints.",
     lead: "Log in to raise a new complaint or see where an earlier one stands.",
     side: "Say it once, in writing, and follow it to the end.",
@@ -26,10 +28,12 @@ const PORTALS = {
         .
       </p>
     ),
-    other: { to: "/staff", text: "Faculty or staff? Go to the staff portal" },
+    other: { to: "/login", text: "Not a student? Choose another login" },
   },
   staff: {
-    eyebrow: "Staff portal",
+    eyebrow: "Staff Login",
+    roles: ["STAFF"],
+    emailLabel: "Staff email",
     title: "Complaints sent to you.",
     lead: "Log in to see the complaints assigned to you, most urgent first.",
     side: "Every complaint has an owner and a deadline.",
@@ -41,7 +45,24 @@ const PORTALS = {
       "Overdue complaints are escalated to the grievance cell.",
     ],
     footer: <p className="text-center text-sm text-navy-soft">Faculty and staff accounts are created by the grievance cell. Ask them if you do not have one.</p>,
-    other: { to: "/student", text: "Student? Go to the student portal" },
+    other: { to: "/login", text: "Not staff? Choose another login" },
+  },
+  admin: {
+    eyebrow: "Admin Login",
+    roles: ["ADMIN"],
+    emailLabel: "Admin email",
+    title: "Grievance cell.",
+    lead: "Log in to oversee every complaint, the people who handle them and the reports.",
+    side: "Every complaint is seen through to the end.",
+    stepsTitle: "What you can do here",
+    steps: [
+      "See open, overdue and escalated complaints at a glance.",
+      "Assign complaints and take over escalated ones.",
+      "Add staff accounts and set categories and deadlines.",
+      "Read reports and download them as CSV or PDF.",
+    ],
+    footer: <p className="text-center text-sm text-navy-soft">Admin accounts are created by an existing admin. There is no sign-up here.</p>,
+    other: { to: "/login", text: "Not an admin? Choose another login" },
   },
 };
 
@@ -76,7 +97,7 @@ export default function Portal({ kind }) {
         </>
       }
     >
-      <LoginForm emailLabel={kind === "staff" ? "Staff email" : "College email"} footer={p.footer} />
+      <LoginForm emailLabel={p.emailLabel} footer={p.footer} allowedRoles={p.roles} />
     </AuthLayout>
   );
 }

@@ -8,7 +8,7 @@
 | 2. Requirements & analysis | 10 / 12 |
 | 3. System design | 8 / 9 |
 | 4. Setup & backend core | 12 / 12 |
-| 5. Frontend & user modules | 14 / 14 |
+| 5. Frontend & user modules | 15 / 15 |
 | 6. Advanced features | 12 / 12 |
 | 7. Testing & deployment | 10 / 13 |
 | 8. Report & presentation | 20 / 23 |
@@ -87,6 +87,7 @@ matching report chapter in `docs/chapters/`.
 - [x] End-to-end flow working (Milestone M5): 29 Playwright tests pass (2026-12-11)
 - [x] Update report Chapter 5 (implementation: frontend) with screenshots
 - [x] Separate student portal (`/student`) and staff portal (`/staff`), each with its own page and login, linked from the home page; 5 new browser tests, all 55 pass (FR-3, report §5.3, §6.3)
+- [x] Login page redesign: two equal buttons, Student Login and Admin Login (plus a Staff Login link), each opening its own login page (`/student`, `/admin`, `/staff`) that accepts only its own role; a visitor returns to the page that asked them to log in; 61/61 browser tests pass (FR-3, report §5.3, §6.3, Appendix A)
 
 ## Phase 6: Advanced features (2027-02-22 → 2027-03-07)
 

@@ -25,8 +25,16 @@ export function AuthProvider({ children }) {
       .finally(() => setReady(true));
   }, [logout]);
 
-  const login = useCallback(async (email, password) => {
+  // allowedRoles: a login page for one role. Another account is not signed in at all; the
+  // error says which role it has, so the page can point to the right login.
+  const login = useCallback(async (email, password, allowedRoles) => {
     const d = await api("/auth/login", { method: "POST", body: { email, password } });
+    if (allowedRoles && !allowedRoles.includes(d.user.role)) {
+      const err = new Error("This account cannot log in here.");
+      err.code = "WRONG_ROLE";
+      err.role = d.user.role;
+      throw err;
+    }
     setToken(d.token);
     setUser(d.user);
     return d.user;

@@ -64,7 +64,7 @@ test("the hostel warden finds it in the queue and resolves it", async ({ page })
 });
 
 test("the student is notified and sees the resolution on the timeline", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/student");
   await page.getByLabel("College email").fill("asha.e2e@college.edu");
   await page.getByLabel("Password").fill("Secret123");
   await page.getByRole("button", { name: "Log in" }).click();
@@ -161,7 +161,7 @@ test("a student cannot open someone else's complaint", async ({ page }) => {
 });
 
 test("the student rates the resolution, and the rating reaches staff and reports (FR-14)", async ({ page, browser }) => {
-  await page.goto("/login");
+  await page.goto("/student");
   await page.getByLabel("College email").fill("asha.e2e@college.edu");
   await page.getByLabel("Password").fill("Secret123");
   await page.getByRole("button", { name: "Log in" }).click();
@@ -226,7 +226,7 @@ test("the admin changes the deadlines for new complaints (FR-24)", async ({ page
 });
 
 test("a student who forgot the password resets it from the emailed link (FR-4)", async ({ page }) => {
-  await page.goto("/login");
+  await page.goto("/student");
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   // Wait for the new page: the login page has a field with the same label.
   await expect(page.getByRole("heading", { level: 1, name: "Forgot your password?" })).toBeVisible();
@@ -242,6 +242,8 @@ test("a student who forgot the password resets it from the emailed link (FR-4)",
   await expect(page.getByRole("heading", { name: "Password changed." })).toBeVisible();
 
   await page.getByRole("link", { name: "Log in" }).click();
+  await page.getByRole("link", { name: "Student Login" }).click();
+  await expect(page.getByRole("heading", { name: "Raise and track your complaints." })).toBeVisible();
   await page.getByLabel("College email").fill("asha.e2e@college.edu");
   await page.getByLabel("Password").fill("Fresh2027");
   await page.getByRole("button", { name: "Log in" }).click();

@@ -75,7 +75,7 @@ test("TC-10: changing the password signs out the account's other sessions (NFR-4
   await expect(other.getByRole("heading", { name: "Your queue", exact: true })).toBeVisible();
 
   // Log in through the form (not loginAs, which would put the old token back on every page load).
-  await page.goto("/login");
+  await page.goto("/staff");
   await page.getByLabel(/email/i).fill(USERS.warden);
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: /log in/i }).click();
