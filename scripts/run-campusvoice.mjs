@@ -4,10 +4,10 @@
 // Steps, each with a clear message if something is missing:
 //   1. Node.js 22 or newer
 //   2. Settings file src/backend/.env (made from .env.example the first time; you fill in 3 values)
-//   3. Packages: installed the first time, and again only when package-lock.json changes
-//   4. MySQL reachable
-//   5. Database tables (first time), categories, deadlines and the first admin
-//   6. Ports 4000 and 5173 free
+//   3. Ports 4000 and 5173 free (so a second start never disturbs a running copy)
+//   4. Packages: installed the first time, and again only when package-lock.json changes
+//   5. MySQL reachable
+//   6. Database tables (first time), categories, deadlines and the first admin
 //   7. Start the API and the website, open http://localhost:5173
 // It never deletes data, never prints secret values and never adds sample users or complaints.
 import { spawn, spawnSync } from "node:child_process";
@@ -29,7 +29,7 @@ const PLACEHOLDER = "FILL_IN";
 const say = (msg = "") => console.log(msg);
 function fail(lines) {
   console.error("\n  ---------------------------------------------------------------");
-  for (const l of [].concat(lines).filter((x) => x !== "")) console.error(`  ${l}`);
+  for (const l of [].concat(lines).filter((x) => x != null)) console.error(`  ${l}`);
   console.error("  ---------------------------------------------------------------\n");
   process.exit(1);
 }
@@ -115,7 +115,22 @@ try {
 }
 say(`[2/7] Settings file ${envShown}: OK`);
 
-// 3. Packages: install the first time, and again only when package-lock.json has changed.
+// 3. Ports: checked before packages and database, so a second start never disturbs a running copy.
+const apiPort = Number(env.PORT || 4000);
+for (const [port, what] of [
+  [apiPort, "the API"],
+  [WEB_PORT, "the website"],
+]) {
+  if (!(await portFree(port)) || (await canConnect("127.0.0.1", port)) || (await canConnect("::1", port)))
+    fail([
+      `Port ${port} (${what}) is already in use.`,
+      "CampusVoice is probably already running in another window: use that one, or close it first.",
+      isWin ? `To see what uses it: netstat -ano | findstr :${port}` : `To see what uses it: lsof -i :${port}`,
+    ]);
+}
+say(`[3/7] Ports ${apiPort} and ${WEB_PORT}: free`);
+
+// 4. Packages: install the first time, and again only when package-lock.json has changed.
 for (const [dir, label] of [
   [backend, "API"],
   [frontend, "website"],
@@ -130,9 +145,9 @@ for (const [dir, label] of [
     writeFileSync(stamp, hash);
   }
 }
-say("[3/7] Packages: OK");
+say("[4/7] Packages: OK");
 
-// 4. MySQL reachable
+// 5. MySQL reachable
 const dbHost = dbUrl.hostname || "localhost";
 const dbPort = Number(dbUrl.port || 3306);
 if (!(await canConnect(dbHost, dbPort)))
@@ -140,12 +155,12 @@ if (!(await canConnect(dbHost, dbPort)))
     `MySQL is not answering at ${dbHost}:${dbPort}.`,
     "Is MySQL 8 installed and running?",
     isWin ? "  Check: open 'Services' from the Start menu and look for MySQL80; click Start." : "  Check: start the MySQL service.",
-    isWin ? "  Not listed? Open 'MySQL Installer', click Reconfigure next to MySQL Server and finish it." : "",
+    isWin ? "  Not listed? Open 'MySQL Installer', click Reconfigure next to MySQL Server and finish it." : null,
     "Download: https://dev.mysql.com/downloads/installer/",
   ]);
-say(`[4/7] MySQL at ${dbHost}:${dbPort}: OK`);
+say(`[5/7] MySQL at ${dbHost}:${dbPort}: OK`);
 
-// 5. Database tables (only new changes are applied), then categories, deadlines and the first admin.
+// 6. Database tables (only new changes are applied), then categories, deadlines and the first admin.
 say("\nPreparing the database...");
 const migrate = run("npx", ["prisma", "migrate", "deploy"], backend);
 if (!migrate.ok) {
@@ -162,41 +177,41 @@ if (!setup.ok) {
   if (/ADMIN_PASSWORD/.test(setup.out)) fail([`ADMIN_PASSWORD in ${envShown} is too weak (8+ characters, a letter and a number). Change it and run this again.`]);
   fail("Setting up categories and the admin failed (see the messages above).");
 }
-say("[5/7] Database: OK");
-
-// 6. Ports
-const apiPort = Number(env.PORT || 4000);
-for (const [port, what] of [
-  [apiPort, "the API"],
-  [WEB_PORT, "the website"],
-]) {
-  if (!(await portFree(port)) || (await canConnect("127.0.0.1", port)) || (await canConnect("::1", port)))
-    fail([
-      `Port ${port} (${what}) is already in use.`,
-      "CampusVoice is probably already running in another window: use that one, or close it first.",
-      isWin ? `To see what uses it: netstat -ano | findstr :${port}` : `To see what uses it: lsof -i :${port}`,
-    ]);
-}
-say(`[6/7] Ports ${apiPort} and ${WEB_PORT}: free`);
+say("[6/7] Database: OK");
 
 // 7. Start
 say("[7/7] Starting CampusVoice. Keep this window open; press Ctrl+C to stop.\n");
-const procs = [
-  spawn("npm", ["run", "dev"], { cwd: backend, stdio: "inherit", shell: isWin }),
-  spawn("npm", ["run", "dev", "--", "--port", String(WEB_PORT), "--strictPort"], { cwd: frontend, stdio: "inherit", shell: isWin }),
-];
+// Each part runs in its own process group (Windows: its own process tree), so stopping the
+// launcher stops the API and the website with everything they started.
+const start = (dir, args) => spawn("npm", args, { cwd: dir, stdio: "inherit", shell: isWin, detached: !isWin });
+const procs = [start(backend, ["run", "dev"]), start(frontend, ["run", "dev", "--", "--port", String(WEB_PORT), "--strictPort"])];
+function killTree(p) {
+  if (!p.pid || p.exitCode !== null) return;
+  if (isWin) spawnSync("taskkill", ["/pid", String(p.pid), "/T", "/F"], { stdio: "ignore" });
+  else {
+    try {
+      process.kill(-p.pid, "SIGTERM");
+    } catch {
+      // already gone
+    }
+  }
+}
 let stopping = false;
 const stop = () => {
+  if (stopping) return;
   stopping = true;
-  for (const p of procs) if (!p.killed) p.kill();
+  say("\nStopping CampusVoice...");
+  procs.forEach(killTree);
   process.exit(0);
 };
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
+process.on("SIGHUP", stop); // window closed
 for (const p of procs)
   p.on("exit", (code) => {
     if (!stopping && code) {
-      for (const q of procs) if (!q.killed) q.kill();
+      stopping = true;
+      procs.forEach(killTree);
       fail("CampusVoice stopped because of an error (see the messages above).");
     }
   });
