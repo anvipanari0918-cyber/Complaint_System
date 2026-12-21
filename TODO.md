@@ -7,11 +7,11 @@
 | 1. Ideation & literature review | 9 / 10 |
 | 2. Requirements & analysis | 10 / 12 |
 | 3. System design | 8 / 9 |
-| 4. Setup & backend core | 11 / 12 |
-| 5. Frontend & user modules | 13 / 13 |
+| 4. Setup & backend core | 12 / 12 |
+| 5. Frontend & user modules | 14 / 14 |
 | 6. Advanced features | 12 / 12 |
 | 7. Testing & deployment | 10 / 13 |
-| 8. Report & presentation | 9 / 12 |
+| 8. Report & presentation | 20 / 23 |
 
 How to use: tick a box when the task is done, update the counts above, and update the
 matching report chapter in `docs/chapters/`.
@@ -143,3 +143,4 @@ matching report chapter in `docs/chapters/`.
 - [x] Five improvement plans applied (`plans/`): phone overflow in the landing hero fixed, admin forms and phone menu drop in, action sections fade in, shared duration tokens; 44/44 browser tests pass (2026-12-19)
 - [x] Design critique fixes (impeccable + Emil Kowalski review, score 25/40, 2026-12-19): students see that their complaint is anonymous; ragging question on the form and staff/admin move to the grievance cell (FR-34, BR-4 lock); error summary on a failed submit; staff queue fits laptop screens; role changes and hiding a category need confirmation; reject needs confirmation; reply/internal-note switch; progress track built from real history with escalation as a handover flag. Backend 127/127, browser 46/46
 - [x] Laptop launcher: `run_campusvoice.bat` / `run_campusvoice.sh` with a "How to run on Windows" section in `README.md`; settings file from `.env.example` with FILL_IN values, MySQL, port and package-change checks; tested on Linux on a clean copy (2026-12-21). Not yet tried on Windows
+- [x] Launcher fixes after a second clean-copy test (2026-12-21): ports checked before packages and database (a second start had restarted the running API), Ctrl+C now stops the API and website with their child processes, `.gitattributes` keeps CRLF in `.bat` files
