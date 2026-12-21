@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { AuthProvider, RequireAuth, useAuth, HOME_BY_ROLE } from "./lib/auth";
 import { ToastProvider } from "./components/Toast";
 import AppShell from "./components/AppShell";
@@ -26,10 +26,15 @@ function Home() {
   return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
 }
 
-// Logged-in users who open the login page go straight to their dashboard.
+// Logged-in users who open a login page go straight to their dashboard, or, right after logging
+// in, to the page that sent them to log in (state.from, an in-app path).
 function GuestOnly({ children }) {
   const { user, ready } = useAuth();
-  if (ready && user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
+  const { state } = useLocation();
+  if (ready && user) {
+    const from = typeof state?.from === "string" && state.from.startsWith("/app") ? state.from : null;
+    return <Navigate to={from || HOME_BY_ROLE[user.role]} replace />;
+  }
   return children;
 }
 
@@ -44,6 +49,7 @@ export default function App() {
             <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
             <Route path="/student" element={<GuestOnly><Portal kind="student" /></GuestOnly>} />
             <Route path="/staff" element={<GuestOnly><Portal kind="staff" /></GuestOnly>} />
+            <Route path="/admin" element={<GuestOnly><Portal kind="admin" /></GuestOnly>} />
             <Route path="/forgot-password" element={<GuestOnly><ForgotPassword /></GuestOnly>} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />

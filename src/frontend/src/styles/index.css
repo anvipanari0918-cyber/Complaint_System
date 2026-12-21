@@ -213,6 +213,72 @@
     transform: translateY(0) scale(0.97);
     box-shadow: 0 1px 0 rgb(23 43 70 / 0.08), 0 4px 10px -6px rgb(247 156 92 / 0.9);
   }
+  /* Login chooser (/login): two equal role buttons. Student is tangerine, Admin navy, so they
+     are told apart at a glance; same size, padding and motion keep them balanced. */
+  .role-choice {
+    display: flex;
+    flex-direction: column;
+    min-height: 8.5rem;
+    padding: 1.25rem 1.4rem 1.2rem;
+    border-radius: var(--radius-card);
+    border: 1px solid transparent;
+    text-align: left;
+    box-shadow: var(--shadow-soft);
+    transition:
+      transform var(--dur-press) var(--ease-out-soft),
+      box-shadow var(--dur-lift) var(--ease-out-soft),
+      background-color var(--dur-colour) ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 40rem) {
+    .role-choice {
+      min-height: 11rem;
+      padding: 1.4rem 1.5rem 1.3rem;
+    }
+  }
+  .role-choice-student {
+    background: var(--color-tangerine);
+    color: var(--color-navy);
+  }
+  .role-choice-admin {
+    background: var(--color-navy);
+    color: var(--color-paper);
+  }
+  .role-choice-text {
+    margin-top: 0.35rem;
+    line-height: 1.45;
+  }
+  .role-choice-student .role-choice-text {
+    color: var(--color-navy);
+  }
+  .role-choice-admin .role-choice-text {
+    color: var(--color-ice);
+  }
+  .role-choice:active {
+    transform: scale(0.97);
+  }
+  .role-choice:focus-visible .btn-arrow {
+    transform: translateX(4px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .role-choice:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lift);
+    }
+    .role-choice:active {
+      transform: translateY(0) scale(0.97);
+    }
+    .role-choice-student:hover {
+      background: var(--color-tangerine-deep);
+    }
+    .role-choice-admin:hover {
+      background: var(--color-navy-deep);
+    }
+    .role-choice:hover .btn-arrow {
+      transform: translateX(4px);
+    }
+  }
+
   /* Arrow inside a button moves forward on hover. */
   .btn-arrow {
     display: inline-block;
@@ -648,6 +714,10 @@ details[open] > .details-in {
   .btn:hover,
   .btn:active,
   .btn .btn-arrow,
+  .role-choice,
+  .role-choice:hover,
+  .role-choice:active,
+  .role-choice .btn-arrow,
   .card-lift:hover,
   .toast,
   .toast.is-leaving {

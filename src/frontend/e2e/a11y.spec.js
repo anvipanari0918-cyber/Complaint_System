@@ -7,6 +7,7 @@ const PAGES = [
   ["Login", null, "/login"],
   ["Student portal", null, "/student"],
   ["Staff portal", null, "/staff"],
+  ["Admin login", null, "/admin"],
   ["Register", null, "/register"],
   ["Student overview", USERS.student, "/app/student"],
   ["New complaint", USERS.student, "/app/complaints/new"],
