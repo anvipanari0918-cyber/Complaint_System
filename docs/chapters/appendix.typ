@@ -5,7 +5,7 @@ This manual explains how each kind of user works with CampusVoice. The screens i
 
 *For students*
 
-+ *Create an account.* On the home page (@fig:screen-landing) choose *Get started*, fill in your name, college email, roll number, department and a password, and choose *Create account*. Open the confirmation email and click its link; you can log in only after confirming.
++ *Create an account.* On the home page (@fig:screen-landing) choose *Student portal*, then *Create a student account*, fill in your name, college email, roll number, department and a password, and choose *Create account*. Open the confirmation email and click its link; you can log in only after confirming.
 + *Raise a complaint.* After logging in, choose *Raise a complaint* (@fig:screen-new). Pick a category, write a short title and a description, add the location if it helps, and attach up to three files (JPG, PNG or PDF). Tick *Raise anonymously* if you do not want staff to see your name. Choose *Submit complaint*. The page shows your tracking ID, for example `CV-2026-000123`; keep it.
 + *Follow your complaint.* Your overview (@fig:screen-student) lists your complaints with their status. Open one to see its progress bar and timeline (@fig:screen-detail-student). You also get a notification (bell icon) and an email at every status change.
 + *Reply, withdraw or reopen.* On the complaint page you can send a message to the staff member, choose *Withdraw complaint* if it is no longer needed, or choose *Reopen complaint* within 7 days of resolution if the problem is not fixed.
@@ -13,7 +13,7 @@ This manual explains how each kind of user works with CampusVoice. The screens i
 
 *For staff*
 
-+ *Log in* with the account the grievance cell created for you. Your queue (@fig:screen-staff) shows the open complaints assigned to you, with overdue and due-today complaints in a "Needs attention today" card, and your figures for the month.
++ *Log in* on the *Staff portal* (from the home page, or at `/staff`) with the account the grievance cell created for you. Your queue (@fig:screen-staff) shows the open complaints assigned to you, with overdue and due-today complaints in a "Needs attention today" card, and your figures for the month.
 + *Work on a complaint.* Open it (@fig:screen-detail-staff), read the description and attachments, and choose *Update status*. Moving it to *Resolved* or *Rejected* needs a remark that explains the outcome to the student.
 + *Talk to the student or add a note.* Use *Reply or note*: a reply is shown to the student, an internal note only to staff and the grievance cell.
 + *Forward* a complaint that belongs to someone else, or *Change priority* if it is more or less urgent than it looks. You get a reminder the day before a deadline; a complaint not resolved by its deadline is escalated to the grievance cell.

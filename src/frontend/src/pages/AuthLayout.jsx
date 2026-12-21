@@ -2,7 +2,7 @@
 import { Link } from "react-router";
 import { BrandLockup, Mark } from "../components/Brand";
 
-export default function AuthLayout({ title, lead, side, children }) {
+export default function AuthLayout({ eyebrow, title, lead, side, children, after }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="on-navy bg-navy text-paper">
@@ -24,9 +24,11 @@ export default function AuthLayout({ title, lead, side, children }) {
           </div>
         </aside>
         <section className="page-in lg:col-span-6 lg:col-start-7">
+          {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
           <h1 className="text-5xl md:text-6xl">{title}</h1>
           {lead && <p className="mt-4 text-lg text-navy-soft">{lead}</p>}
           <div className="surface mt-10 p-6 md:p-10">{children}</div>
+          {after}
         </section>
       </main>
     </div>

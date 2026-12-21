@@ -5,6 +5,7 @@ import AppShell from "./components/AppShell";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Portal from "./pages/Portal";
 import NotFound from "./pages/NotFound";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
@@ -41,6 +42,8 @@ export default function App() {
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
+            <Route path="/student" element={<GuestOnly><Portal kind="student" /></GuestOnly>} />
+            <Route path="/staff" element={<GuestOnly><Portal kind="staff" /></GuestOnly>} />
             <Route path="/forgot-password" element={<GuestOnly><ForgotPassword /></GuestOnly>} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/verify-email" element={<VerifyEmail />} />

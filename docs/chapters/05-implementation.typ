@@ -176,7 +176,8 @@ Since the design critique of 2026-12-19, the progress track marks a step as done
 
 The application has a public part and a signed-in part. The signed-in part has a navigation bar that changes with the role, a notification panel and an account menu; on phones, the navigation folds into a menu button.
 
-- *Landing page* (@fig:screen-landing, @fig:screen-landing-mobile): a navy navigation bar with three links, Log in and Get started; a split hero with the headline "Every voice on campus deserves an answer", a short explanation, one main tangerine button (Raise a complaint) and a preview of the student dashboard; three cards for confidentiality, accountability and transparency; how the process works; the meaning of each status on a navy band; and the privacy commitment for sensitive complaints on a tangerine panel.
+- *Landing page* (@fig:screen-landing, @fig:screen-landing-mobile): a navy navigation bar with three links, Log in and Get started; a split hero with the headline "Every voice on campus deserves an answer", a short explanation, one main tangerine button (Raise a complaint) and a preview of the student dashboard; two cards, *Student portal* and *Staff portal*, shown to visitors who are not logged in; three cards for confidentiality, accountability and transparency; how the process works; the meaning of each status on a navy band; and the privacy commitment for sensitive complaints on a tangerine panel.
+- *Student and staff portals* (@fig:screen-portal-student, @fig:screen-portal-staff; FR-3): two separate front doors, `/student` and `/staff`. The student portal explains how to raise and track a complaint and links to registration; the staff portal explains how assigned complaints are handled and that staff accounts come from the grievance cell. Each has its own login form, and each links to the other. After login every account goes to the dashboard of its own role, decided by the server from the account, not by the portal used, so a staff member who logs in on the student portal still reaches the staff queue. The general login page stays for links in emails.
 - *Login and registration*: students register with their college email and roll number and confirm the address through an emailed link; staff accounts are created by the grievance cell. Pages for a forgotten password, a new password and email confirmation complete this part.
 - *Student overview* (@fig:screen-student): a greeting, the number of open complaints, the latest complaint with its progress and last remark, recent notifications and the full list.
 - *New complaint* (@fig:screen-new): category, title, description, location and up to three attachments, checked in the browser for type and size before upload; options to raise it anonymously or mark it urgent with a reason. A sensitive category shows a note that it goes straight to the grievance cell. After submission, the tracking ID is shown in large type, with a button to copy it.
@@ -188,11 +189,15 @@ The application has a public part and a signed-in part. The signed-in part has a
 - *Reports* (@fig:screen-reports): the grievance cell's charts and downloads, described in §5.5.
 - *Profile*: name, department, phone and password.
 
-The screenshots in this section were taken during development with demonstration data (marked "[DEMO]"), which has since been removed from the system; they are not real complaints.
+The screenshots in this section were taken during development with demonstration data (marked "[DEMO]"), which has since been removed from the system; they are not real complaints. The two portal pages (2026-12-21) contain no complaint data.
 
 #figure(image("../figures/screens/landing.png", width: 100%), caption: [Landing page (desktop)]) <fig:screen-landing>
 
 #figure(image("../figures/screens/landing-mobile.png", width: 42%), caption: [Landing page on a phone]) <fig:screen-landing-mobile>
+
+#figure(image("../figures/screens/portal-student.png", width: 100%), caption: [Student portal: login and what students can do]) <fig:screen-portal-student>
+
+#figure(image("../figures/screens/portal-staff.png", width: 100%), caption: [Staff portal: login and what staff can do]) <fig:screen-portal-staff>
 
 #figure(image("../figures/screens/student-dashboard.png", width: 100%), caption: [Student overview]) <fig:screen-student>
 

@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-19 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
+**Last updated:** 2026-12-21 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
 
 | Phase | Done / Total |
 | --- | --- |
@@ -8,7 +8,7 @@
 | 2. Requirements & analysis | 10 / 12 |
 | 3. System design | 8 / 9 |
 | 4. Setup & backend core | 11 / 12 |
-| 5. Frontend & user modules | 12 / 12 |
+| 5. Frontend & user modules | 13 / 13 |
 | 6. Advanced features | 12 / 12 |
 | 7. Testing & deployment | 10 / 13 |
 | 8. Report & presentation | 9 / 12 |
@@ -86,6 +86,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Responsive layout for mobile browsers; accessibility checks (axe-core) pass on all 13 pages
 - [x] End-to-end flow working (Milestone M5): 29 Playwright tests pass (2026-12-11)
 - [x] Update report Chapter 5 (implementation: frontend) with screenshots
+- [x] Separate student portal (`/student`) and staff portal (`/staff`), each with its own page and login, linked from the home page; 5 new browser tests, all 55 pass (FR-3, report §5.3, §6.3)
 
 ## Phase 6: Advanced features (2027-02-22 → 2027-03-07)
 

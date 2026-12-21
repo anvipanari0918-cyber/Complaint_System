@@ -101,6 +101,36 @@ function DashboardPreview() {
   );
 }
 
+// Two clear entry points for visitors who are not logged in.
+function PortalChoice() {
+  const doors = [
+    { to: "/student", eyebrow: "For students", title: "Student portal", text: "Raise a complaint, get a tracking ID and follow it to resolution.", action: "Open student portal" },
+    { to: "/staff", eyebrow: "For faculty and staff", title: "Staff portal", text: "See the complaints assigned to you, update them and reply to students.", action: "Open staff portal" },
+  ];
+  return (
+    <section id="portals" aria-labelledby="portals-h" className="relative z-10 mx-auto max-w-6xl px-5 pb-16 md:px-8 md:pb-20">
+      <h2 id="portals-h" className="text-4xl md:text-5xl">
+        Who are you?
+      </h2>
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {doors.map((d) => (
+          <Link key={d.to} to={d.to} className="surface card-lift group flex flex-col p-7 md:p-9">
+            <span className="eyebrow">{d.eyebrow}</span>
+            <span className="mt-3 font-display text-3xl md:text-[2.4rem]">{d.title}</span>
+            <span className="mt-3 text-navy-soft">{d.text}</span>
+            <span className="mt-6 inline-flex items-center gap-2 font-semibold">
+              {d.action}
+              <span className="btn-arrow" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // Minimal line icons for the commitment cards (decorative; the title carries the meaning).
 function Icon({ name }) {
   const common = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
@@ -174,7 +204,7 @@ export default function Landing() {
                   </span>
                 </Link>
                 {!user && (
-                  <Link to="/login" className="link text-[0.95rem] font-medium">
+                  <Link to="/student" className="link text-[0.95rem] font-medium">
                     Track an existing complaint
                   </Link>
                 )}
@@ -185,6 +215,9 @@ export default function Landing() {
             </div>
           </div>
         </section>
+
+        {/* Two front doors: student portal and staff portal */}
+        {!user && <PortalChoice />}
 
         {/* Trust bar */}
         <section aria-label="Our commitments" className="relative z-10 mx-auto max-w-6xl px-5 md:px-8">
@@ -318,8 +351,13 @@ export default function Landing() {
           <nav aria-label="Footer" className="text-sm md:col-span-3 md:col-start-10">
             <ul className="space-y-2.5">
               <li>
-                <Link to="/login" className="link">
-                  Log in
+                <Link to="/student" className="link">
+                  Student portal
+                </Link>
+              </li>
+              <li>
+                <Link to="/staff" className="link">
+                  Staff portal
                 </Link>
               </li>
               <li>

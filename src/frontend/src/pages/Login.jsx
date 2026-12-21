@@ -1,64 +1,29 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link } from "react-router";
 import AuthLayout from "./AuthLayout";
-import { TextField, FormError } from "../components/ui";
-import { useAuth, HOME_BY_ROLE } from "../lib/auth";
-import CheckEmail from "./CheckEmail";
+import LoginForm from "../components/LoginForm";
 
 export default function Login() {
-  const { login } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const user = await login(form.email, form.password);
-      navigate(location.state?.from || HOME_BY_ROLE[user.role], { replace: true });
-    } catch (err) {
-      setError(err);
-      setBusy(false);
-    }
-  };
-
   return (
     <AuthLayout title="Welcome back." lead="Log in to raise a complaint or see where yours stands." side="A complaint that is written down can be followed up.">
-      {error?.code === "EMAIL_NOT_VERIFIED" ? (
-        <div className="space-y-8">
-          <CheckEmail email={form.email.trim().toLowerCase()} intro="Your email is not confirmed yet." />
-          <button type="button" className="link text-sm" onClick={() => setError(null)}>
-            Back to log in
-          </button>
-        </div>
-      ) : (
-      <form onSubmit={submit} className="space-y-6" noValidate>
-        <FormError error={error} />
-        <TextField label="College email" type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <div>
-          <TextField label="Password" type="password" autoComplete="current-password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          <p className="mt-2 text-right text-sm">
-            <Link to="/forgot-password" className="link">
-              Forgot your password?
+      <LoginForm
+        footer={
+          <p className="text-center text-sm text-navy-soft">
+            New here?{" "}
+            <Link to="/register" className="link font-semibold">
+              Create a student account
             </Link>
+            . Faculty and staff accounts are created by the grievance cell. You can also use the{" "}
+            <Link to="/student" className="link">
+              student portal
+            </Link>{" "}
+            or the{" "}
+            <Link to="/staff" className="link">
+              staff portal
+            </Link>
+            .
           </p>
-        </div>
-        <button className="btn btn-primary w-full" disabled={busy || !form.email || !form.password}>
-          {busy ? "Logging in…" : "Log in"}
-        </button>
-        <p className="text-center text-sm text-navy-soft">
-          New here?{" "}
-          <Link to="/register" className="link font-semibold">
-            Create a student account
-          </Link>
-          . Faculty and staff accounts are created by the grievance cell.
-        </p>
-      </form>
-      )}
+        }
+      />
     </AuthLayout>
   );
 }

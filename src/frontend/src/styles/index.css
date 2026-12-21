@@ -218,11 +218,13 @@
     display: inline-block;
     transition: transform var(--dur-lift) var(--ease-out-soft);
   }
-  .btn:focus-visible .btn-arrow {
+  .btn:focus-visible .btn-arrow,
+  a.card-lift:focus-visible .btn-arrow {
     transform: translateX(4px);
   }
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover .btn-arrow {
+    .btn:hover .btn-arrow,
+    a.card-lift:hover .btn-arrow {
       transform: translateX(4px);
     }
   }

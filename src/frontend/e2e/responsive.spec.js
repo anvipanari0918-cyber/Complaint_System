@@ -10,6 +10,8 @@ async function expectNoSidewaysScroll(page) {
 for (const [label, who, path] of [
   ["landing", null, "/"],
   ["login", null, "/login"],
+  ["student portal", null, "/student"],
+  ["staff portal", null, "/staff"],
   ["student overview", USERS.student, "/app/student"],
   ["new complaint", USERS.student, "/app/complaints/new"],
   ["staff queue", USERS.warden, "/app/staff"],
