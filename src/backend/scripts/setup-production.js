@@ -31,7 +31,7 @@ async function main() {
     admin = await prisma.user.create({
       data: { name, email: email.trim().toLowerCase(), role: "ADMIN", department: "Grievance Cell", passwordHash: await bcrypt.hash(pw, BCRYPT_ROUNDS), emailVerifiedAt: new Date() },
     });
-    console.log(`Admin created: ${admin.email}. Log in and add staff under Users.`);
+    console.log(`Admin created: ${admin.email}. Log in with Admin Login and add staff under People.`);
   }
   if (sendToAdmin.length) await prisma.category.updateMany({ where: { id: { in: sendToAdmin } }, data: { staffId: admin.id } });
 }

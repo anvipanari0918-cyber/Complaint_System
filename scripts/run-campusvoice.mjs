@@ -222,7 +222,7 @@ for (let i = 0; i < 60; i++) {
   try {
     await fetch(appUrl);
     await new Promise((r) => setTimeout(r, 2000)); // give the API a moment too
-    say(`\n  CampusVoice is running: ${appUrl}  (log in with your ADMIN_EMAIL)\n`);
+    say(`\n  CampusVoice is running: ${appUrl}  (choose Log in, then Admin Login)\n`);
     const [cmd, args] = isWin ? ["cmd", ["/c", "start", "", appUrl]] : process.platform === "darwin" ? ["open", [appUrl]] : ["xdg-open", [appUrl]];
     spawn(cmd, args, { stdio: "ignore", detached: true }).on("error", () => {});
     break;
