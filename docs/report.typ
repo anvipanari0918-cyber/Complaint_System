@@ -48,13 +48,13 @@ We also thank our classmates, and the students and staff who took part in testin
 // ---------------- Abstract ----------------
 #heading(numbering: none)[Abstract]
 
-In most colleges, students report complaints about academics, hostels, infrastructure or harassment verbally to teachers or staff. Such complaints are not recorded, so they are hard to follow up, and students cannot see whether anything is being done. This project presents *CampusVoice*, a web-based complaint and grievance tracking system. Students submit complaints online by category, optionally with attachments or anonymously, and each complaint gets a unique ID. Staff update its status, and students are notified at every change. Complaints not resolved in time are escalated automatically, and students rate the resolution once a complaint is closed. An admin dashboard shows complaints by category, status and resolution time.
+In most colleges, students report complaints about academics, hostels, infrastructure or harassment verbally to teachers or staff. Such complaints are not recorded, so they are hard to follow up, and students cannot see whether anything is being done. This project presents *CampusVoice*, a web-based complaint and grievance tracking system. Students submit complaints online by category, optionally with attachments or anonymously, and each complaint gets a unique ID. The college's grievance cell updates its status, and students are notified at every change. Complaints not resolved in time are escalated automatically, and students rate the resolution once a complaint is closed. An admin dashboard shows complaints by category, status and resolution time.
 
 A review of 21 papers published between 2019 and 2025 found that existing college complaint systems rarely combine notifications, escalation, anonymity and feedback; CampusVoice is designed to fill that gap.
 
 The system is built as a single-page web application with React, a REST API with Node.js and Express, and a MySQL database, and it is packaged with Docker for deployment. It meets the AICTE 2019 and UGC 2023 requirement of an online grievance portal. All 127 automated API tests and 46 browser tests pass, the pages meet WCAG 2.1 AA accessibility checks, and with 200 users at once the median response time was 55 ms for reading and 247 ms for submitting, with every page loading in under 3 seconds on a slow mobile connection.
 
-#todo[After user acceptance testing: add the System Usability Scale score and one sentence on what students and staff said.]
+#todo[After user acceptance testing: add the System Usability Scale score and one sentence on what students and the grievance cell said.]
 
 *Keywords:* complaint management system, grievance redressal, student complaints, web application, status tracking, e-governance in education
 

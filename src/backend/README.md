@@ -29,8 +29,8 @@ Implementation notes: report Chapter 5.
    npm run dev                 # http://localhost:4000/api/v1/health
    ```
 
-The database starts empty: there are no sample accounts or complaints. Log in as the admin, add staff
-accounts and assign them to categories (People, Categories); students create their own accounts on the
+The database starts empty: there are no sample accounts or complaints. Log in as the admin (Admin Login), add accounts
+for the other grievance cell members and choose who handles each category (People, Categories); students create their own accounts on the
 Register page. Everything in the database is then real data entered by real users.
 
 ## Email

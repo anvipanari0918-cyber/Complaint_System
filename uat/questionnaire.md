@@ -1,6 +1,6 @@
 # CampusVoice: questionnaire after the tasks
 
-Participant code (S1, T1, A1 …): ________  Role: Student / Staff / Admin  Device: Phone / Laptop
+Participant code (S1, G1 …): ________  Role: Student / Grievance cell  Device: Phone / Laptop
 
 ## Part A: System Usability Scale
 
@@ -33,5 +33,5 @@ One row per participant. Task columns hold `pass`, `fail` or are empty if the pe
 Times are in seconds.
 
 ```
-code,role,device,s1,s2,s2_seconds,s3,s4,s5,s6,t1,t2,t3,t4,a1,a2,a3,a4,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,liked,confusing,missing
+code,role,device,s1,s2,s2_seconds,s3,s4,s5,s6,g1,g2,g3,g4,g5,g6,g7,g8,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10,liked,confusing,missing
 ```

@@ -114,11 +114,10 @@ function StatusForm({ c, role, onDone }) {
 }
 
 function AssignForm({ c, onDone }) {
-  const { data } = useApi("/users?role=STAFF&active=true&pageSize=100");
   const { data: admins } = useApi("/users?role=ADMIN&active=true&pageSize=100");
   const [staffId, setStaffId] = useState("");
   const { busy, error, run } = useAction(onDone);
-  const people = [...(data?.items || []), ...(admins?.items || [])];
+  const people = admins?.items || []; // grievance cell members (FR-22)
   return (
     <form
       className="space-y-5"
@@ -313,7 +312,7 @@ function Feedback({ c, role, onDone }) {
             action.run(() => api(`/complaints/${c.code}/feedback`, { method: "POST", body: { rating, comment: comment.trim() || undefined } }), "Thank you for your rating");
           }}
         >
-          <p className="text-navy-soft">Your rating helps the grievance cell see which problems are handled well. Staff see it, together with your comment.</p>
+          <p className="text-navy-soft">Your rating helps the grievance cell see which problems are handled well. The grievance cell sees it, together with your comment.</p>
           <FormError error={action.error} />
           <RatingInput value={rating} onChange={setRating} />
           <TextArea label="Anything to add?" rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
@@ -343,9 +342,9 @@ function Feedback({ c, role, onDone }) {
   );
 }
 
-function StaffActions({ c, role, onDone }) {
-  const forward = useAction((res, msg) => onDone(null, msg, "forwarded"));
-  const sensitive = useAction((res, msg) => (role === "STAFF" ? onDone(null, msg, "sensitive") : onDone(res, msg)));
+// The grievance cell's actions on a complaint (FR-18, FR-19, FR-22, FR-34).
+function AdminActions({ c, role, onDone }) {
+  const sensitive = useAction((res, msg) => onDone(res, msg));
   const open = OPEN_STATUSES.includes(c.status);
   return (
     <section className="surface p-6 md:p-7" aria-labelledby="actions-h">
@@ -370,7 +369,7 @@ function StaffActions({ c, role, onDone }) {
           {open && !c.category.isSensitive && (
             <ActionBlock title="This is ragging or harassment">
               <p className="hint mb-4">
-                Use this when the complaint describes ragging, harassment or bullying but was filed under another category. It moves to the grievance cell at High priority with a new deadline, and the student is told.{role === "STAFF" ? " It leaves your queue." : ""}
+                Use this when the complaint describes ragging, harassment or bullying but was filed under another category. It moves to the grievance cell at High priority with a new deadline, and the student is told.
               </p>
               <ReasonForm
                 label="What makes it ragging or harassment?"
@@ -380,21 +379,6 @@ function StaffActions({ c, role, onDone }) {
                 busy={sensitive.busy}
                 error={sensitive.error}
                 onSubmit={(note) => sensitive.run(() => api(`/complaints/${c.code}/mark-sensitive`, { method: "POST", body: { note } }), "Moved to the grievance cell as ragging or harassment")}
-              />
-            </ActionBlock>
-          )}
-          {role === "STAFF" && open && (
-            <ActionBlock title="Forward to the grievance cell">
-              <p className="hint mb-4">Use this when the complaint is outside your area. It leaves your queue.</p>
-              <ReasonForm
-                label="Note for the grievance cell"
-                required
-                minLength={5}
-                button="Forward"
-                danger
-                busy={forward.busy}
-                error={forward.error}
-                onSubmit={(note) => forward.run(() => api(`/complaints/${c.code}/forward`, { method: "POST", body: { note } }), "Forwarded to the grievance cell")}
               />
             </ActionBlock>
           )}
@@ -440,7 +424,7 @@ function Conversation({ c, role, onAdded }) {
             <li key={m.id} className={`py-6 ${m.isInternal ? "-mx-4 border-l-2 border-dashed border-navy/50 bg-paper/70 px-4" : ""}`}>
               <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
                 <span className="font-semibold">{m.author.name}</span>
-                <span className="text-navy-soft">{m.author.role === "STUDENT" ? "Student" : m.author.role === "ADMIN" ? "Grievance cell" : "Staff"}</span>
+                <span className="text-navy-soft">{m.author.role === "STUDENT" ? "Student" : m.author.role === "ADMIN" ? "Grievance cell" : "Former staff"}</span>
                 <time className="text-navy-soft" dateTime={m.createdAt} title={fmtDateTime(m.createdAt)}>
                   {relative(m.createdAt)}
                 </time>
@@ -478,7 +462,7 @@ function Conversation({ c, role, onAdded }) {
               maxLength={2000}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              hint={role === "STUDENT" ? undefined : internal ? "Only staff and the grievance cell can see this. The student never sees it." : "The student sees this reply and gets a notification."}
+              hint={role === "STUDENT" ? undefined : internal ? "Only the grievance cell can see this. The student never sees it." : "The student sees this reply and gets a notification."}
             />
           </div>
           <div className="flex justify-end">
@@ -506,30 +490,20 @@ export default function ComplaintDetail() {
   const { user } = useAuth();
   const toast = useToast();
   const { data, error, loading, setData, reload } = useApi(`/complaints/${code}`);
-  const [gone, setGone] = useState(false);
 
-  if (gone)
-    return (
-      <EmptyState title={gone === "sensitive" ? "Moved to the grievance cell" : "Forwarded"} action={<Link to="/app/staff" className="btn btn-primary">Back to your queue</Link>}>
-        {gone === "sensitive"
-          ? "The grievance cell now handles it as a ragging or harassment complaint, at High priority. It has left your queue."
-          : "The complaint is now with the grievance cell and has left your queue."}
-      </EmptyState>
-    );
   if (loading && !data) return <Loading />;
   if (error)
     return error.status === 404 ? (
       <EmptyState title="Complaint not found" action={<Link to="/app/complaints" className="btn btn-secondary">Back to complaints</Link>}>
-        Check the tracking ID. You can only open complaints you raised or that are assigned to you.
+        Check the tracking ID. Students can open only the complaints they raised.
       </EmptyState>
     ) : (
       <FormError error={error} />
     );
 
   const c = data.complaint;
-  const onDone = (res, message, left) => {
-    if (left) setGone(left);
-    else if (res?.complaint) setData(res);
+  const onDone = (res, message) => {
+    if (res?.complaint) setData(res);
     else reload();
     if (message) toast(message);
   };
@@ -611,7 +585,7 @@ export default function ComplaintDetail() {
               {c.isAnonymous && user.role === "STUDENT" ? (
                 <>
                   You, anonymously
-                  <span className="block text-navy-soft">Staff and the grievance cell see “Anonymous student”, never your name, roll number or email.</span>
+                  <span className="block text-navy-soft">The grievance cell sees “Anonymous student”, never your name, roll number or email.</span>
                 </>
               ) : (
                 c.student?.name
@@ -626,7 +600,7 @@ export default function ComplaintDetail() {
             </Detail>
             {c.reopenCount > 0 && <Detail label="Reopened">{c.reopenCount}×</Detail>}
           </dl>
-          {user.role === "STUDENT" ? <StudentActions c={c} onDone={onDone} /> : <StaffActions c={c} role={user.role} onDone={onDone} />}
+          {user.role === "STUDENT" ? <StudentActions c={c} onDone={onDone} /> : <AdminActions c={c} role={user.role} onDone={onDone} />}
         </aside>
       </div>
     </article>

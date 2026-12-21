@@ -19,7 +19,7 @@ Run the app locally (`src/backend`: `npm run dev`; `src/frontend`: `npm run dev`
 Complaints are made verbally, so they are not recorded, students cannot see progress, and nobody is accountable. CampusVoice records every complaint with an ID, an owner and a deadline, and shows its history to the student (Ch 1).
 
 **Who are the users?**
-Students (raise and track), staff such as wardens and coordinators (resolve the complaints of their categories), and the grievance cell as admin (assignment, escalations, settings, reports).
+Students (raise and track) and the grievance cell as admin (resolves every complaint, plus assignment among its members, escalations, settings and reports). A separate staff role for wardens and coordinators existed until 2026-12-21 and was removed at the team's request: the grievance cell contacts them outside the system, so every complaint has one accountable owner inside it.
 
 **How did you gather requirements without a survey?**
 From the literature review (21 papers, 2019–2025) and the AICTE 2019 and UGC 2023 grievance regulations, which we checked against the Gazette of India copies (§3.1, `docs/sources/`). They are validated by the guide's review and by user acceptance testing (§6.5). We chose not to invent survey data.
@@ -53,7 +53,7 @@ Submitted, Under Review, In Progress, Resolved, Rejected, Escalated, Withdrawn. 
 Each complaint gets a deadline by priority: High 2 days, Medium 5, Low 7 (BR-3). A daily job at 06:00 escalates open complaints past their deadline to the grievance cell and notifies them. The update is conditional, so running the job twice escalates nothing twice.
 
 **How is anonymity protected if the complaint is linked to the student?**
-The link is kept so the student can track it, but every response passes through `services/serialize.js`, which removes the name, email and roll number for staff, and the same rule applies to notifications, emails, CSV and PDF (BR-5). Tests check each of these.
+The link is kept so the student can track it, but every response passes through `services/serialize.js`, which removes the name, email and roll number for the grievance cell, and the same rule applies to notifications, emails, CSV and PDF (BR-5). Tests check each of these.
 
 **Why does the API answer 404 instead of 403 for someone else's complaint?**
 So nobody can tell that a complaint with that code exists (NFR-5).

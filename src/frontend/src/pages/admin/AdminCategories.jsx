@@ -138,11 +138,10 @@ function Deadlines() {
 export default function AdminCategories() {
   const toast = useToast();
   const { data, error, reload } = useApi("/categories");
-  const staff = useApi("/users?role=STAFF&active=true&pageSize=100");
   const admins = useApi("/users?role=ADMIN&active=true&pageSize=100");
   const [adding, setAdding] = useState(false);
   const [hiding, setHiding] = useState(null);
-  const people = [...(staff.data?.items || []), ...(admins.data?.items || [])];
+  const people = admins.data?.items || []; // grievance cell members (FR-21, FR-23)
 
   const save = async (c, body, message) => {
     try {

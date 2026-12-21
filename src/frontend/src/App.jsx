@@ -15,7 +15,6 @@ import ComplaintList from "./pages/ComplaintList";
 import ComplaintDetail from "./pages/ComplaintDetail";
 import StudentDashboard from "./pages/student/StudentDashboard";
 import NewComplaint from "./pages/student/NewComplaint";
-import StaffDashboard from "./pages/staff/StaffDashboard";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminCategories from "./pages/admin/AdminCategories";
@@ -48,7 +47,6 @@ export default function App() {
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />
             <Route path="/register" element={<GuestOnly><Register /></GuestOnly>} />
             <Route path="/student" element={<GuestOnly><Portal kind="student" /></GuestOnly>} />
-            <Route path="/staff" element={<GuestOnly><Portal kind="staff" /></GuestOnly>} />
             <Route path="/admin" element={<GuestOnly><Portal kind="admin" /></GuestOnly>} />
             <Route path="/forgot-password" element={<GuestOnly><ForgotPassword /></GuestOnly>} />
             <Route path="/reset-password" element={<ResetPassword />} />
@@ -63,7 +61,6 @@ export default function App() {
             >
               <Route index element={<Home />} />
               <Route path="student" element={<RequireAuth roles={["STUDENT"]}><StudentDashboard /></RequireAuth>} />
-              <Route path="staff" element={<RequireAuth roles={["STAFF"]}><StaffDashboard /></RequireAuth>} />
               <Route path="admin" element={<RequireAuth roles={["ADMIN"]}><AdminDashboard /></RequireAuth>} />
               <Route path="admin/users" element={<RequireAuth roles={["ADMIN"]}><AdminUsers /></RequireAuth>} />
               <Route path="admin/categories" element={<RequireAuth roles={["ADMIN"]}><AdminCategories /></RequireAuth>} />

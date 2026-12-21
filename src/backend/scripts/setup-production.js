@@ -2,7 +2,8 @@
 //   ADMIN_EMAIL=... ADMIN_NAME="..." ADMIN_PASSWORD=... node scripts/setup-production.js
 // Creates the deadlines (BR-3) and complaint categories (BR-4) if they are missing, and the first
 // grievance-cell admin if there is no admin yet. Safe to run again: it never changes existing rows.
-// The admin then adds staff and assigns them to categories in the app (FR-21, FR-23).
+// Categories marked owner "admin" that have nobody responsible yet go to the first admin, so new
+// complaints reach the grievance cell at once (FR-21); the admin can change this in the app (FR-23).
 const bcrypt = require("bcryptjs");
 const prisma = require("../src/db");
 const { BCRYPT_ROUNDS, password } = require("../src/routes/auth");
@@ -12,11 +13,10 @@ async function main() {
   for (const rule of SLA) {
     await prisma.slaRule.upsert({ where: { priority: rule.priority }, update: {}, create: rule });
   }
-  // "admin" categories (Ragging/Harassment) go to the grievance cell; the rest wait for the admin to assign staff.
   const sendToAdmin = [];
-  for (const { staff, ...c } of CATEGORIES) {
+  for (const { owner, ...c } of CATEGORIES) {
     const cat = await prisma.category.upsert({ where: { name: c.name }, update: {}, create: c });
-    if (staff === "admin" && !cat.staffId) sendToAdmin.push(cat.id);
+    if (owner === "admin" && !cat.staffId) sendToAdmin.push(cat.id);
   }
   console.log(`Deadlines: ${SLA.length}, categories: ${CATEGORIES.length} (existing ones left unchanged).`);
 
@@ -31,7 +31,7 @@ async function main() {
     admin = await prisma.user.create({
       data: { name, email: email.trim().toLowerCase(), role: "ADMIN", department: "Grievance Cell", passwordHash: await bcrypt.hash(pw, BCRYPT_ROUNDS), emailVerifiedAt: new Date() },
     });
-    console.log(`Admin created: ${admin.email}. Log in with Admin Login and add staff under People.`);
+    console.log(`Admin created: ${admin.email}. Log in with Admin Login; add more grievance cell members under People.`);
   }
   if (sendToAdmin.length) await prisma.category.updateMany({ where: { id: { in: sendToAdmin } }, data: { staffId: admin.id } });
 }

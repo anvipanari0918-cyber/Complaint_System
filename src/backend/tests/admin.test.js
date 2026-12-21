@@ -1,23 +1,23 @@
 // Categories and user management (FR-2, FR-21, FR-23, BR-4).
 const { api, prisma, resetDb, makeUser, makeCategory, bearer } = require("./helpers");
 
-let admin, staff, student;
+let admin, member, student;
 beforeEach(async () => {
   await resetDb();
-  [admin, staff, student] = await Promise.all([makeUser("ADMIN"), makeUser("STAFF"), makeUser("STUDENT")]);
+  [admin, member, student] = await Promise.all([makeUser("ADMIN"), makeUser("ADMIN"), makeUser("STUDENT")]);
 });
 afterAll(() => prisma.$disconnect());
 
 describe("Categories", () => {
   test("everyone lists active categories; only admins see inactive ones and mappings", async () => {
-    await makeCategory({ name: "Hostel", staffId: staff.id });
+    await makeCategory({ name: "Hostel", staffId: member.id });
     await makeCategory({ name: "Old", isActive: false });
     const s = await api().get("/api/v1/categories").set(bearer(student));
     expect(s.body.categories.map((c) => c.name)).toEqual(["Hostel"]);
     expect(s.body.categories[0].staff).toBeUndefined();
     const a = await api().get("/api/v1/categories").set(bearer(admin));
     expect(a.body.categories).toHaveLength(2);
-    expect(a.body.categories[0].staff).toEqual({ id: staff.id, name: staff.name });
+    expect(a.body.categories[0].staff).toEqual({ id: member.id, name: member.name });
   });
 
   test("admin creates and edits; sensitive categories are forced to High (BR-4)", async () => {
@@ -30,33 +30,39 @@ describe("Categories", () => {
     expect(dup.status).toBe(409);
   });
 
-  test("cannot map a category to a student; non-admins cannot edit", async () => {
+  test("a category maps only to an active grievance cell member; students cannot edit (FR-23)", async () => {
+    const oldStaff = await makeUser("STAFF"); // staff role removed 2026-12-21
     expect((await api().post("/api/v1/categories").set(bearer(admin)).send({ name: "Fees", staffId: student.id })).status).toBe(400);
-    expect((await api().post("/api/v1/categories").set(bearer(staff)).send({ name: "Fees" })).status).toBe(403);
+    expect((await api().post("/api/v1/categories").set(bearer(admin)).send({ name: "Fees", staffId: oldStaff.id })).status).toBe(400);
+    expect((await api().post("/api/v1/categories").set(bearer(admin)).send({ name: "Fees", staffId: member.id })).status).toBe(201);
+    expect((await api().post("/api/v1/categories").set(bearer(student)).send({ name: "Transport" })).status).toBe(403);
   });
 });
 
 describe("Users", () => {
-  test("admin creates staff accounts (FR-2) that can log in", async () => {
-    const res = await api().post("/api/v1/users").set(bearer(admin)).send({ name: "New Warden", email: "warden@college.edu", role: "STAFF", password: "Warden123" });
+  test("admin creates grievance cell accounts (FR-2) that can log in; staff accounts are refused", async () => {
+    const res = await api().post("/api/v1/users").set(bearer(admin)).send({ name: "New Member", email: "member@college.edu", password: "Member123" });
     expect(res.status).toBe(201);
-    const login = await api().post("/api/v1/auth/login").send({ email: "warden@college.edu", password: "Warden123" });
+    expect(res.body.user.role).toBe("ADMIN");
+    const login = await api().post("/api/v1/auth/login").send({ email: "member@college.edu", password: "Member123" });
     expect(login.status).toBe(200);
-    expect(login.body.user.role).toBe("STAFF");
+    const staff = await api().post("/api/v1/users").set(bearer(admin)).send({ name: "New Warden", email: "warden@college.edu", role: "STAFF", password: "Warden123" });
+    expect(staff.status).toBe(400);
+    const promote = await api().patch(`/api/v1/users/${student.id}`).set(bearer(admin)).send({ role: "STAFF" });
+    expect(promote.status).toBe(400);
   });
 
   test("admin lists, filters and deactivates users (FR-23)", async () => {
-    const list = await api().get("/api/v1/users?role=STAFF").set(bearer(admin));
-    expect(list.body.items.map((u) => u.id)).toEqual([staff.id]);
+    const list = await api().get("/api/v1/users?role=ADMIN").set(bearer(admin));
+    expect(list.body.items.map((u) => u.id).sort((x, y) => x - y)).toEqual([admin.id, member.id].sort((x, y) => x - y));
     expect(list.body.items[0].passwordHash).toBeUndefined();
-    const off = await api().patch(`/api/v1/users/${staff.id}`).set(bearer(admin)).send({ isActive: false });
+    const off = await api().patch(`/api/v1/users/${member.id}`).set(bearer(admin)).send({ isActive: false });
     expect(off.body.user.isActive).toBe(false);
-    expect((await api().get("/api/v1/me").set(bearer(staff))).status).toBe(401);
+    expect((await api().get("/api/v1/me").set(bearer(member))).status).toBe(401);
   });
 
-  test("admin cannot lock themselves out; others cannot manage users", async () => {
+  test("admin cannot lock themselves out; students cannot manage users", async () => {
     expect((await api().patch(`/api/v1/users/${admin.id}`).set(bearer(admin)).send({ isActive: false })).status).toBe(409);
-    expect((await api().get("/api/v1/users").set(bearer(staff))).status).toBe(403);
     expect((await api().get("/api/v1/users").set(bearer(student))).status).toBe(403);
   });
 });

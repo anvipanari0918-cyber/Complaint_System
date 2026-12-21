@@ -1,12 +1,12 @@
-// Feedback (FR-14), reports and exports (FR-30 to FR-32, BR-5), staff statistics (FR-33),
+// Feedback (FR-14), reports and exports (FR-30 to FR-32, BR-5), member statistics (FR-33),
 // deadline rules (FR-24, BR-3).
 const { api, prisma, resetDb, makeUser, makeCategory, bearer, fileComplaint } = require("./helpers");
 
 const DAY = 24 * 60 * 60 * 1000;
 const REMARK = "Replaced the faulty regulator; fan works now.";
-let student, other, staff, admin, cat;
+let student, other, member, admin, cat;
 
-async function resolve(code, by = staff) {
+async function resolve(code, by = member) {
   await api().patch(`/api/v1/complaints/${code}/status`).set(bearer(by)).send({ status: "IN_PROGRESS" });
   const res = await api().patch(`/api/v1/complaints/${code}/status`).set(bearer(by)).send({ status: "RESOLVED", remark: REMARK });
   expect(res.status).toBe(200);
@@ -16,13 +16,13 @@ const summary = async (q = "") => api().get(`/api/v1/reports/summary${q}`).set(b
 
 beforeEach(async () => {
   await resetDb();
-  [student, other, staff, admin] = await Promise.all([makeUser("STUDENT"), makeUser("STUDENT"), makeUser("STAFF"), makeUser("ADMIN")]);
-  cat = await makeCategory({ name: "Hostel", staffId: staff.id });
+  [student, other, member, admin] = await Promise.all([makeUser("STUDENT"), makeUser("STUDENT"), makeUser("ADMIN"), makeUser("ADMIN")]);
+  cat = await makeCategory({ name: "Hostel", staffId: member.id });
 });
 afterAll(() => prisma.$disconnect());
 
 describe("feedback (FR-14)", () => {
-  test("the student rates a resolved complaint; staff and admin see the rating; staff is told", async () => {
+  test("the student rates a resolved complaint; member and admin see the rating; member is told", async () => {
     const c = await fileComplaint(student, cat.id);
     expect((await rate(student, c.code, { rating: 4 })).status).toBe(409); // not resolved yet
     await resolve(c.code);
@@ -30,9 +30,9 @@ describe("feedback (FR-14)", () => {
     const res = await rate(student, c.code, { rating: 4, comment: "Fixed quickly, thank you." });
     expect(res.status).toBe(200);
     expect(res.body.complaint.feedback).toMatchObject({ rating: 4, comment: "Fixed quickly, thank you." });
-    const seen = await api().get(`/api/v1/complaints/${c.code}`).set(bearer(staff));
+    const seen = await api().get(`/api/v1/complaints/${c.code}`).set(bearer(member));
     expect(seen.body.complaint.feedback.rating).toBe(4);
-    const [n] = await prisma.notification.findMany({ where: { userId: staff.id, type: "FEEDBACK_GIVEN" } });
+    const [n] = await prisma.notification.findMany({ where: { userId: member.id, type: "FEEDBACK_GIVEN" } });
     expect(n.message).toMatch(/rated complaint .* 4 out of 5/);
   });
 
@@ -40,7 +40,7 @@ describe("feedback (FR-14)", () => {
     const c = await fileComplaint(student, cat.id);
     await resolve(c.code);
     expect((await rate(other, c.code, { rating: 5 })).status).toBe(404);
-    expect((await rate(staff, c.code, { rating: 5 })).status).toBe(403);
+    expect((await rate(member, c.code, { rating: 5 })).status).toBe(403);
     expect((await rate(student, c.code, { rating: 6 })).status).toBe(400);
     expect((await rate(student, c.code, { rating: 2.5 })).status).toBe(400);
   });
@@ -60,7 +60,7 @@ describe("feedback (FR-14)", () => {
 
 describe("report summary (FR-30, FR-31)", () => {
   test("totals, categories, resolution time and ratings", async () => {
-    const library = await makeCategory({ name: "Library", staffId: staff.id });
+    const library = await makeCategory({ name: "Library", staffId: member.id });
     const a = await fileComplaint(student, cat.id);
     const b = await fileComplaint(student, cat.id);
     await fileComplaint(student, library.id);
@@ -92,8 +92,9 @@ describe("report summary (FR-30, FR-31)", () => {
     expect((await summary(`?from=${old}&to=${older}`)).status).toBe(400);
   });
 
-  test("only admins can see reports", async () => {
-    expect((await api().get("/api/v1/reports/summary").set(bearer(staff))).status).toBe(403);
+  test("only the grievance cell can see reports", async () => {
+    expect((await api().get("/api/v1/reports/summary").set(bearer(member))).status).toBe(200);
+    expect((await api().get("/api/v1/reports/summary").set(bearer(student))).status).toBe(403);
     expect((await api().get("/api/v1/reports/export.csv").set(bearer(student))).status).toBe(403);
   });
 });
@@ -132,18 +133,9 @@ describe("exports (FR-32)", () => {
   });
 });
 
-describe("staff statistics (FR-33)", () => {
-  test("open, overdue, resolved this month and average rating for the signed-in staff member", async () => {
-    const a = await fileComplaint(student, cat.id);
-    const b = await fileComplaint(student, cat.id);
-    await fileComplaint(student, cat.id);
-    await resolve(a.code);
-    await rate(student, a.code, { rating: 4 });
-    await prisma.complaint.update({ where: { code: b.code }, data: { dueAt: new Date(Date.now() - 1000) } });
-
-    const res = await api().get("/api/v1/stats/me").set(bearer(staff));
-    expect(res.body).toEqual({ open: 2, overdue: 1, resolvedThisMonth: 1, averageRating: 4, ratingCount: 1 });
-    expect((await api().get("/api/v1/stats/me").set(bearer(student))).status).toBe(403);
+describe("staff statistics (FR-33, removed)", () => {
+  test("the staff figures endpoint no longer exists", async () => {
+    expect((await api().get("/api/v1/stats/me").set(bearer(member))).status).toBe(404);
   });
 });
 
@@ -163,6 +155,6 @@ describe("deadline rules (FR-24, BR-3)", () => {
   test("rules must be whole days and ordered High ≤ Medium ≤ Low; only admins may change them", async () => {
     expect((await api().put("/api/v1/sla-rules").set(bearer(admin)).send({ HIGH: 6, MEDIUM: 3, LOW: 10 })).status).toBe(400);
     expect((await api().put("/api/v1/sla-rules").set(bearer(admin)).send({ HIGH: 0, MEDIUM: 3, LOW: 10 })).status).toBe(400);
-    expect((await api().put("/api/v1/sla-rules").set(bearer(staff)).send({ HIGH: 1, MEDIUM: 3, LOW: 10 })).status).toBe(403);
+    expect((await api().put("/api/v1/sla-rules").set(bearer(student)).send({ HIGH: 1, MEDIUM: 3, LOW: 10 })).status).toBe(403);
   });
 });

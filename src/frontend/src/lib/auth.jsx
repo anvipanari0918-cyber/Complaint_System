@@ -4,8 +4,11 @@ import { api, hasToken, setToken, setUnauthorizedHandler } from "./api";
 
 const AuthContext = createContext(null);
 
-export const HOME_BY_ROLE = { STUDENT: "/app/student", STAFF: "/app/staff", ADMIN: "/app/admin" };
-export const ROLE_LABEL = { STUDENT: "Student", STAFF: "Faculty / staff", ADMIN: "Grievance cell" };
+export const HOME_BY_ROLE = { STUDENT: "/app/student", ADMIN: "/app/admin" };
+export const ROLE_LABEL = { STUDENT: "Student", ADMIN: "Grievance cell" };
+// Accounts left from before the staff role was removed (2026-12-21) cannot log in; the People page
+// still lists them so the grievance cell can deactivate them or change their role.
+export const ROLE_LABEL_ANY = { ...ROLE_LABEL, STAFF: "Former staff (cannot log in)" };
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

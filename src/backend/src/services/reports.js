@@ -1,4 +1,4 @@
-// Dashboard figures, staff statistics and exports (FR-30 to FR-33).
+// Dashboard figures and exports (FR-30 to FR-32).
 // Figures are computed in JavaScript from one query: simple to check, and fast enough for a
 // college (a few thousand complaints a year).
 const prisma = require("../db");
@@ -127,18 +127,6 @@ function startOfMonth(now) {
   return new Date(t);
 }
 
-// FR-33: a staff member's own figures.
-async function staffStats(user, now = new Date()) {
-  const monthStart = startOfMonth(now);
-  const [open, overdue, resolvedThisMonth, rating] = await Promise.all([
-    prisma.complaint.count({ where: { assignedToId: user.id, status: { in: OPEN } } }),
-    prisma.complaint.count({ where: { assignedToId: user.id, status: { in: WORKING }, dueAt: { lt: now } } }),
-    prisma.complaint.count({ where: { assignedToId: user.id, status: S.RESOLVED, resolvedAt: { gte: monthStart } } }),
-    prisma.feedback.aggregate({ where: { complaint: { assignedToId: user.id } }, _avg: { rating: true }, _count: true }),
-  ]);
-  return { open, overdue, resolvedThisMonth, averageRating: round1(rating._avg.rating), ratingCount: rating._count };
-}
-
 // ---------- CSV (FR-32) ----------
 const dateTime = (d) => (d ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: config.jobTimezone }).format(d) : "");
 // Quotes every cell, and stops spreadsheet programs from treating text as a formula.
@@ -171,4 +159,4 @@ async function complaintsCsv(filters = {}, now = new Date()) {
   return "﻿" + lines.join("\r\n") + "\r\n"; // BOM so Excel reads UTF-8
 }
 
-module.exports = { summary, staffStats, complaintsCsv, monthKey, startOfMonth };
+module.exports = { summary, complaintsCsv, monthKey, startOfMonth };

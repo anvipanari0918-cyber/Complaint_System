@@ -34,7 +34,7 @@
   #v(10pt)
   #align(center, text(size: 8pt)[New student? #underline[Create an account]])
   #v(1fr)
-  #align(center, text(size: 7.5pt, fill: dark)[Staff accounts are created by the Grievance Cell])
+  #align(center, text(size: 7.5pt, fill: dark)[Grievance cell accounts are created by an admin])
 ]
 
 // ---------- 2. Student: my complaints (phone) ----------
@@ -66,7 +66,7 @@
   #v(-2pt)
   #grid(columns: 3, gutter: 6pt, ph(60pt, 40pt, "photo.jpg ✕"), ph(60pt, 40pt, "+ Add"), [])
   #v(6pt)
-  #check[Submit anonymously — staff will not see my name] \
+  #check[Submit anonymously — the grievance cell will not see my name] \
   #check[Mark as urgent (give a reason)]
   #v(1fr)
   #button("Submit complaint")
@@ -97,12 +97,12 @@
   #button("Withdraw complaint", primary: false)
 ]
 
-// ---------- 5. Staff: assigned queue (desktop) ----------
+// ---------- 5. Grievance cell member: own queue (desktop) ----------
 #page(width: 760pt, height: 430pt, margin: 14pt)[
-  #bar("CampusVoice · Staff", right: [🔔 3 #h(8pt) Maintenance Office ▾])
+  #bar("CampusVoice · Grievance Cell", right: [🔔 3 #h(8pt) Member ▾])
   #v(8pt)
   #grid(columns: (1fr,) * 4, gutter: 8pt,
-    ..(("Open", "12"), ("Overdue", "2"), ("Resolved this month", "31"), ("Average rating", "4.3 ★")).map(((k, v)) =>
+    ..(("Your queue", "12"), ("Overdue", "2"), ("Waiting for a person", "3"), ("Escalated", "1")).map(((k, v)) =>
       rect(width: 100%, stroke: line-c, radius: 3pt, inset: 8pt)[#text(size: 8pt, fill: dark, k) \ #text(size: 16pt, weight: "bold", v)]))
   #v(8pt)
   #grid(columns: (1fr, auto, auto, auto), gutter: 6pt,
@@ -121,7 +121,7 @@
   )
   #v(6pt)
   #rect(width: 100%, stroke: (dash: "dashed", paint: line-c), inset: 8pt)[
-    *Update status panel (opens on "Open ›")*: status dropdown (In Progress / Resolved / Rejected), remark box (required for Resolved and Rejected, min. 20 characters), internal note, #h(2pt) "Forward to admin" button, #h(2pt) Save.]
+    *Update status panel (opens on "Open ›")*: status dropdown (In Progress / Resolved / Rejected), remark box (required for Resolved and Rejected, min. 20 characters), internal note, #h(2pt) "Assign / Reassign" to another member, #h(2pt) Save.]
 ]
 
 // ---------- 6. Admin dashboard (desktop) ----------

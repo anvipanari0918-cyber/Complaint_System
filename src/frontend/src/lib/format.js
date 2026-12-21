@@ -14,11 +14,11 @@ export const OPEN_STATUSES = ["SUBMITTED", "UNDER_REVIEW", "IN_PROGRESS", "ESCAL
 
 export const PRIORITY = { HIGH: "High", MEDIUM: "Medium", LOW: "Low" };
 
-// Status changes staff and admins may choose from (the server checks again).
+// Status changes the grievance cell may choose from (the server checks again).
 const NEXT = {
   SUBMITTED: { ADMIN: [] },
-  UNDER_REVIEW: { STAFF: ["IN_PROGRESS", "REJECTED"], ADMIN: ["IN_PROGRESS", "REJECTED"] },
-  IN_PROGRESS: { STAFF: ["RESOLVED"], ADMIN: ["RESOLVED"] },
+  UNDER_REVIEW: { ADMIN: ["IN_PROGRESS", "REJECTED"] },
+  IN_PROGRESS: { ADMIN: ["RESOLVED"] },
   ESCALATED: { ADMIN: ["IN_PROGRESS", "RESOLVED", "REJECTED"] },
 };
 export const nextStatuses = (status, role) => NEXT[status]?.[role] || [];

@@ -6,7 +6,7 @@ digraph architecture {
 
   subgraph cluster_client {
     label="Presentation tier (browser)"; style="rounded,filled"; fillcolor="#eef4fb"; color="#9db6d3";
-    spa [label="React single-page app\n(Vite + Tailwind)\n\nStudent · Staff · Admin views"];
+    spa [label="React single-page app\n(Vite + Tailwind)\n\nStudent · Admin views"];
   }
   subgraph cluster_server {
     label="Application tier (Node.js + Express)"; style="rounded,filled"; fillcolor="#eef8f0"; color="#9fcfaa";

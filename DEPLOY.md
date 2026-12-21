@@ -48,7 +48,7 @@ For a college server, a lab machine or a small cloud server.
    docker compose --env-file .env.production exec app npm run setup:prod
    ```
 
-5. Open `http://SERVER:4000`, log in as the admin, add staff under **Users** and assign them to categories.
+5. Open `http://SERVER:4000`, log in with **Admin Login**, add other grievance cell members under **People** and choose who is responsible for each category under **Categories**.
 
 Data lives in two Docker volumes: `db-data` (database) and `uploads` (attachments). Back up both (NFR-8),
 for example every night:

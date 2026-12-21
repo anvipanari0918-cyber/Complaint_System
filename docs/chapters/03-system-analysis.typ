@@ -17,7 +17,7 @@ The 21 papers in Chapter 2 include complaint systems built for colleges, univers
     columns: (1fr, 1.6fr),
     table.header([*Requirement*], [*Evidence*]),
     [Online submission, unique complaint ID and status tracking (FR-6, FR-9, FR-11, FR-12)], [Web portals that replaced manual handling were faster and more accurate [5]; Indian portals let students track each grievance [7], [15]; hostel students report and track damage online [20]. Required by AICTE and UGC [22], [23].],
-    [Routing to the responsible staff member by category (FR-21, FR-22)], [Grievances are sent to the right authority [7], [15]. Automatic classification [14], [21] is left as future scope.],
+    [Routing to the responsible grievance cell member by category (FR-21, FR-22)], [Grievances are sent to the right authority [7], [15]. Automatic classification [14], [21] is left as future scope.],
     [Attachments and photos (FR-7)], [Document upload [12]; photo complaints [19].],
     [Notifications at every change (FR-26, FR-27)], [An Android app with push notifications replaced paper forms and email [2].],
     [Deadlines and automatic escalation (BR-3, FR-28)], [Only 44.9% of IGNOU learners said the online portal solved grievances in reasonable time, though 67.4% found it effective [8]. Few systems measure resolution time (Chapter 2). AICTE and UGC set a 15-day limit for referring a complaint to the grievance committee [22], [23].],
@@ -38,7 +38,7 @@ Two national regulations set out how institutes must handle student grievances.
 
 Both regulations define a grievance by the same list, which includes admission irregularities, excess fees and delayed refunds, delays in examinations or results, unfair evaluation, missing student amenities, discrimination, and harassment or victimisation of a student (clause 2 of the AICTE and clause 3 of the UGC regulations). The details above were checked against the texts as published in the Gazette of India.
 
-CampusVoice serves as the online portal both regulations require, and the complaint categories of §3.4 cover the grievances they list. Its deadlines (2 to 7 days, BR-3) and daily escalation (FR-28) mean that a complaint staff have not resolved reaches the grievance cell well within the 15-day limit for referral. The grievance cell, which plays the part of the SGRC, is represented by the admin role; appeals to the ombudsperson take place outside the system.
+CampusVoice serves as the online portal both regulations require, and the complaint categories of §3.4 cover the grievances they list. Its deadlines (2 to 7 days, BR-3) and daily escalation (FR-28) mean that a complaint not resolved in time is escalated to the whole grievance cell well within the 15-day limit for referral. The grievance cell, which plays the part of the SGRC, is represented by the admin role and handles every complaint itself (decided 2026-12-21; there is no separate staff role); appeals to the ombudsperson take place outside the system.
 
 === Existing Process
 
@@ -46,10 +46,10 @@ The existing process in Section 3.2 is taken from the problem statement of this 
 
 === Validation and Limitations
 
-Because no survey was carried out, the requirements have not yet been confirmed by students and staff. They are checked in two ways:
+Because no survey was carried out, the requirements have not yet been confirmed by students and the grievance cell. They are checked in two ways:
 
 + The guide reviews this specification before design is finalised (Milestone M2).
-+ Students and staff use the working system during user acceptance testing in Phase 7 (Section 6.5). Any requirement they find wrong or missing is recorded there and changed in this chapter.
++ Students and grievance cell members use the working system during user acceptance testing in Phase 7 (Section 6.5). Any requirement they find wrong or missing is recorded there and changed in this chapter.
 
 == Existing System
 
@@ -64,7 +64,7 @@ Students report complaints verbally to teachers, class coordinators, hostel ward
 
 == Proposed System
 
-CampusVoice replaces verbal reporting with a web application used through a browser on a phone or computer. A student submits a complaint, which gets a unique ID and is routed by category to the responsible staff member. The student follows the complaint through its statuses and is notified at each change. Complaints that pass their deadline are escalated to the grievance cell automatically, and the student rates the resolution at the end. The administration sees all complaints on a dashboard.
+CampusVoice replaces verbal reporting with a web application used through a browser on a phone or computer. A student submits a complaint, which gets a unique ID and is routed by category to the grievance cell member responsible for it. The student follows the complaint through its statuses and is notified at each change. Complaints that pass their deadline are escalated to the grievance cell automatically, and the student rates the resolution at the end. The administration sees all complaints on a dashboard.
 
 === Advantages over the existing system
 
@@ -73,7 +73,7 @@ CampusVoice replaces verbal reporting with a web application used through a brow
     columns: (auto, 1fr, 1fr),
     table.header([*Aspect*], [*Existing (verbal)*], [*CampusVoice*]),
     [Record], [None], [Every complaint stored with a unique ID],
-    [Ownership], [Unclear], [Assigned to one staff member by category],
+    [Ownership], [Unclear], [Assigned to one grievance cell member by category],
     [Progress], [Student must ask in person], [Status visible online; notification at each change],
     [Deadlines], [None], [Deadline by priority; automatic escalation],
     [Sensitive issues], [Student is identified], [Anonymous option],
@@ -90,8 +90,7 @@ CampusVoice replaces verbal reporting with a web application used through a brow
     columns: (auto, 1fr, auto),
     table.header([*User*], [*Description and main tasks*], [*Expected users*]),
     [Student], [Files complaints, tracks them, receives notifications, gives feedback. Uses a phone more often than a computer.], [All enrolled students],
-    [Staff], [Teacher, warden, librarian or office staff who resolves complaints in an assigned category. Updates status and adds remarks.], [20–50],
-    [Admin (Grievance Cell)], [Manages users, categories and escalation rules; assigns and reassigns complaints; receives escalated complaints; views reports.], [2–5],
+    [Admin (Grievance Cell)], [Members of the grievance cell. Receive and resolve every complaint: update status, add remarks and internal notes, reply to students. Also manage accounts, categories and deadlines; assign and reassign complaints; take over escalated complaints; view reports. There is no separate staff role (decided 2026-12-21): teachers and wardens are contacted by the grievance cell outside the system.], [2–10],
   ),
   caption: [User classes],
 ) <tab:users>
@@ -106,45 +105,45 @@ Priorities follow the MoSCoW method: *Must* (needed for the system to work), *Sh
     table.header([*ID*], [*Requirement*], [*Priority*]),
     table.cell(colspan: 3)[*Authentication and accounts*],
     [FR-1], [A student registers with name, college email, roll number, department and password. The account is active after email verification.], [Must],
-    [FR-2], [Staff and admin accounts are created by an admin, not by self-registration.], [Must],
+    [FR-2], [Grievance cell (admin) accounts are created by an existing admin, not by self-registration.], [Must],
     [FR-3], [Users log in with email and password and are shown pages for their role only.], [Must],
     [FR-4], [Users reset a forgotten password through a link sent by email.], [Should],
     [FR-5], [Users update their profile and change their password.], [Should],
     table.cell(colspan: 3)[*Complaint submission (student)*],
     [FR-6], [A student submits a complaint with title, category, description and location (optional).], [Must],
     [FR-7], [A student attaches up to 3 files (JPG, PNG or PDF, 5 MB each) to a complaint.], [Should],
-    [FR-8], [A student marks a complaint as anonymous; staff then never see the student's identity.], [Must],
+    [FR-8], [A student marks a complaint as anonymous; the grievance cell then never sees the student's identity.], [Must],
     [FR-9], [The system gives each complaint a unique ID and shows it to the student on submission.], [Must],
     [FR-10], [The system sets the complaint's priority from its category; the student can raise it to High with a reason.], [Should],
     table.cell(colspan: 3)[*Tracking and feedback (student)*],
     [FR-11], [A student sees a list of their complaints with ID, title, category, status and date, filterable by status.], [Must],
-    [FR-12], [A student opens a complaint and sees its full status timeline with dates and staff remarks.], [Must],
+    [FR-12], [A student opens a complaint and sees its full status timeline with dates and the grievance cell's remarks.], [Must],
     [FR-13], [A student adds a comment or extra information to an open complaint.], [Should],
     [FR-14], [A student rates a resolved complaint from 1 to 5 stars with an optional comment.], [Must],
     [FR-15], [A student reopens a resolved complaint within 7 days if the issue is not fixed.], [Should],
     [FR-16], [A student withdraws a complaint that is not yet resolved.], [Could],
-    table.cell(colspan: 3)[*Complaint handling (staff)*],
-    [FR-17], [Staff see a queue of complaints assigned to them, sorted by deadline, with overdue ones highlighted.], [Must],
-    [FR-18], [Staff change a complaint's status and must add a remark when resolving or rejecting it.], [Must],
-    [FR-19], [Staff add internal notes that students cannot see.], [Could],
-    [FR-20], [Staff forward a complaint to the admin when it belongs to another category or needs higher authority.], [Should],
+    table.cell(colspan: 3)[*Complaint handling (grievance cell)*],
+    [FR-17], [A grievance cell member sees the open complaints assigned to them, sorted by deadline, with overdue ones highlighted.], [Must],
+    [FR-18], [The grievance cell changes a complaint's status and must add a remark when resolving or rejecting it.], [Must],
+    [FR-19], [The grievance cell adds internal notes that students cannot see.], [Could],
+    [FR-20], [_Removed 2026-12-21._ (Staff forwarded a complaint to the admin; there is no staff role any more.)], [—],
     table.cell(colspan: 3)[*Administration*],
-    [FR-21], [The system assigns a new complaint to the staff member mapped to its category.], [Must],
-    [FR-22], [An admin reassigns any complaint to another staff member.], [Must],
-    [FR-23], [An admin adds, edits and deactivates users, categories and category-to-staff mappings.], [Must],
+    [FR-21], [The system assigns a new complaint to the grievance cell member mapped to its category; without one, it waits for any admin to assign it.], [Must],
+    [FR-22], [An admin assigns or reassigns any complaint to a grievance cell member.], [Must],
+    [FR-23], [An admin adds, edits and deactivates admin accounts, deactivates student accounts, and edits categories and category-to-member mappings.], [Must],
     [FR-24], [An admin sets the resolution deadline (in days) for each priority level.], [Should],
-    [FR-25], [An admin searches all complaints by ID, keyword, category, status, staff and date range.], [Should],
+    [FR-25], [An admin searches all complaints by ID, keyword, category, status, assignee and date range.], [Should],
     table.cell(colspan: 3)[*Notifications and escalation*],
     [FR-26], [The system notifies the student in the app and by email whenever the status of their complaint changes or a remark is added.], [Must],
-    [FR-27], [The system notifies the assigned staff member when a complaint is assigned or a student adds a comment.], [Must],
+    [FR-27], [The system notifies the assigned grievance cell member when a complaint is assigned or a student adds a comment.], [Must],
     [FR-28], [Once a day, the system marks complaints past their deadline as Escalated and notifies the admin and the student.], [Must],
-    [FR-29], [The system sends staff a reminder one day before a complaint's deadline.], [Could],
+    [FR-29], [The system sends the assigned grievance cell member a reminder one day before a complaint's deadline.], [Could],
     table.cell(colspan: 3)[*Dashboard and reports*],
     [FR-30], [The admin dashboard shows totals by status, complaints by category, average resolution time and average rating.], [Must],
     [FR-31], [The admin filters dashboard figures by date range and category.], [Should],
     [FR-32], [The admin exports the complaint list as CSV and a summary report as PDF.], [Should],
-    [FR-33], [Staff see their own counts: open, overdue, resolved this month and average rating.], [Could],
-    [FR-34], [Staff or the admin mark an open complaint as ragging or harassment when it was filed under another category. It moves to the Ragging/Harassment category, becomes High priority with a new deadline, goes to the grievance cell, and the student and the admins are told.], [Should],
+    [FR-33], [_Removed 2026-12-21._ (Staff saw their own counts; the admin dashboard of FR-30 covers this.)], [—],
+    [FR-34], [The admin marks an open complaint as ragging or harassment when it was filed under another category. It moves to the Ragging/Harassment category, becomes High priority with a new deadline, goes to the grievance cell as a whole (unassigned, or to the member mapped to that category), and the student and the admins are told.], [Should],
   ),
   caption: [Functional requirements],
 ) <tab:fr>
@@ -159,7 +158,7 @@ Priorities follow the MoSCoW method: *Must* (needed for the system to work), *Sh
     [BR-2], [Allowed status changes: Submitted → Under Review (on assignment); Under Review → In Progress or Rejected; In Progress → Resolved; any open status → Escalated (system only); Escalated → In Progress, Resolved or Rejected; Resolved → In Progress (reopened by the student within 7 days); Submitted, Under Review or In Progress → Withdrawn (by the student, FR-16).],
     [BR-3], [Default deadlines from submission: High priority 2 days, Medium 5 days, Low 7 days. The admin can change these values.],
     [BR-4], [Complaints in the Ragging/Harassment category are always High priority, are assigned directly to the admin and may always be anonymous. The admin cannot lower this category's priority or hide it.],
-    [BR-5], [For an anonymous complaint, the system keeps the link to the student's account so the student can track it, but no staff page, notification or report shows the student's name, email or roll number.],
+    [BR-5], [For an anonymous complaint, the system keeps the link to the student's account so the student can track it, but no grievance cell page, notification or report shows the student's name, email or roll number.],
     [BR-6], [Resolving or rejecting a complaint requires a remark of at least 20 characters.],
     [BR-7], [A complaint closes 7 days after being resolved, after which it cannot be reopened. Rejected complaints close at once.],
     [BR-8], [Every status change is recorded with the old status, new status, user, time and remark. Records are never edited or deleted.],
@@ -218,7 +217,7 @@ The project can be built and demonstrated at no cost. If the college adopts it, 
 
 === Operational Feasibility
 
-Students already use phones and web portals daily, so filing a complaint online needs no training. Staff need a short demonstration of the complaint queue and status updates. The system replaces an untracked process rather than adding work, and gives the administration data it does not have today.
+Students already use phones and web portals daily, so filing a complaint online needs no training. Grievance cell members need a short demonstration of the complaint queue and status updates. The system replaces an untracked process rather than adding work, and gives the administration data it does not have today.
 
 Comparable systems were accepted by their users: an Android complaint app scored 72 on the System Usability Scale [2], and 67.4% of IGNOU learners found the online grievance portal effective [8]. Acceptance at VIT Pune will be measured during user acceptance testing (Section 6.5).
 
@@ -270,7 +269,7 @@ Three common stacks were compared for this project.
 == Assumptions and Constraints
 
 - Every student has a college email address that can be used for verification.
-- The college provides the list of complaint categories and the staff member responsible for each.
+- The college provides the list of complaint categories and the grievance cell member responsible for each.
 - The first version supports English only.
 - The system is a web application; a native mobile app is future scope.
 - The project must be completed by 2027-04-04, the planned submission date.

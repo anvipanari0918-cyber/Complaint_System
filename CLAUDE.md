@@ -60,7 +60,10 @@ Students submit complaints online, track their status and get updates from the c
 
 ## Project summary
 
-- **Users:** Student, Staff/Teacher (resolver), Admin.
+- **Users:** Student and Admin (the grievance cell, which resolves every complaint). The staff role was removed
+  on 2026-12-21: no staff login, pages or accounts. `STAFF` stays in the schema enum only so old rows load; such
+  accounts are refused at login (403) and on every request (401). `categories.staff_id` / `staffId` keep their
+  names and mean "responsible grievance cell member" (an active admin).
 - **Core features:** online complaint form with category and attachment, unique complaint
   ID, status tracking (Submitted → Under Review → In Progress → Resolved / Rejected),
   notifications on every status change, anonymous complaints, auto-escalation after a
@@ -74,7 +77,7 @@ Students submit complaints online, track their status and get updates from the c
 - Frontend: React 19 + React Router 7, Vite 8, Tailwind CSS 4
 - Backend: Node.js 22 LTS + Express (REST API)
 - Database: MySQL 8.4 (Prisma ORM)
-- Auth: JWT with role-based access (student / staff / admin)
+- Auth: JWT with role-based access (student / admin)
 - Notifications: email via Nodemailer, plus in-app notifications
 - Scheduled jobs: node-cron; PDF export: PDFKit 0.20 (0.21 is ES-module-only and breaks Jest)
 - Charts: own HTML/CSS components (`src/frontend/src/components/charts.jsx`), not Chart.js
@@ -91,7 +94,7 @@ Students submit complaints online, track their status and get updates from the c
 The requirements are fixed in report Chapter 3 (`docs/chapters/03-system-analysis.typ`). The team chose
 not to run a survey (2026-12-11): requirements rest on the literature review and the AICTE 2019 / UGC 2023
 grievance regulations (§3.1), and are checked by guide review and user acceptance testing (§6.5).
-IDs: FR-1 to FR-34 (functional, MoSCoW priority), BR-1 to BR-8 (business rules), NFR-1 to NFR-12
+IDs: FR-1 to FR-34 (functional, MoSCoW priority; FR-20 and FR-33 removed 2026-12-21), BR-1 to BR-8 (business rules), NFR-1 to NFR-12
 (non-functional). Build and test against these IDs, and cite them in commit messages and
 test cases (e.g. `Add escalation job (FR-28, BR-3)`). If a requirement changes, edit
 Chapter 3 first, add a row to the SRS version table in `docs/srs.typ`, and log the change.
@@ -124,7 +127,8 @@ change, update the design files and Chapter 4 first, rebuild figures with
 - Email: `SMTP_URL` for real sending; otherwise emails are JSON files in `tmp-mail/` (tests: in memory).
   Notifications are emailed by the outbox job, never inside the request.
 - **No sample data (decided 2026-12-16):** development and live databases hold only real users and complaints.
-  `npm run setup` adds categories, deadlines and the first admin; staff are added by the admin, students register.
+  `npm run setup` adds categories, deadlines and the first admin (made responsible for every category except Other);
+  more grievance cell members are added by an admin, students register.
   Test fixtures (`prisma/test-seed.js`, `@test.campusvoice.test`, password `Test@12345`) are only for the browser
   tests and refuse any database except `campusvoice_test`. Never add demo accounts, demo complaints or demo logins.
 - Every new endpoint or rule gets a test naming its requirement ID. After a run, put the real

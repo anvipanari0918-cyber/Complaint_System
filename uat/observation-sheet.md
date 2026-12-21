@@ -6,10 +6,10 @@ Participant code: ______  Role: ______  Device: ______  Date: __________  Observ
 
 | Task | Pass / fail | Time (s) | Where they hesitated, what they said, errors |
 | --- | --- | --- | --- |
-| S1 / T1 / A1 | | | |
-| S2 / T2 / A2 | | | |
-| S3 / T3 / A3 | | | |
-| S4 / T4 / A4 | | | |
+| S1 / G1 | | | |
+| S2 / G2 | | | |
+| S3 / G3 | | | |
+| S4 / G4 | | | |
 | S5 | | | |
 | S6 | | | |
 

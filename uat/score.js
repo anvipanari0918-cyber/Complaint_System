@@ -79,7 +79,7 @@ if (sus.length) {
 }
 
 console.log("\nTask success (people who passed / people who tried)");
-const TASKS = ["s1", "s2", "s3", "s4", "s5", "s6", "t1", "t2", "t3", "t4", "a1", "a2", "a3", "a4"];
+const TASKS = ["s1", "s2", "s3", "s4", "s5", "s6", "g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8"]; // no staff role since 2026-12-21
 for (const t of TASKS) {
   const tried = people.filter((p) => ["pass", "fail"].includes((p[t] || "").toLowerCase()));
   const odd = people.filter((p) => p[t] && !["pass", "fail"].includes(p[t].toLowerCase()));

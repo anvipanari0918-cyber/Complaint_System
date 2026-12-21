@@ -7,7 +7,7 @@ const { closeResolved } = require("../src/jobs/autoClose");
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const REMARK = "Replaced the faulty regulator; fan works now.";
-let student, staff, admin, cat;
+let student, member, admin, cat;
 
 const setDue = (code, msFromNow) => prisma.complaint.update({ where: { code }, data: { dueAt: new Date(Date.now() + msFromNow) } });
 const detail = async (u, code) => (await api().get(`/api/v1/complaints/${code}`).set(bearer(u))).body.complaint;
@@ -15,13 +15,13 @@ const notes = (userId, type) => prisma.notification.findMany({ where: { userId, 
 
 beforeEach(async () => {
   await resetDb();
-  [student, staff, admin] = await Promise.all([makeUser("STUDENT"), makeUser("STAFF"), makeUser("ADMIN")]);
-  cat = await makeCategory({ staffId: staff.id });
+  [student, member, admin] = await Promise.all([makeUser("STUDENT"), makeUser("ADMIN"), makeUser("ADMIN")]);
+  cat = await makeCategory({ staffId: member.id });
 });
 afterAll(() => prisma.$disconnect());
 
 describe("escalation job (FR-28)", () => {
-  test("escalates overdue complaints with a system history entry and notifies student, staff and admins", async () => {
+  test("escalates overdue complaints with a system history entry and notifies student, member and admins", async () => {
     const late = await fileComplaint(student, cat.id, { title: "Leaking tap in washroom" });
     const onTime = await fileComplaint(student, cat.id);
     await setDue(late.code, -HOUR);
@@ -36,7 +36,7 @@ describe("escalation job (FR-28)", () => {
     expect((await detail(admin, onTime.code)).status).toBe("UNDER_REVIEW");
 
     expect(await notes(student.id, "ESCALATED")).toHaveLength(1);
-    expect(await notes(staff.id, "ESCALATED")).toHaveLength(1);
+    expect(await notes(member.id, "ESCALATED")).toHaveLength(1);
     const [forAdmin] = await notes(admin.id, "ESCALATED");
     expect(forAdmin.message).toContain("Leaking tap in washroom");
   });
@@ -44,8 +44,8 @@ describe("escalation job (FR-28)", () => {
   test("running twice escalates once; closed and finished complaints are never escalated", async () => {
     const a = await fileComplaint(student, cat.id);
     const b = await fileComplaint(student, cat.id);
-    await api().patch(`/api/v1/complaints/${b.code}/status`).set(bearer(staff)).send({ status: "IN_PROGRESS" });
-    await api().patch(`/api/v1/complaints/${b.code}/status`).set(bearer(staff)).send({ status: "RESOLVED", remark: REMARK });
+    await api().patch(`/api/v1/complaints/${b.code}/status`).set(bearer(member)).send({ status: "IN_PROGRESS" });
+    await api().patch(`/api/v1/complaints/${b.code}/status`).set(bearer(member)).send({ status: "RESOLVED", remark: REMARK });
     await setDue(a.code, -DAY);
     await setDue(b.code, -DAY);
 
@@ -73,17 +73,18 @@ describe("escalation job (FR-28)", () => {
     expect(await escalateOverdue()).toEqual({ escalated: 0 });
   });
 
-  test("staff cannot change the status of an escalated complaint; only the admin can", async () => {
+  test("the grievance cell can resolve an escalated complaint; the student cannot change its status", async () => {
     const c = await fileComplaint(student, cat.id);
     await setDue(c.code, -HOUR);
     await escalateOverdue();
-    const res = await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(staff)).send({ status: "RESOLVED", remark: REMARK });
-    expect(res.status).toBe(409);
+    expect((await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(student)).send({ status: "RESOLVED", remark: REMARK })).status).toBe(403);
+    const res = await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(member)).send({ status: "RESOLVED", remark: REMARK });
+    expect(res.status).toBe(200);
   });
 });
 
 describe("deadline reminder job (FR-29)", () => {
-  test("reminds the assigned staff member once about complaints due within 24 hours", async () => {
+  test("reminds the assigned grievance cell member once about complaints due within 24 hours", async () => {
     const soon = await fileComplaint(student, cat.id, { title: "Projector not working" });
     const later = await fileComplaint(student, cat.id);
     await setDue(soon.code, 5 * HOUR);
@@ -91,7 +92,7 @@ describe("deadline reminder job (FR-29)", () => {
 
     expect(await remindDueSoon()).toEqual({ reminded: 1 });
     expect(await remindDueSoon()).toEqual({ reminded: 0 });
-    const [n] = await notes(staff.id, "DEADLINE_REMINDER");
+    const [n] = await notes(member.id, "DEADLINE_REMINDER");
     expect(n.message).toMatch(new RegExp(`${soon.code} is due within 24 hours`));
     expect(await notes(student.id, "DEADLINE_REMINDER")).toHaveLength(0);
   });
@@ -109,8 +110,8 @@ describe("deadline reminder job (FR-29)", () => {
 describe("auto-close job (BR-7)", () => {
   async function resolved(daysAgo) {
     const c = await fileComplaint(student, cat.id);
-    await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(staff)).send({ status: "IN_PROGRESS" });
-    await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(staff)).send({ status: "RESOLVED", remark: REMARK });
+    await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(member)).send({ status: "IN_PROGRESS" });
+    await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(member)).send({ status: "RESOLVED", remark: REMARK });
     await prisma.complaint.update({ where: { code: c.code }, data: { resolvedAt: new Date(Date.now() - daysAgo * DAY) } });
     return c;
   }

@@ -1,7 +1,7 @@
 # CampusVoice: User Acceptance Testing (UAT) plan
 
 Phase 7, report §6.5. This replaces the requirements survey that the team decided not to run (2026-12-11):
-real students and staff try the finished system, and their results check the requirements (report §3.1.4).
+real students and grievance cell members try the finished system, and their results check the requirements (report §3.1.4).
 
 **Only real results go in the report.** Do not fill in, estimate or "round up" any answer, time or score.
 If fewer people take part than planned, report the number who did.
@@ -11,16 +11,15 @@ If fewer people take part than planned, report the number who did.
 | Role | How many | Who |
 | --- | --- | --- |
 | Student | 6 to 10 | Students from at least two years and two departments. Not on the project team |
-| Staff | 2 or 3 | Teachers or office staff who handle student problems (hostel, library, exams) |
-| Admin | 1 | Someone who could run a grievance cell, e.g. a faculty member or the guide |
+| Grievance cell | 2 to 4 | People who could sit on the college's grievance cell and handle complaints, e.g. faculty members or the guide. There is no separate staff role (removed 2026-12-21) |
 
 Ask each person for consent before starting (the short script is in section 6). Record people by code only
-(S1, S2 … T1, T2 … A1), never by name, in all sheets and in the report.
+(S1, S2 … G1, G2 …), never by name, in all sheets and in the report.
 
 ## 2. Before the session
 
 1. Use a separate testing deployment, never the site with real complaints (see `DEPLOY.md`).
-   Run `npm run setup` there for the admin, and create the staff accounts the tasks need from the admin's People page.
+   Run `npm run setup` there for the first admin, and create an account for each other grievance cell participant from the People page.
 2. Students register their own account during the session (task S1), so use a site where
    `REQUIRE_EMAIL_VERIFICATION=false`, or one with a working mail server.
 3. Have ready: a phone and a laptop, a timer, a printed copy of the tasks for each person, the
@@ -40,27 +39,22 @@ than 2 minutes, mark the task "failed", help them, and move on. Start the timer 
 | S1 | Create an account with your college email | Dashboard is shown | FR-1 |
 | S2 | The projector in your classroom has not worked for a week. Report it, with a photo (any photo) | Tracking ID is shown | FR-6, FR-7, FR-9, **NFR-1: under 2 minutes** |
 | S3 | Find out what is happening to the complaint you just made | Complaint page with its status is open | FR-11, FR-12 |
-| S4 | Report a sensitive problem without your name being shown to staff | Complaint filed with "anonymous" ticked | FR-8, BR-5 |
+| S4 | Report a sensitive problem without your name being shown to the grievance cell | Complaint filed with "anonymous" ticked | FR-8, BR-5 |
 | S5 | You have a notification. Open it | Notification panel opened and read | FR-26 |
-| S6 | (After staff resolve S2) Rate how your complaint was handled | Rating saved | FR-14 |
+| S6 | (After the grievance cell resolves S2) Rate how your complaint was handled | Rating saved | FR-14 |
 
-### Staff (on a laptop)
-
-| ID | Task | Done when | Requirement |
-| --- | --- | --- | --- |
-| T1 | Find the complaints that are waiting for you | Queue is shown | FR-17 |
-| T2 | Start work on the projector complaint and tell the student | Status "In progress" with a remark | FR-18, FR-26 |
-| T3 | The projector is fixed. Close the complaint for the student | Status "Resolved" with a remark | FR-18, BR-6 |
-| T4 | Open the anonymous complaint. Can you see who sent it? | Person says no; the name is not on screen | BR-5 |
-
-### Admin (on a laptop)
+### Grievance cell (on a laptop, Admin Login)
 
 | ID | Task | Done when | Requirement |
 | --- | --- | --- | --- |
-| A1 | A complaint is waiting for someone to handle it. Give it to the right person | Complaint assigned | FR-22 |
-| A2 | How many complaints were resolved this month, and how long did they take on average? | Person reads both numbers | FR-30 |
-| A3 | Download a report you could send to the principal | PDF downloaded | FR-32 |
-| A4 | Give urgent complaints 3 days instead of 2 | Deadline saved | FR-24 |
+| G1 | Find the complaints that are waiting for you | Own queue is shown | FR-17 |
+| G2 | Start work on the projector complaint and tell the student | Status "In progress" with a remark | FR-18, FR-26 |
+| G3 | The projector is fixed. Close the complaint for the student | Status "Resolved" with a remark | FR-18, BR-6 |
+| G4 | Open the anonymous complaint. Can you see who sent it? | Person says no; the name is not on screen | BR-5 |
+| G5 | A complaint is waiting for someone to handle it. Give it to the right member of the cell | Complaint assigned | FR-22 |
+| G6 | How many complaints were resolved this month, and how long did they take on average? | Person reads both numbers | FR-30 |
+| G7 | Download a report you could send to the principal | PDF downloaded | FR-32 |
+| G8 | Give urgent complaints 3 days instead of 2 | Deadline saved | FR-24 |
 
 ## 4. After the tasks
 
@@ -91,4 +85,4 @@ than 2 minutes, mark the task "failed", help them, and move on. Start the timer 
 > We are testing a student complaint website for our final-year project. We are testing the website,
 > not you: if something is hard, that is the website's fault. It takes about 15 minutes. We will write down
 > what you do and how long it takes, and ask you to fill in a short form. We will not record your name;
-> you will only be called S1, T1 and so on. You can stop at any time. Is that all right?
+> you will only be called S1, G1 and so on. You can stop at any time. Is that all right?

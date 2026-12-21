@@ -40,6 +40,7 @@
   [0.2], [2026-12-11], [Requirements based on the literature review and the AICTE and UGC grievance regulations instead of interviews (Section 3.1)],
   [0.3], [2026-12-11], [Software list: charts built in HTML and CSS instead of Chart.js; PDFKit added for PDF reports (Section 3.10)],
   [0.4], [2026-12-19], [FR-34 added (mark a complaint as ragging or harassment); BR-4 extended (the sensitive category cannot be lowered or hidden), after a design review found that a ragging complaint filed under another category missed its route],
+  [0.5], [2026-12-21], [Staff role removed at the team's request: the grievance cell (admin) receives and resolves every complaint. User classes reduced to Student and Admin; FR-2, FR-8, FR-12, FR-17 to FR-19, FR-21 to FR-23, FR-25, FR-27, FR-29, FR-34 and BR-5 reworded; FR-20 (forward to admin) and FR-33 (staff figures) removed],
 )
 #table(
   columns: (1fr, 1fr),

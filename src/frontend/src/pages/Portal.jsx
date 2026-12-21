@@ -1,4 +1,4 @@
-// Separate login pages for students (/student), staff (/staff) and the grievance cell (/admin).
+// Separate login pages for students (/student) and the grievance cell (/admin).
 // Each explains its side and accepts only its own role (see LoginForm); /login links to them.
 import { Link } from "react-router";
 import AuthLayout from "./AuthLayout";
@@ -16,7 +16,7 @@ const PORTALS = {
     steps: [
       "Raise a complaint in any category, with up to three photos or documents.",
       "Get a tracking ID at once and follow every status change.",
-      "Choose to stay anonymous: staff never see your name.",
+      "Choose to stay anonymous: the grievance cell never sees your name.",
       "Rate the fix, or reopen the complaint within seven days.",
     ],
     footer: (
@@ -30,35 +30,18 @@ const PORTALS = {
     ),
     other: { to: "/login", text: "Not a student? Choose another login" },
   },
-  staff: {
-    eyebrow: "Staff Login",
-    roles: ["STAFF"],
-    emailLabel: "Staff email",
-    title: "Complaints sent to you.",
-    lead: "Log in to see the complaints assigned to you, most urgent first.",
-    side: "Every complaint has an owner and a deadline.",
-    stepsTitle: "What you can do here",
-    steps: [
-      "See your queue of open complaints, sorted by deadline.",
-      "Update the status with a remark the student can read.",
-      "Reply to the student, or add internal notes that only staff and the grievance cell see.",
-      "Overdue complaints are escalated to the grievance cell.",
-    ],
-    footer: <p className="text-center text-sm text-navy-soft">Faculty and staff accounts are created by the grievance cell. Ask them if you do not have one.</p>,
-    other: { to: "/login", text: "Not staff? Choose another login" },
-  },
   admin: {
     eyebrow: "Admin Login",
     roles: ["ADMIN"],
     emailLabel: "Admin email",
     title: "Grievance cell.",
-    lead: "Log in to oversee every complaint, the people who handle them and the reports.",
+    lead: "Log in to receive, resolve and report on every complaint.",
     side: "Every complaint is seen through to the end.",
     stepsTitle: "What you can do here",
     steps: [
       "See open, overdue and escalated complaints at a glance.",
-      "Assign complaints and take over escalated ones.",
-      "Add staff accounts and set categories and deadlines.",
+      "Update the status, reply to the student and keep internal notes.",
+      "Assign complaints within the grievance cell; add members, categories and deadlines.",
       "Read reports and download them as CSV or PDF.",
     ],
     footer: <p className="text-center text-sm text-navy-soft">Admin accounts are created by an existing admin. There is no sign-up here.</p>,

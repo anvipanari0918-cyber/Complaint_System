@@ -9,7 +9,7 @@ function Due({ c }) {
   return <span className={c.isOverdue ? "font-semibold text-danger" : ""}>{text}</span>;
 }
 
-// compact: for a narrower column (the staff queue): no Category column, and the table only from xl,
+// compact: for a narrower column (the admin overview queue): no Category column, and the table only from xl,
 // with stacked rows below that, so nothing runs out of its card.
 export default function ComplaintRows({ items, showStudent = false, showAssignee = false, extra, compact = false }) {
   return (

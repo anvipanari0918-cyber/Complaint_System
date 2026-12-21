@@ -11,7 +11,7 @@ const complaints = require("./routes/complaints");
 const attachments = require("./routes/attachments");
 const notifications = require("./routes/notifications");
 const { categories, users } = require("./routes/admin");
-const { reports, stats, slaRules } = require("./routes/reports");
+const { reports, slaRules } = require("./routes/reports");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -34,7 +34,6 @@ api.use("/notifications", notifications);
 api.use("/categories", categories);
 api.use("/users", users);
 api.use("/reports", reports);
-api.use("/stats", stats);
 api.use("/sla-rules", slaRules);
 app.use("/api/v1", api);
 

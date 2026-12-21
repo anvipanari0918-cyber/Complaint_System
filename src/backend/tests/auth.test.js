@@ -47,12 +47,21 @@ describe("POST /auth/register (FR-1)", () => {
 
 describe("POST /auth/login (FR-3)", () => {
   test("returns a token that works on /me", async () => {
-    const u = await makeUser("STAFF");
+    const u = await makeUser("ADMIN");
     const res = await api().post("/api/v1/auth/login").send({ email: u.email.toUpperCase(), password: PASSWORD });
     expect(res.status).toBe(200);
     const me = await api().get("/api/v1/me").set("Authorization", `Bearer ${res.body.token}`);
     expect(me.status).toBe(200);
-    expect(me.body.user).toMatchObject({ id: u.id, role: "STAFF" });
+    expect(me.body.user).toMatchObject({ id: u.id, role: "ADMIN" });
+  });
+
+  test("an old staff account can no longer log in or use its session (staff role removed)", async () => {
+    const u = await makeUser("STAFF"); // left over from before 2026-12-21
+    const res = await api().post("/api/v1/auth/login").send({ email: u.email, password: PASSWORD });
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toMatch(/no longer used/);
+    const me = await api().get("/api/v1/me").set("Authorization", `Bearer ${u.token}`);
+    expect(me.status).toBe(401);
   });
 
   test("same error for wrong password and unknown email", async () => {

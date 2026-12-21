@@ -5,16 +5,13 @@ digraph dfd0 {
   edge  [fontname="Liberation Sans", fontsize=8.5, color="#5b6b7f"];
 
   student [label="Student", shape=box, style=filled, fillcolor="#f4f4f4"];
-  staff   [label="Staff", shape=box, style=filled, fillcolor="#f4f4f4"];
-  admin   [label="Admin", shape=box, style=filled, fillcolor="#f4f4f4"];
+  admin   [label="Admin\n(Grievance Cell)", shape=box, style=filled, fillcolor="#f4f4f4"];
   email   [label="Email service", shape=box, style=filled, fillcolor="#f4f4f4"];
   sys     [label="0\nCampusVoice\nComplaint System", shape=circle, style=filled, fillcolor="#eef4fb", color="#5b6b7f", width=1.7, fixedsize=true];
 
   student -> sys [label="registration, complaint,\nattachments, comment, rating"];
   sys -> student [label="complaint ID, status,\nremarks, notifications"];
-  staff -> sys [label="status update, remark"];
-  sys -> staff [label="assigned complaints,\nreminders"];
-  admin -> sys [label="users, categories,\ndeadlines, assignment"];
-  sys -> admin [label="escalations, dashboard,\nreports"];
+  admin -> sys [label="status update, remark,\nusers, categories,\ndeadlines, assignment"];
+  sys -> admin [label="assigned complaints, reminders,\nescalations, dashboard, reports"];
   sys -> email [label="notification emails"];
 }

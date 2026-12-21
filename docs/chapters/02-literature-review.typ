@@ -84,7 +84,7 @@ No single paper reviewed combines online submission, live status tracking, autom
     [No deadlines or escalation], [None of the college portals reviewed escalates stalled complaints automatically [5, 6, 12, 15]], [Complaints not resolved within a set number of days are escalated to a higher authority automatically],
     [Students fear being identified], [Anonymity appears only in blockchain systems, which are heavy for one college [13, 17]], [Anonymous complaint option for sensitive issues such as ragging, using ordinary database access control],
     [No measure of resolution quality], [Satisfaction drives loyalty [16], yet the system papers reviewed describe no feedback step after a complaint is closed [4, 5, 6]], [Student rating and comment once a complaint is closed, plus an admin dashboard of resolution times],
-    [Separate tools for students and staff], [Separate views for the people who complain and the people who resolve worked well in [19]], [One web app with student, staff and admin roles],
+    [Separate tools for students and staff], [Separate views for the people who complain and the people who resolve worked well in [19]], [One web app with a student side and a grievance cell (admin) side],
   )),
   caption: [Research gaps and the CampusVoice response],
 ) <tab:gaps>

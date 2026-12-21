@@ -44,9 +44,9 @@ test("a student registers, confirms their email, raises a complaint with a photo
   await expect(page.getByRole("button", { name: /Download.*leak\.png/ })).toBeVisible();
 });
 
-test("the hostel warden finds it in the queue and resolves it", async ({ page }) => {
-  await loginAs(page, USERS.warden);
-  await page.goto("/app/staff");
+test("the grievance cell member for Hostel finds it in their queue and resolves it (FR-17, FR-18)", async ({ page }) => {
+  await loginAs(page, USERS.member);
+  await page.goto("/app/admin");
   await expect(page.getByRole("heading", { name: "Your queue", exact: true })).toBeVisible();
   await page.getByRole("link", { name: /Water cooler on 3rd floor leaking/ }).first().click();
 
@@ -78,7 +78,7 @@ test("the student is notified and sees the resolution on the timeline", async ({
   await expect(page.getByRole("button", { name: "Reopen complaint" })).toBeVisible(); // FR-15
 });
 
-test("anonymous complaints never show the student's name to staff", async ({ page, browser }) => {
+test("anonymous complaints never show the student's name to the grievance cell", async ({ page, browser }) => {
   await loginAs(page, USERS.student);
   await page.goto("/app/complaints/new");
   await page.getByLabel("Category").selectOption({ label: "Hostel" });
@@ -89,14 +89,14 @@ test("anonymous complaints never show the student's name to staff", async ({ pag
   const anonCode = (await page.locator("#tracking-id").textContent()).trim();
 
   const staff = await browser.newPage();
-  await loginAs(staff, USERS.warden);
+  await loginAs(staff, USERS.member);
   await staff.goto(`/app/complaints/${anonCode}`);
   await expect(staff.getByText("Anonymous student").first()).toBeVisible();
   await expect(staff.getByText("Test Student 1")).toHaveCount(0);
   await staff.close();
 });
 
-test("staff move a complaint filed elsewhere to the grievance cell as ragging (FR-34, BR-4)", async ({ page, browser }) => {
+test("the grievance cell moves a complaint filed elsewhere to the ragging category (FR-34, BR-4)", async ({ page, browser }) => {
   await loginAs(page, USERS.student);
   await page.goto("/app/complaints/new");
   await page.getByLabel("Category").selectOption({ label: "Hostel" });
@@ -106,12 +106,12 @@ test("staff move a complaint filed elsewhere to the grievance cell as ragging (F
   const code = (await page.locator("#tracking-id").textContent()).trim();
 
   const staff = await browser.newPage();
-  await loginAs(staff, USERS.warden);
+  await loginAs(staff, USERS.member);
   await staff.goto(`/app/complaints/${code}`);
   await staff.getByText("This is ragging or harassment").click();
   await staff.getByLabel("What makes it ragging or harassment?").fill("Seniors forcing juniors to stand at night is ragging.");
   await staff.getByRole("button", { name: "Move to the grievance cell" }).click();
-  await expect(staff.getByRole("heading", { name: "Moved to the grievance cell" })).toBeVisible();
+  await expect(staff.getByRole("status")).toContainText("Moved to the grievance cell");
   await staff.close();
 
   await page.goto(`/app/complaints/${code}`);
@@ -129,7 +129,7 @@ test("rejecting a complaint asks for confirmation first", async ({ page, browser
   const code = (await page.locator("#tracking-id").textContent()).trim();
 
   const staff = await browser.newPage();
-  await loginAs(staff, USERS.warden);
+  await loginAs(staff, USERS.member);
   await staff.goto(`/app/complaints/${code}`);
   await staff.getByLabel("New status").selectOption({ label: "Rejected" });
   await staff.getByLabel("Remark for the student").fill("The remote is not hostel property; please ask the student council.");
@@ -143,14 +143,14 @@ test("rejecting a complaint asks for confirmation first", async ({ page, browser
   await staff.close();
 });
 
-test("the grievance cell assigns a complaint that has no owner", async ({ page }) => {
+test("the grievance cell assigns a complaint that has no owner to one of its members (FR-22)", async ({ page }) => {
   await loginAs(page, USERS.admin);
   await page.goto("/app/admin");
   await expect(page.getByRole("heading", { name: "Waiting for a person" })).toBeVisible();
   await page.getByRole("link", { name: /Notice board not updated/ }).first().click();
-  await page.getByLabel("Assign to").selectOption({ label: "Test Academic Coordinator · Academic Office" });
+  await page.getByLabel("Assign to").selectOption({ label: "Test Grievance Cell Member (Hostel) · Grievance Cell" });
   await page.getByRole("button", { name: "Assign", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Assigned to Test Academic Coordinator");
+  await expect(page.getByRole("status")).toContainText("Assigned to Test Grievance Cell Member (Hostel)");
   await expect(page.getByText("Under review").first()).toBeVisible();
 });
 
@@ -160,7 +160,7 @@ test("a student cannot open someone else's complaint", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Complaint not found" })).toBeVisible();
 });
 
-test("the student rates the resolution, and the rating reaches staff and reports (FR-14)", async ({ page, browser }) => {
+test("the student rates the resolution, and the rating reaches the grievance cell and reports (FR-14)", async ({ page, browser }) => {
   await page.goto("/student");
   await page.getByLabel("College email").fill("asha.e2e@college.edu");
   await page.getByLabel("Password").fill("Secret123");
@@ -180,7 +180,7 @@ test("the student rates the resolution, and the rating reaches staff and reports
   await expect(feedback.getByRole("button", { name: "Change your rating" })).toBeVisible();
 
   const warden = await browser.newPage();
-  await loginAs(warden, USERS.warden);
+  await loginAs(warden, USERS.member);
   await warden.goto(`/app/complaints/${code}`);
   await expect(warden.getByText("Student's rating")).toBeVisible();
   await expect(warden.getByText("“Fixed the same day. Thank you.”")).toBeVisible();

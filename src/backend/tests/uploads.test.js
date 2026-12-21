@@ -7,11 +7,11 @@ const { api, prisma, resetDb, makeUser, makeCategory, bearer } = require("./help
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n");
 
-let student, staff, other, cat;
+let student, member, other, cat;
 beforeEach(async () => {
   await resetDb();
-  [student, staff, other] = await Promise.all([makeUser("STUDENT"), makeUser("STAFF"), makeUser("STUDENT")]);
-  cat = await makeCategory({ staffId: staff.id });
+  [student, member, other] = await Promise.all([makeUser("STUDENT"), makeUser("ADMIN"), makeUser("STUDENT")]);
+  cat = await makeCategory({ staffId: member.id });
 });
 afterAll(() => prisma.$disconnect());
 
@@ -68,10 +68,10 @@ test("rejects more than 3 files", async () => {
   expect(filesOnDisk()).toHaveLength(0);
 });
 
-test("download works for the owner and assigned staff, 404 for others", async () => {
+test("download works for the owner and the grievance cell, 404 for other students", async () => {
   const res = await base(student).attach("attachments", PNG, { filename: "leak.png", contentType: "image/png" });
   const id = res.body.complaint.attachments[0].id;
-  for (const u of [student, staff]) {
+  for (const u of [student, member]) {
     const dl = await api().get(`/api/v1/attachments/${id}`).set(bearer(u)).buffer(true).parse((r, cb) => {
       const chunks = [];
       r.on("data", (c) => chunks.push(c));

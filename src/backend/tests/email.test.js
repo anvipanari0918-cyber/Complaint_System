@@ -18,17 +18,17 @@ afterAll(() => prisma.$disconnect());
 
 describe("notification emails (FR-26, FR-27)", () => {
   test("each notification is emailed once to its recipient, with a link to the complaint", async () => {
-    const [student, staff] = await Promise.all([makeUser("STUDENT"), makeUser("STAFF")]);
-    const cat = await makeCategory({ staffId: staff.id });
+    const [student, member] = await Promise.all([makeUser("STUDENT"), makeUser("ADMIN")]);
+    const cat = await makeCategory({ staffId: member.id });
     const c = await fileComplaint(student, cat.id, { title: "Water cooler broken" });
-    await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(staff)).send({ status: "IN_PROGRESS" });
+    await api().patch(`/api/v1/complaints/${c.code}/status`).set(bearer(member)).send({ status: "IN_PROGRESS" });
 
     expect(await sendPendingEmails()).toEqual({ sent: 2, failed: 0 });
     expect(await sendPendingEmails()).toEqual({ sent: 0, failed: 0 });
 
-    const [toStaff] = mailsTo(staff.email);
-    expect(toStaff.subject).toContain(c.code);
-    expect(toStaff.text).toContain("Water cooler broken");
+    const [toMember] = mailsTo(member.email);
+    expect(toMember.subject).toContain(c.code);
+    expect(toMember.text).toContain("Water cooler broken");
     const [toStudent] = mailsTo(student.email);
     expect(toStudent.subject).toMatch(/is now In progress/);
     expect(toStudent.text).toContain(`${config.appUrl}/app/complaints/${c.code}`);
@@ -36,30 +36,30 @@ describe("notification emails (FR-26, FR-27)", () => {
   });
 
   test("emails about an anonymous complaint never name the student (BR-5)", async () => {
-    const [student, staff] = await Promise.all([makeUser("STUDENT", { name: "Riya Kulkarni" }), makeUser("STAFF")]);
-    const cat = await makeCategory({ staffId: staff.id });
+    const [student, member] = await Promise.all([makeUser("STUDENT", { name: "Riya Kulkarni" }), makeUser("ADMIN")]);
+    const cat = await makeCategory({ staffId: member.id });
     await fileComplaint(student, cat.id, { isAnonymous: true });
     await sendPendingEmails();
-    const [mail] = mailsTo(staff.email);
+    const [mail] = mailsTo(member.email);
     expect(mail.text + mail.html + mail.subject).not.toContain("Riya");
     expect(mail.text).not.toContain(student.email);
   });
 
   test("deactivated users get no email; old notifications are skipped", async () => {
-    const [student, staff] = await Promise.all([makeUser("STUDENT"), makeUser("STAFF")]);
-    const cat = await makeCategory({ staffId: staff.id });
+    const [student, member] = await Promise.all([makeUser("STUDENT"), makeUser("ADMIN")]);
+    const cat = await makeCategory({ staffId: member.id });
     await fileComplaint(student, cat.id);
-    await prisma.user.update({ where: { id: staff.id }, data: { isActive: false } });
+    await prisma.user.update({ where: { id: member.id }, data: { isActive: false } });
     expect(await sendPendingEmails()).toEqual({ sent: 0, failed: 0 });
 
-    await prisma.user.update({ where: { id: staff.id }, data: { isActive: true } });
+    await prisma.user.update({ where: { id: member.id }, data: { isActive: true } });
     await prisma.notification.updateMany({ data: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) } });
     expect(await sendPendingEmails()).toEqual({ sent: 0, failed: 0 });
   });
 
   test("a failed send is retried on the next run", async () => {
-    const [student, staff] = await Promise.all([makeUser("STUDENT"), makeUser("STAFF")]);
-    const cat = await makeCategory({ staffId: staff.id });
+    const [student, member] = await Promise.all([makeUser("STUDENT"), makeUser("ADMIN")]);
+    const cat = await makeCategory({ staffId: member.id });
     await fileComplaint(student, cat.id);
     const spy = jest.spyOn(mailer, "sendMail").mockRejectedValueOnce(new Error("SMTP down"));
     expect(await sendPendingEmails(new Date(), { logger: quiet })).toEqual({ sent: 0, failed: 1 });
@@ -150,7 +150,7 @@ describe("password reset (FR-4)", () => {
   });
 
   test("the answer does not reveal whether an account exists; deactivated accounts get no link", async () => {
-    const user = await makeUser("STAFF", { isActive: false });
+    const user = await makeUser("ADMIN", { isActive: false });
     const a = await api().post("/api/v1/auth/forgot-password").send({ email: user.email });
     const b = await api().post("/api/v1/auth/forgot-password").send({ email: "nobody@college.edu" });
     expect(a.status).toBe(202);

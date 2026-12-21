@@ -76,8 +76,8 @@ r.get("/", validate(listSchema, "query"), async (req, res) => {
 // FR-12: detail with timeline.
 r.get("/:code", async (req, res) => detail(req, res, await svc.getVisible(req.user, req.params.code)));
 
-// FR-18: status update by the assigned staff member or an admin.
-r.patch("/:code/status", requireRole("STAFF", "ADMIN"), validate(statusSchema), async (req, res) =>
+// FR-18: status update by the grievance cell.
+r.patch("/:code/status", requireRole("ADMIN"), validate(statusSchema), async (req, res) =>
   detail(req, res, await svc.changeStatus(req.user, req.params.code, req.body))
 );
 
@@ -91,13 +91,8 @@ r.patch("/:code/priority", requireRole("STUDENT", "ADMIN"), validate(prioritySch
   detail(req, res, await svc.changePriority(req.user, req.params.code, req.body))
 );
 
-// FR-20: staff sends a complaint back to the grievance cell.
-r.post("/:code/forward", requireRole("STAFF"), validate(noteSchema), async (req, res) =>
-  res.json(await svc.forwardToAdmin(req.user, req.params.code, req.body.note))
-);
-
-// FR-34, BR-4: staff or the admin mark a complaint as ragging or harassment.
-r.post("/:code/mark-sensitive", requireRole("STAFF", "ADMIN"), validate(noteSchema), async (req, res) =>
+// FR-34, BR-4: the admin marks a complaint as ragging or harassment.
+r.post("/:code/mark-sensitive", requireRole("ADMIN"), validate(noteSchema), async (req, res) =>
   detail(req, res, await svc.markSensitive(req.user, req.params.code, req.body.note))
 );
 
