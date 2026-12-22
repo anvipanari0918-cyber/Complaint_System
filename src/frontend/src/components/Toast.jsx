@@ -59,11 +59,10 @@ export function ToastProvider({ children }) {
         {msg && (
           <p
             key={msg.key}
-            className={`toast surface pointer-events-auto flex items-center gap-3 px-4 py-3 text-sm font-semibold ${leaving ? "is-leaving" : ""}`}
+            className={`toast pointer-events-auto flex items-center gap-3 rounded-[var(--radius-ui)] border border-success/30 bg-success-bg px-4 py-2.5 text-sm font-semibold text-success shadow-[var(--shadow-pop)] ${leaving ? "is-leaving" : ""}`}
             onPointerEnter={pause}
             onPointerLeave={resume}
           >
-            <span className="dot-accent" aria-hidden="true" />
             {msg.text}
           </p>
         )}

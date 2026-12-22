@@ -68,7 +68,7 @@ try {
     await page.getByLabel("Description").fill("Automatic check that the live site accepts complaints. Safe to delete.");
     await page.locator('input[type="file"]').setInputFiles({ name: "check.png", mimeType: "image/png", buffer: PNG });
     await page.getByRole("button", { name: "Submit complaint" }).click();
-    await page.getByRole("heading", { name: "Thank you. It is on record." }).waitFor();
+    await page.getByRole("heading", { name: "Complaint submitted" }).waitFor();
     code = (await page.locator("#tracking-id").textContent()).trim();
   });
   await step("student downloads the attachment", async () => {

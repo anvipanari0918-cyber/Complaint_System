@@ -45,16 +45,16 @@ export default function ComplaintList() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const [eyebrow, title] = TITLES[user.role];
+  const [, title] = TITLES[user.role];
   const filtered = filters.q || filters.status || filters.priority || filters.categoryId || filters.overdue || filters.assignedTo;
 
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title={title}>
+      <PageHeader title={title}>
         {user.role === "STUDENT" && <ButtonLink to="/app/complaints/new">Raise a complaint</ButtonLink>}
       </PageHeader>
 
-      <form role="search" className="surface mb-8 grid gap-5 p-6 sm:grid-cols-2 md:p-7 lg:grid-cols-12 lg:items-end" onSubmit={(e) => e.preventDefault()}>
+      <form role="search" className="surface mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end" onSubmit={(e) => e.preventDefault()}>
         <div className="sm:col-span-2 lg:col-span-4">
           <label htmlFor="q" className="label">
             Search
@@ -106,16 +106,21 @@ export default function ComplaintList() {
       {loading && !data && <Loading />}
       {data && (
         <>
-          <p className="mb-4 text-sm text-navy-soft" aria-live="polite">
-            {data.total} complaint{data.total === 1 ? "" : "s"}
-            {filtered ? " match these filters" : ""}
-          </p>
           {data.items.length === 0 ? (
-            <EmptyState title={filtered ? "No complaints match" : "No complaints yet"}>{filtered ? "Try removing a filter." : "Complaints will appear here as soon as they are raised."}</EmptyState>
+            <>
+              <p className="sr-only" aria-live="polite">
+                0 complaints
+              </p>
+              <EmptyState title={filtered ? "No complaints match" : "No complaints yet"}>{filtered ? "Try removing a filter." : "Complaints will appear here as soon as they are raised."}</EmptyState>
+            </>
           ) : (
-            <div className="surface px-5 py-2 md:px-6">
+            <section className="surface overflow-hidden" aria-label="Complaints">
+              <p className="panel-head text-sm text-ink-soft" aria-live="polite">
+                {data.total} complaint{data.total === 1 ? "" : "s"}
+                {filtered ? " match these filters" : ""}
+              </p>
               <ComplaintRows items={data.items} showStudent={user.role !== "STUDENT"} showAssignee={user.role === "ADMIN"} />
-            </div>
+            </section>
           )}
           <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={(p) => update({ page: p })} />
         </>

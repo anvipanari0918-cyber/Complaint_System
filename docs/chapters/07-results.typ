@@ -23,7 +23,7 @@ These screenshots show demonstration data marked "[DEMO]", or test fixtures mark
     columns: (1fr, 1.6fr, auto),
     table.header([*Check*], [*Result*], [*Section*]),
     [Backend API tests], [129 of 129 passed; 94.6% of statements and 81.1% of branches covered], [§6.2],
-    [Browser tests], [58 of 58 passed, including the full student–grievance cell journey], [§6.3],
+    [Browser tests], [61 of 61 passed, including the full student–grievance cell journey], [§6.3],
     [Accessibility], [18 pages checked with axe-core against WCAG 2.1 A and AA; no serious or critical problems], [§6.3],
     [Phone layout], [No sideways scrolling on 10 pages at Pixel 7 size; menu works], [§6.3],
     [Test cases], [TC-1 to TC-12 all passed; 10 of them run through the interface], [§6.4],

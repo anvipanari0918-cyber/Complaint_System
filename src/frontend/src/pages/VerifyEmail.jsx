@@ -21,7 +21,7 @@ export default function VerifyEmail() {
       .catch(setError);
   }, [token, verifyEmail, navigate]);
 
-  const side = "Your concerns, on record, with a name and a date beside every reply.";
+  const side = null;
   if (token && !error)
     return (
       <AuthLayout title="Confirming your email…" side={side}>

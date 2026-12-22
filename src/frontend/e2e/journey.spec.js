@@ -24,7 +24,7 @@ test("a student registers, confirms their email, raises a complaint with a photo
   await expect(page.getByText("asha.e2e@college.edu")).toBeVisible();
   const mail = await latestMail("asha.e2e@college.edu", { subject: /Confirm/ });
   await page.goto(linkIn(mail));
-  await expect(page.getByRole("heading", { name: /Asha\./ })).toBeVisible();
+  await expect(page.getByText("Welcome, Asha Kulkarni.")).toBeVisible();
 
   await page.getByRole("link", { name: "Raise a complaint" }).first().click();
   await page.getByLabel("Category").selectOption({ label: "Hostel" });
@@ -34,7 +34,7 @@ test("a student registers, confirms their email, raises a complaint with a photo
   await expect(page.getByRole("button", { name: "Remove leak.png" })).toBeVisible();
   await page.getByRole("button", { name: "Submit complaint" }).click();
 
-  await expect(page.getByRole("heading", { name: "Thank you. It is on record." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Complaint submitted" })).toBeVisible();
   code = (await page.locator("#tracking-id").textContent()).trim();
   expect(code).toMatch(/^CV-\d{4}-\d{6}$/);
 
@@ -195,7 +195,7 @@ test("the grievance cell reads the reports and downloads the CSV and PDF (FR-30,
   await page.getByLabel("Period").selectOption({ label: "All time" });
   await expect(page).toHaveURL(/period=all/);
 
-  const figures = page.getByRole("region", { name: "Key figures" });
+  const figures = page.getByRole("list", { name: "Key figures" });
   await expect(figures.getByText("Average rating")).toBeVisible();
   await expect(figures.getByText("4/5")).toBeVisible();
   await expect(page.getByRole("list", { name: "Complaints by category" }).getByRole("listitem", { name: /^Hostel: / })).toBeVisible();
@@ -243,7 +243,7 @@ test("a student who forgot the password resets it from the emailed link (FR-4)",
 
   await page.getByRole("link", { name: "Log in" }).click();
   await page.getByRole("link", { name: "Student Login" }).click();
-  await expect(page.getByRole("heading", { name: "Raise and track your complaints." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Student Login" })).toBeVisible();
   await page.getByLabel("College email").fill("asha.e2e@college.edu");
   await page.getByLabel("Password").fill("Fresh2027");
   await page.getByRole("button", { name: "Log in" }).click();

@@ -1,367 +1,226 @@
 @import "tailwindcss";
 
 /*
-  CampusVoice design tokens: Ice Blue + Tangerine.
-  Ice blue is the dominant page background; soft white (paper) for cards, forms and panels; deep navy
-  for text, the navigation bar and borders; tangerine only for primary buttons, important actions and
-  highlights; muted blue as a secondary accent. Status colours: Pending tangerine, In progress muted
-  blue, Resolved sage, Rejected blush, Closed fog, Escalated apricot (warning).
-  Contrast (WCAG): navy on ice 11.9:1, on paper 13.6:1, on tangerine 8.0:1; navy-soft on ice 5.8:1;
-  tangerine on navy 8.0:1; danger on paper 6.6:1. Tangerine and muted blue are never used for text
-  on light backgrounds (1.5:1 and 1.8:1); there they are fills behind navy text.
+  CampusVoice design tokens: a standard college ERP / student information system look (decided 2026-12-22,
+  report §5.3.1). Light grey page, white panels with thin borders, one institutional blue for the header bar,
+  primary buttons, links and selection, dark slate text. Status colours appear only in badges and alerts,
+  always as a light tint with dark text of the same hue. One system font stack, nothing to download.
+  Contrast (WCAG 2.1): ink on page 13.8:1, ink-soft on page 5.8:1 and on white 6.4:1; white on brand 8.4:1;
+  brand on white 8.4:1; each status text colour on its own tint 5.5:1 or more; danger on white 6.6:1; input and checkbox borders (line-strong) on white 3.2:1.
 */
 @theme {
-  --color-ice: #d9eef4;
-  --color-ice-deep: #c7e3ec;
-  --color-paper: #f7faf8;
-  --color-navy: #172b46;
-  --color-navy-soft: #4a5b73;
-  --color-navy-deep: #0f1e33;
-  --color-tangerine: #ffb17a;
-  --color-tangerine-deep: #f79c5c;
-  --color-mist: #8ab9c9;
-  --color-sage: #dcefe4;
-  --color-apricot: #fbe8d8;
-  --color-blush: #f2c5c5;
-  --color-fog: #e5e7eb;
-  --color-danger: #9b3a2e;
-  /* Blue-grey: decorative elements only (question marks, bubbles); never text. */
-  --color-slate: #8295a9;
-  --color-line: rgb(23 43 70 / 0.12);
-  --color-line-strong: rgb(23 43 70 / 0.28);
-  /* Chart marks (report §5.5.2). Checked with a palette validator against ice and paper:
-     lightness band, chroma, colour-blind separation and 3:1 contrast all pass.
-     Tangerine and muted blue themselves are too light to show data on these backgrounds. */
-  --color-chart-1: #1f74a0;
-  --color-chart-2: #c4682b;
-  --color-grid: #e1eaee;
+  --color-page: #f3f5f8;
+  --color-panel: #ffffff;
+  --color-ink: #1d2733;
+  --color-ink-soft: #556070;
+  --color-brand: #1d4e89;
+  --color-brand-dark: #163d6b;
+  --color-brand-tint: #e8f0f9;
+  --color-line: #d6dce4;
+  --color-line-strong: #848fa0;
 
-  --font-display: "Instrument Serif", "Times New Roman", serif;
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Status tints (backgrounds) and their text colours. */
+  --color-info-bg: #e8f0f9;
+  --color-info: #1d4e89;
+  --color-progress-bg: #fdf3d8;
+  --color-progress: #6f5000;
+  --color-escalated-bg: #fde9dc;
+  --color-escalated: #8f3a0b;
+  --color-success-bg: #e4f2e8;
+  --color-success: #1d6332;
+  --color-danger-bg: #fbe8e8;
+  --color-danger: #b42318;
+  --color-neutral-bg: #eceff3;
+  --color-neutral: #4a5565;
 
-  --radius-ui: 12px;
-  --radius-card: 20px;
-  --shadow-soft: 0 1px 2px rgb(23 43 70 / 0.05), 0 12px 32px -16px rgb(23 43 70 / 0.22);
-  --shadow-lift: 0 2px 4px rgb(23 43 70 / 0.06), 0 22px 48px -20px rgb(23 43 70 / 0.32);
+  /* Chart marks (report §5.5.2): brand blue and a burnt orange, 3:1 or more on white, told apart by lightness. */
+  --color-chart-1: #1d4e89;
+  --color-chart-2: #b9561a;
+  --color-grid: #e5e9ef;
+
+  --font-sans: "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+
+  --radius-ui: 4px;
+  --radius-card: 6px;
+  --shadow-pop: 0 4px 12px rgb(29 39 51 / 0.14);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  /* On-screen movement (a line filling, a bar growing): strong ease-in-out. */
-  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
-  /* Shared timings. Deliberate one-offs stay as numbers: toast entrance, landing .page-in and .draw,
-     the reduced-motion fade and the decoration loops. */
-  --dur-colour: 140ms; /* colour and background changes on hover */
-  --dur-press: 160ms; /* button press, focus rings, small transforms */
-  --dur-panel: 200ms; /* popovers, menus, panels that drop in, toast exit */
-  --dur-lift: 260ms; /* card lift on hover, button arrow */
-  --dur-reveal: 700ms; /* landing-page reveals while scrolling */
+  --dur-colour: 120ms; /* colour and background changes on hover */
+  --dur-press: 120ms; /* focus rings, small transforms */
+  --dur-panel: 160ms; /* popovers, menus, panels that drop in, toast exit */
 }
 
 @layer base {
   html {
-    color: var(--color-navy);
-    background: var(--color-ice);
+    color: var(--color-ink);
+    background: var(--color-page);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    scroll-behavior: smooth;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
   }
   body {
     min-height: 100dvh;
-    font-size: 1rem;
-    line-height: 1.6;
-  }
-  /* Soft light: two very faint colour fields behind every page. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(60rem 40rem at 105% -10%, rgb(255 177 122 / 0.16), transparent 60%),
-      radial-gradient(50rem 36rem at -10% 110%, rgb(138 185 201 / 0.22), transparent 60%);
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.04;
+    font-weight: 600;
+    line-height: 1.25;
     text-wrap: balance;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+  h2 {
+    font-size: 1.125rem;
+  }
+  h3 {
+    font-size: 1rem;
   }
   p {
     text-wrap: pretty;
   }
   ::selection {
-    background: var(--color-tangerine);
-    color: var(--color-navy);
+    background: var(--color-brand);
+    color: #fff;
   }
-  /* Visible keyboard focus everywhere: navy ring on light surfaces, tangerine on navy ones. */
   :focus-visible {
-    outline: 2px solid var(--color-navy);
-    outline-offset: 3px;
-    border-radius: 6px;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
   }
+  /* On the blue header bar the focus ring and links switch to white. */
   .on-navy :focus-visible {
-    outline-color: var(--color-tangerine);
+    outline-color: #fff;
   }
   a {
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
   }
 }
 
 @layer components {
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-navy-soft);
-  }
-
+  /* Panels: white, thin border, small radius, no shadow. */
   .surface {
-    background: var(--color-paper);
+    background: var(--color-panel);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-soft);
-  }
-  /* Cards that lift slightly with a light peach glow on hover. Uses the translate property, so it
-     never fights the reveal animation (transform) or Tailwind offsets (--tw-translate-y). */
-  .card-lift {
-    transition:
-      translate var(--dur-lift) var(--ease-out-soft),
-      box-shadow var(--dur-lift) var(--ease-out-soft),
-      border-color var(--dur-lift) ease;
-  }
-  /* Hover lifts only where a real pointer can hover: on phones a tap would leave the card lifted. */
-  @media (hover: hover) and (pointer: fine) {
-    .card-lift:hover {
-      translate: var(--tw-translate-x, 0) calc(var(--tw-translate-y, 0px) - 4px);
-      border-color: rgb(255 177 122 / 0.55);
-      box-shadow:
-        0 2px 4px rgb(23 43 70 / 0.05),
-        0 22px 44px -22px rgb(23 43 70 / 0.35),
-        0 0 0 4px rgb(255 177 122 / 0.14),
-        0 10px 40px -10px rgb(255 177 122 / 0.45);
-    }
   }
   .surface-quiet {
-    background: rgb(247 250 248 / 0.7);
-    border: 1px solid var(--color-line);
+    background: var(--color-panel);
+    border: 1px dashed var(--color-line-strong);
     border-radius: var(--radius-card);
+  }
+  /* Title strip at the top of a panel. */
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-line);
+    background: #f8f9fb;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  .panel-head h2,
+  .panel-head h3,
+  h2.panel-head,
+  h3.panel-head {
+    font-size: 1rem;
+    font-weight: 600;
   }
   .rule {
     border-color: var(--color-line);
   }
 
-  /* Buttons */
+  /* Buttons: rectangular, solid blue primary, outlined secondary. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0.6rem 1.3rem;
-    border-radius: 999px;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-ui);
     border: 1px solid transparent;
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 0.875rem;
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
     transition:
-      transform var(--dur-press) var(--ease-out-soft),
-      background-color var(--dur-press) ease,
-      border-color var(--dur-press) ease,
-      box-shadow var(--dur-press) var(--ease-out-soft),
-      color var(--dur-press) ease;
+      background-color var(--dur-colour) ease,
+      border-color var(--dur-colour) ease,
+      color var(--dur-colour) ease;
     -webkit-tap-highlight-color: transparent;
   }
   .btn:disabled {
     cursor: not-allowed;
     opacity: 0.55;
-    transform: none;
-    box-shadow: none;
   }
   .btn-primary {
-    background: var(--color-tangerine);
-    color: var(--color-navy);
-    box-shadow: 0 1px 0 rgb(23 43 70 / 0.08), 0 8px 18px -10px rgb(247 156 92 / 0.9);
+    background: var(--color-brand);
+    color: #fff;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .btn-primary:not(:disabled):hover {
-      background: var(--color-tangerine-deep);
-      transform: translateY(-2px) scale(1.015);
-      box-shadow:
-        0 1px 0 rgb(23 43 70 / 0.08),
-        0 14px 28px -12px rgb(247 156 92 / 0.95),
-        0 0 0 5px rgb(255 177 122 / 0.22);
-    }
-  }
-  /* Press: a clear but small squeeze, so every tap feels heard. */
+  .btn-primary:not(:disabled):hover,
   .btn-primary:not(:disabled):active {
-    background: var(--color-tangerine-deep);
-    transform: translateY(0) scale(0.97);
-    box-shadow: 0 1px 0 rgb(23 43 70 / 0.08), 0 4px 10px -6px rgb(247 156 92 / 0.9);
-  }
-  /* Login chooser (/login): two equal role buttons. Student is tangerine, Admin navy, so they
-     are told apart at a glance; same size, padding and motion keep them balanced. */
-  .role-choice {
-    display: flex;
-    flex-direction: column;
-    min-height: 8.5rem;
-    padding: 1.25rem 1.4rem 1.2rem;
-    border-radius: var(--radius-card);
-    border: 1px solid transparent;
-    text-align: left;
-    box-shadow: var(--shadow-soft);
-    transition:
-      transform var(--dur-press) var(--ease-out-soft),
-      box-shadow var(--dur-lift) var(--ease-out-soft),
-      background-color var(--dur-colour) ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  @media (min-width: 40rem) {
-    .role-choice {
-      min-height: 11rem;
-      padding: 1.4rem 1.5rem 1.3rem;
-    }
-  }
-  .role-choice-student {
-    background: var(--color-tangerine);
-    color: var(--color-navy);
-  }
-  .role-choice-admin {
-    background: var(--color-navy);
-    color: var(--color-paper);
-  }
-  .role-choice-text {
-    margin-top: 0.35rem;
-    line-height: 1.45;
-  }
-  .role-choice-student .role-choice-text {
-    color: var(--color-navy);
-  }
-  .role-choice-admin .role-choice-text {
-    color: var(--color-ice);
-  }
-  .role-choice:active {
-    transform: scale(0.97);
-  }
-  .role-choice:focus-visible .btn-arrow {
-    transform: translateX(4px);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .role-choice:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lift);
-    }
-    .role-choice:active {
-      transform: translateY(0) scale(0.97);
-    }
-    .role-choice-student:hover {
-      background: var(--color-tangerine-deep);
-    }
-    .role-choice-admin:hover {
-      background: var(--color-navy-deep);
-    }
-    .role-choice:hover .btn-arrow {
-      transform: translateX(4px);
-    }
-  }
-
-  /* Arrow inside a button moves forward on hover. */
-  .btn-arrow {
-    display: inline-block;
-    transition: transform var(--dur-lift) var(--ease-out-soft);
-  }
-  .btn:focus-visible .btn-arrow,
-  a.card-lift:focus-visible .btn-arrow {
-    transform: translateX(4px);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .btn:hover .btn-arrow,
-    a.card-lift:hover .btn-arrow {
-      transform: translateX(4px);
-    }
-  }
-  .btn-secondary:not(:disabled):active,
-  .btn-quiet:not(:disabled):active {
-    transform: scale(0.97);
+    background: var(--color-brand-dark);
   }
   .btn-secondary {
-    background: var(--color-paper);
-    color: var(--color-navy);
+    background: #fff;
+    color: var(--color-ink);
     border-color: var(--color-line-strong);
   }
   .btn-secondary:not(:disabled):hover {
-    border-color: var(--color-navy);
-    background: #fff;
+    background: #f3f5f8;
+    border-color: var(--color-ink-soft);
   }
-  /* Destructive, final actions (rejecting a complaint). Paper on danger red is 6.6:1. */
+  /* Destructive, final actions (rejecting a complaint). */
   .btn-danger {
     background: var(--color-danger);
-    color: var(--color-paper);
+    color: #fff;
     border-color: var(--color-danger);
   }
-  .btn-danger:not(:disabled):active {
-    transform: scale(0.97);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .btn-danger:not(:disabled):hover {
-      background: color-mix(in oklab, var(--color-danger) 88%, black);
-    }
+  .btn-danger:not(:disabled):hover {
+    background: color-mix(in oklab, var(--color-danger) 85%, black);
   }
   .btn-quiet {
     background: transparent;
     color: inherit;
-    padding-inline: 0.75rem;
+    padding-inline: 0.6rem;
   }
   .btn-quiet:not(:disabled):hover {
-    background: rgb(23 43 70 / 0.06);
+    background: rgb(29 39 51 / 0.06);
   }
   .on-navy .btn-quiet:not(:disabled):hover {
-    background: rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.12);
   }
   .on-navy .btn-secondary {
     background: transparent;
-    color: var(--color-paper);
-    border-color: rgb(247 250 248 / 0.4);
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.55);
   }
   .on-navy .btn-secondary:not(:disabled):hover {
-    background: rgb(255 255 255 / 0.08);
-    border-color: var(--color-paper);
+    background: rgb(255 255 255 / 0.12);
+    border-color: #fff;
   }
   .btn-sm {
-    min-height: 2.25rem;
-    padding: 0.4rem 0.95rem;
-    font-size: 0.875rem;
+    min-height: 2rem;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .link {
-    color: inherit;
+    color: var(--color-brand);
     text-decoration: underline;
-    text-decoration-color: rgb(23 43 70 / 0.35);
-    transition: text-decoration-color var(--dur-press) ease;
+    text-decoration-color: rgb(29 78 137 / 0.4);
   }
   .link:hover {
-    text-decoration-color: var(--color-tangerine-deep);
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
   .on-navy .link {
-    text-decoration-color: rgb(247 250 248 / 0.45);
-  }
-  .on-navy .link:hover {
-    text-decoration-color: var(--color-tangerine);
+    color: #fff;
+    text-decoration-color: rgb(255 255 255 / 0.5);
   }
 
   /* Form fields */
@@ -369,11 +228,11 @@
     display: block;
     font-size: 0.875rem;
     font-weight: 600;
-    margin-bottom: 0.4rem;
+    margin-bottom: 0.3rem;
   }
   .hint {
     font-size: 0.8125rem;
-    color: var(--color-navy-soft);
+    color: var(--color-ink-soft);
   }
   .field-error {
     font-size: 0.8125rem;
@@ -382,10 +241,10 @@
   }
   .input {
     width: 100%;
-    min-height: 2.85rem;
-    padding: 0.65rem 0.95rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.65rem;
     background: #fff;
-    color: var(--color-navy);
+    color: var(--color-ink);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-ui);
     font: inherit;
@@ -394,121 +253,137 @@
       border-color var(--dur-press) ease;
   }
   .input::placeholder {
-    color: var(--color-navy-soft);
-    opacity: 0.8;
-  }
-  .input:hover {
-    border-color: rgb(23 43 70 / 0.5);
+    color: var(--color-ink-soft);
+    opacity: 0.85;
   }
   .input:focus-visible {
     outline: none;
-    border-color: var(--color-navy);
-    box-shadow: 0 0 0 4px rgb(255 177 122 / 0.45);
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgb(29 78 137 / 0.25);
   }
   .input[aria-invalid="true"] {
     border-color: var(--color-danger);
   }
   select.input {
     appearance: none;
-    padding-right: 2.5rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23172B46' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231d2733' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.95rem center;
+    background-position: right 0.75rem center;
   }
   textarea.input {
-    min-height: 8rem;
+    min-height: 7rem;
     resize: vertical;
   }
   .check {
     appearance: none;
     flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: 0.15rem;
-    border: 1px solid rgb(23 43 70 / 0.55);
-    border-radius: 6px;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.2rem;
+    border: 1px solid var(--color-ink-soft);
+    border-radius: 3px;
     background: #fff;
     display: grid;
     place-content: center;
     cursor: pointer;
-    transition: background-color var(--dur-colour) ease;
   }
   .check::after {
     content: "";
-    width: 0.6rem;
-    height: 0.35rem;
-    border: 2px solid var(--color-navy);
+    width: 0.55rem;
+    height: 0.3rem;
+    border: 2px solid #fff;
     border-top: 0;
     border-right: 0;
-    /* The tick grows from a visible size with a fade, never from nothing. */
     opacity: 0;
-    transform: rotate(-45deg) translate(1px, -1px) scale(0.6);
-    transition:
-      transform var(--dur-press) var(--ease-out-soft),
-      opacity var(--dur-colour) ease;
+    transform: rotate(-45deg) translate(1px, -1px);
   }
   .check:checked {
-    background: var(--color-tangerine);
-    border-color: var(--color-navy);
+    background: var(--color-brand);
+    border-color: var(--color-brand);
   }
   .check:checked::after {
     opacity: 1;
-    transform: rotate(-45deg) translate(1px, -1px) scale(1);
   }
 
-  /* Tables: light rules, no boxes. */
+  /* Tables: grey header row, hairline rows, row highlight on hover. */
   .ledger {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
   .ledger th {
     text-align: left;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--color-navy-soft);
-    padding: 0.75rem 0.75rem;
-    border-bottom: 1px solid var(--color-line-strong);
+    color: var(--color-ink);
+    background: #f0f2f5;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
   }
   .ledger td {
-    padding: 0.9rem 0.75rem;
+    padding: 0.6rem 0.75rem;
     border-bottom: 1px solid var(--color-line);
     vertical-align: top;
   }
   /* Row headers in data tables (chart table views) look like ordinary cells. */
   .ledger tbody th {
-    font-size: inherit;
     font-weight: 400;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--color-navy);
-    padding: 0.9rem 0.75rem;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .ledger tbody tr {
-    transition: background-color var(--dur-colour) ease;
+    background: transparent;
+    white-space: normal;
+    padding: 0.6rem 0.75rem;
   }
   .ledger tbody tr:hover {
-    background: rgb(217 238 244 / 0.5);
+    background: #f6f8fb;
   }
 
+  /* Settings tables on phones: each row becomes a stacked card with a label per cell. */
+  @media (max-width: 639.98px) {
+    .ledger-stack {
+      min-width: 0 !important;
+    }
+    .ledger-stack thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .ledger-stack,
+    .ledger-stack tbody,
+    .ledger-stack tr,
+    .ledger-stack td {
+      display: block;
+    }
+    .ledger-stack tr {
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--color-line);
+    }
+    .ledger-stack td {
+      border-bottom: 0;
+      padding: 0.35rem 1rem;
+      max-width: none;
+      text-align: left;
+    }
+    .ledger-stack td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-ink-soft);
+      margin-bottom: 0.2rem;
+    }
+    .ledger-stack select {
+      width: 100%;
+    }
+  }
+
+  /* Complaint tracking IDs are reference numbers: tabular figures, never wrapped. */
   .code-tag {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    letter-spacing: 0.02em;
     white-space: nowrap;
-  }
-
-  /* Small tangerine dot accent */
-  .dot-accent {
-    display: inline-block;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--color-tangerine);
-    box-shadow: 0 0 0 1px rgb(23 43 70 / 0.18);
   }
 }
 
@@ -518,213 +393,41 @@
   }
 }
 
-/* Gentle section reveal. Content stays visible without JavaScript and with reduced motion. */
-.reveal {
-  opacity: 1;
-}
-.js-motion .reveal {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity var(--dur-reveal) var(--ease-out-soft),
-    transform var(--dur-reveal) var(--ease-out-soft);
-}
-.js-motion .reveal.is-visible {
-  opacity: 1;
-  transform: none;
-}
-/* A revealed card keeps its hover transitions. */
-.js-motion .reveal.card-lift {
-  transition:
-    opacity var(--dur-reveal) var(--ease-out-soft),
-    transform var(--dur-reveal) var(--ease-out-soft),
-    translate var(--dur-lift) var(--ease-out-soft),
-    box-shadow var(--dur-lift) var(--ease-out-soft),
-    border-color var(--dur-lift) ease;
-}
-
-/* Page enter */
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.page-in {
-  animation: page-in 420ms var(--ease-out-soft) both;
-}
-/* Pages inside the app change dozens of times a day: a short fade only, so navigation feels instant. */
+/* Motion: only short fades for things that appear (pages, menus, toasts). No movement on scroll or hover. */
 @keyframes cv-fade {
   from {
     opacity: 0;
   }
-}
-.page-in-fast {
-  animation: cv-fade var(--dur-panel) ease both;
-}
-/* A panel that opens below its trigger (admin "Add" forms, the phone menu): drops in, short. */
-@keyframes drop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
+  to {
+    opacity: 1;
   }
 }
-.drop-in {
-  animation: drop-in var(--dur-panel) var(--ease-out-soft) both;
+.page-in,
+.page-in-fast {
+  animation: cv-fade 150ms ease both;
 }
-/* Content of an opened <details> section fades in; closing is instant. */
+.drop-in,
+.pop-in {
+  animation: cv-fade var(--dur-panel) ease both;
+}
 details[open] > .details-in {
   animation: cv-fade var(--dur-panel) ease both;
 }
-
-/* Toast: rises from the bottom edge it sits on, and leaves the same way, a little faster.
-   A transition (not a keyframe) so a new message retargets smoothly. */
 .toast {
   opacity: 1;
-  transform: none;
-  transition:
-    opacity 240ms ease,
-    transform 300ms var(--ease-out-soft);
+  transition: opacity 200ms ease;
   @starting-style {
     opacity: 0;
-    transform: translateY(12px);
   }
 }
 .toast.is-leaving {
   opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity var(--dur-panel) ease,
-    transform var(--dur-panel) ease;
 }
-
-/* Popovers (notifications, menus) */
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.pop-in {
-  animation: pop-in var(--dur-panel) var(--ease-out-soft) both;
-  transform-origin: top right;
-}
-
-/* Hand-drawn underline draws itself once. */
-@keyframes draw {
-  from {
-    stroke-dashoffset: var(--len, 400);
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.draw {
-  stroke-dasharray: var(--len, 400);
-  animation: draw 1100ms 300ms var(--ease-out-soft) both;
-}
-
-/* Background decorations (components/Decor.jsx): slow, out-of-step floating. */
-@keyframes cv-float {
-  from {
-    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
-  }
-  to {
-    transform: translate3d(var(--dx, 0), var(--dy, -12px), 0) rotate(calc(var(--r, 0deg) + var(--dr, 0deg)));
-  }
-}
-.cv-float {
-  transform: rotate(var(--r, 0deg));
-  animation-name: cv-float;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform;
-}
-@keyframes cv-typing {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0);
-  }
-  30% {
-    opacity: 1;
-    transform: translateY(-2px);
-  }
-}
-.cv-typing {
-  animation: cv-typing 1.6s ease-in-out infinite;
-}
-/* Gentle glass on a few bubbles only. */
-.cv-glass {
-  background: rgb(247 250 248 / 0.45);
-  border: 1px solid rgb(255 255 255 / 0.75);
-  box-shadow: 0 8px 24px -12px rgb(23 43 70 / 0.25);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-/* Progress tracker: soft pulse around the current stage. */
-@keyframes cv-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 4px rgb(255 177 122 / 0.35), 0 0 14px 2px rgb(255 177 122 / 0.45);
-  }
-  50% {
-    box-shadow: 0 0 0 7px rgb(255 177 122 / 0.18), 0 0 22px 6px rgb(255 177 122 / 0.35);
-  }
-}
-.cv-current {
-  animation: cv-pulse 2.8s ease-in-out infinite;
-}
-
-/* Reduced motion means gentler motion, not none: nothing moves or scales, but short colour and
-   opacity fades stay, because they help people see what changed. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-delay: 0ms !important;
-  }
-  .page-in,
-  .page-in-fast,
-  .pop-in,
-  .drop-in {
-    animation: cv-fade 150ms ease both !important;
-  }
-  .js-motion .reveal {
-    opacity: 1;
-    transform: none;
-  }
-  .cv-float,
-  .cv-typing,
-  .cv-current,
-  .draw {
-    animation: none !important;
-  }
-  .btn,
-  .btn:hover,
-  .btn:active,
-  .btn .btn-arrow,
-  .role-choice,
-  .role-choice:hover,
-  .role-choice:active,
-  .role-choice .btn-arrow,
-  .card-lift:hover,
-  .toast,
-  .toast.is-leaving {
-    transform: none !important;
-    translate: none !important;
-  }
-  .cv-move {
-    transition-duration: 0ms !important;
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
   }
 }

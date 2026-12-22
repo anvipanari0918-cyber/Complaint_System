@@ -4,6 +4,9 @@ Written 2026-12-19 at commit 9c82cc3. Plan 001 comes from a taste-skill page che
 (a layout bug); plans 002-005 come from an animation audit of the whole frontend (`src/frontend/`).
 Each plan is self-contained: give one plan file to any agent or follow it by hand.
 
+*Superseded 2026-12-22:* the whole look was replaced by a standard college ERP design (report §5.3.1), which removed
+the landing hero, decorations and most of the motion these plans tuned. They are kept as a record only.
+
 | # | Title | Severity | Status |
 | --- | --- | --- | --- |
 | 001 | [Stop the landing hero running off phone screens](001-hero-phone-overflow.md) | HIGH | DONE |

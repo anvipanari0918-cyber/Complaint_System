@@ -25,7 +25,7 @@ test("TC-2: a complaint without a category is refused with a clear message", asy
   const category = page.getByLabel("Category");
   await expect(category).toHaveAttribute("aria-invalid", "true");
   await expect(page.getByText(/choose a category/i).last()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Thank you. It is on record." })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Complaint submitted" })).toHaveCount(0);
 });
 
 test("TC-9: files that are not JPG, PNG or PDF are refused, also when only the name is changed", async ({ page }) => {
@@ -40,7 +40,7 @@ test("TC-9: files that are not JPG, PNG or PDF are refused, also when only the n
   await page.locator('input[type="file"]').setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("this is not an image") });
   await page.getByRole("button", { name: "Submit complaint" }).click();
   await expect(page.getByRole("alert").filter({ hasText: /photo\.png|file/i }).first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Thank you. It is on record." })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Complaint submitted" })).toHaveCount(0);
 });
 
 test("TC-4: a complaint past its deadline is escalated and shows up for the grievance cell", async ({ page }) => {

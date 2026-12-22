@@ -52,8 +52,7 @@ export default function LoginForm({ emailLabel = "College email", footer, allowe
     <form onSubmit={submit} className="space-y-6" noValidate>
       <FormError error={error} />
       {wrongRole && (
-        <div role="alert" className="flex gap-3 rounded-[var(--radius-ui)] border border-danger/40 bg-blush/50 px-4 py-3 text-sm">
-          <span className="dot-accent mt-1.5 flex-none" aria-hidden="true" />
+        <div role="alert" className="flex gap-3 rounded-[var(--radius-ui)] border border-danger/40 bg-danger-bg px-4 py-3 text-sm">
           <p>
             This account cannot log in here. Please use the{" "}
             <Link to={LOGIN_FOR[wrongRole].to} state={location.state} className="link font-semibold">

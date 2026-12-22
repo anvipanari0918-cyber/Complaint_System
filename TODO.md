@@ -1,6 +1,6 @@
 # CampusVoice: TODO
 
-**Last updated:** 2026-12-21 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
+**Last updated:** 2026-12-22 · **Current phase:** 8: Report & presentation. Report chapters 7 and 8, abstract, acknowledgement draft and user manual written; slides, demo video and viva notes ready. Waiting on the team: project details, user acceptance testing, a hosting account, M1/M2/M3 approvals and the college's formatting guidelines
 
 | Phase | Done / Total |
 | --- | --- |
@@ -8,7 +8,7 @@
 | 2. Requirements & analysis | 10 / 12 |
 | 3. System design | 8 / 9 |
 | 4. Setup & backend core | 12 / 12 |
-| 5. Frontend & user modules | 16 / 16 |
+| 5. Frontend & user modules | 17 / 17 |
 | 6. Advanced features | 12 / 12 |
 | 7. Testing & deployment | 10 / 13 |
 | 8. Report & presentation | 20 / 23 |
@@ -89,6 +89,7 @@ matching report chapter in `docs/chapters/`.
 - [x] Separate student portal (`/student`) and staff portal (`/staff`), each with its own page and login, linked from the home page; 5 new browser tests, all 55 pass (FR-3, report §5.3, §6.3)
 - [x] Login page redesign: two equal buttons, Student Login and Admin Login (plus a Staff Login link), each opening its own login page (`/student`, `/admin`, `/staff`) that accepts only its own role; a visitor returns to the page that asked them to log in; 61/61 browser tests pass (FR-3, report §5.3, §6.3, Appendix A)
 - [x] Staff role removed (team decision 2026-12-21): Staff Login, staff queue, forwarding and staff figures gone; grievance cell handles every complaint, member's own queue on the admin overview; requirements (Ch 3, SRS 0.5), design, diagrams, Chapters 1–8, user manual, synopsis, UAT kit and README updated; 129/129 API and 58/58 browser tests pass
+- [x] Redesign as a standard college ERP portal (2026-12-22, impeccable): new tokens and system fonts, header + module tabs, panels and tables, short portal home, decorations and showy motion removed; PRODUCT.md and DESIGN.md added; report §5.3 and CLAUDE.md design rules updated; screenshots retaken with [TEST] fixtures; finish review passed (phone order of home and complaint pages, Reports count strip, stacked settings tables on phones); 129/129 API and 61/61 browser tests pass
 
 ## Phase 6: Advanced features (2027-02-22 → 2027-03-07)
 

@@ -36,7 +36,7 @@ export function useNotifications() {
 }
 
 export function NotificationList({ items, onOpen, compact = false }) {
-  if (!items.length) return <p className="px-5 py-8 text-center text-sm text-navy-soft">No notifications yet. Updates on your complaints will appear here.</p>;
+  if (!items.length) return <p className="px-5 py-8 text-center text-sm text-ink-soft">No notifications yet. Updates on your complaints will appear here.</p>;
   return (
     <ul className="divide-y divide-line">
       {items.map((n) => (
@@ -44,15 +44,15 @@ export function NotificationList({ items, onOpen, compact = false }) {
           <button
             type="button"
             onClick={() => onOpen(n)}
-            className={`flex w-full gap-3 text-left transition-colors hover:bg-ice/60 ${compact ? "px-4 py-3" : "px-5 py-4"}`}
+            className={`flex w-full gap-3 text-left transition-colors hover:bg-page ${compact ? "px-4 py-3" : "px-5 py-4"}`}
           >
-            <span className={`mt-2 h-2 w-2 flex-none rounded-full ${n.isRead ? "border border-navy/40" : "bg-tangerine"}`} aria-hidden="true" />
+            <span className={`mt-2 h-2 w-2 flex-none rounded-full ${n.isRead ? "border border-ink/40" : "bg-brand"}`} aria-hidden="true" />
             <span className="min-w-0">
               <span className={`block text-sm ${n.isRead ? "" : "font-semibold"}`}>
                 {n.message}
                 {!n.isRead && <span className="sr-only"> (unread)</span>}
               </span>
-              <span className="mt-0.5 block text-xs text-navy-soft">{relative(n.createdAt)}</span>
+              <span className="mt-0.5 block text-xs text-ink-soft">{relative(n.createdAt)}</span>
             </span>
           </button>
         </li>
@@ -100,7 +100,7 @@ export default function NotificationPanel() {
       <button
         ref={btn}
         type="button"
-        className="btn btn-quiet relative h-11 w-11 px-0"
+        className="btn btn-quiet relative h-10 w-10 px-0"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
@@ -108,15 +108,15 @@ export default function NotificationPanel() {
         <BellIcon />
         <span className="sr-only">Notifications{unreadCount ? `, ${unreadCount} unread` : ""}</span>
         {unreadCount > 0 && (
-          <span className="absolute right-1 top-1 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-tangerine px-1 text-[0.65rem] font-bold text-navy tabular" aria-hidden="true">
+          <span className="absolute right-1 top-1 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-danger px-1 text-[0.65rem] font-bold text-white tabular" aria-hidden="true">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
       {open && (
-        <div ref={panel} id={panelId} role="region" aria-label="Notifications" className="pop-in surface absolute right-0 z-40 mt-3 w-[min(24rem,calc(100vw-2rem))] overflow-hidden text-navy">
-          <div className="flex items-baseline justify-between border-b border-line px-5 py-4">
-            <h2 className="text-xl">Notifications</h2>
+        <div ref={panel} id={panelId} role="region" aria-label="Notifications" className="pop-in surface absolute right-0 z-40 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden text-ink shadow-[var(--shadow-pop)]">
+          <div className="panel-head">
+            <h2>Notifications</h2>
             {unreadCount > 0 && (
               <button type="button" className="link text-sm" onClick={markAll}>
                 Mark all as read

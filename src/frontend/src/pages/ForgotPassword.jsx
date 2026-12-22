@@ -26,14 +26,14 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthLayout title="Forgot your password?" lead="Enter your college email and we will send you a link to choose a new one." side="Locked out happens. Your complaints are waiting for you.">
+    <AuthLayout title="Forgot your password?" lead="Enter your college email and we will send you a link to choose a new one.">
       {sent ? (
-        <div className="space-y-5" role="status">
-          <p className="eyebrow">Check your inbox</p>
-          <p className="text-lg">
+        <div className="space-y-4" role="status">
+          <p className="rounded-[var(--radius-ui)] border border-success/30 bg-success-bg px-4 py-2.5 text-sm font-semibold text-success">Check your inbox</p>
+          <p>
             If an account uses <strong className="break-all">{email.trim()}</strong>, a reset link is on its way.
           </p>
-          <p className="text-navy-soft">The link works for one hour and only once. Look in the spam folder if it does not arrive.</p>
+          <p className="text-ink-soft">The link works for one hour and only once. Look in the spam folder if it does not arrive.</p>
           <Link to="/login" className="btn btn-secondary">
             Back to log in
           </Link>

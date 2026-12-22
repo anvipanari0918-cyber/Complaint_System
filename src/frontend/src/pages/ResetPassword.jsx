@@ -34,7 +34,7 @@ export default function ResetPassword() {
     }
   };
 
-  const side = "A fresh start, and everything you filed is still on record.";
+  const side = null;
   if (!token)
     return (
       <AuthLayout title="This link is incomplete." side={side}>

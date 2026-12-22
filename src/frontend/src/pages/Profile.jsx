@@ -46,10 +46,10 @@ export default function Profile() {
 
   return (
     <>
-      <PageHeader eyebrow={ROLE_LABEL[user.role]} title="Profile" lead={user.email} />
+      <PageHeader title="Profile" lead={`${user.email} · ${ROLE_LABEL[user.role]}`} />
       <div className="grid gap-12 lg:grid-cols-12">
         <form onSubmit={saveProfile} className="surface space-y-6 p-6 md:p-10 lg:col-span-6" noValidate>
-          <h2 className="text-3xl">Your details</h2>
+          <h2 >Your details</h2>
           <FormError error={error} />
           <TextField label="Full name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} error={errors.name} />
           {user.rollNo && <TextField label="Roll number" value={user.rollNo} readOnly disabled hint="Contact the grievance cell to correct your roll number." />}
@@ -58,7 +58,7 @@ export default function Profile() {
           <button className="btn btn-primary">Save details</button>
         </form>
         <form onSubmit={savePassword} className="space-y-6 lg:col-span-5 lg:col-start-8 lg:pt-10" noValidate>
-          <h2 className="text-3xl">Change password</h2>
+          <h2 >Change password</h2>
           <FormError error={pwError} />
           <TextField label="Current password" type="password" autoComplete="current-password" required value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} error={pwErrors.currentPassword} />
           <TextField

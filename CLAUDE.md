@@ -8,6 +8,7 @@ Students submit complaints online, track their status and get updates from the c
 | Path | What it holds |
 | --- | --- |
 | `CLAUDE.md` | This file: context and working rules for Claude |
+| `PRODUCT.md`, `DESIGN.md`, `.impeccable/` | Product truth and visual system for UI work (impeccable skill) |
 | `PROJECT_PLAN.md` | Phases, timeline, milestones, deliverables |
 | `TODO.md` | Live task checklist; the single source of truth for progress |
 | `literature-review/literature_review.md` | Literature review: 21 papers, 2019–2025 |
@@ -23,7 +24,7 @@ Students submit complaints online, track their status and get updates from the c
 | `design/api.md` | REST API design: endpoints, roles, jobs, error format |
 | `src/backend/` | REST API: Node.js + Express + Prisma (Phase 4); see `src/backend/README.md` |
 | `src/frontend/` | Web app: React + Vite + Tailwind (Phase 5); see `src/frontend/README.md` |
-| `docs/figures/screens/` | Screenshots for report §5.3 (demo data) |
+| `docs/figures/screens/` | Screenshots for report §5.3 (automated-test fixtures marked [TEST]; a few older ones with demo data) |
 | `docs/test-results/` | Raw load-test and page-timing results used in report §6.6 (real runs only) |
 | `docs/viva-prep.md` | Viva questions and answers, live demo plan |
 | `docs/demo/` | Demo video recorded 2026-12-15 with demonstration data (since removed); re-record by screen recording real use |
@@ -150,33 +151,24 @@ change, update the design files and Chapter 4 first, rebuild figures with
 
 - Run from `src/frontend/`: `npm run dev` (http://localhost:5173, forwards `/api` to the backend on port 4000),
   `npm run build`, `npm run test:e2e` (Playwright; starts its own API on port 4100 with the test database).
-- **Design rules: "Ice Blue + Tangerine" (report §5.3.1, decided 2026-12-11); keep every page consistent:**
-  - Colours only from the tokens in `src/styles/index.css`: `ice` (main background), `paper` (soft white cards,
-    forms, statistics, panels), `navy` (text, navigation bar, borders), `navy-soft` (secondary text), `tangerine`
-    (primary buttons, important actions, highlights only), `mist` (muted blue, secondary accent), `sage` (success),
-    `apricot` (warning), `blush` (rejected), `fog` (closed/withdrawn), `danger` (error text). No other colours.
-  - Tangerine and mist are never text on light backgrounds (1.5:1 / 1.8:1): use them as fills behind navy text.
-    On navy surfaces add the `on-navy` class (focus ring and links switch to light colours).
-  - Status badge colours live only in `components/status.jsx` (Pending tangerine, In progress mist, Escalated
-    apricot, Resolved sage, Rejected blush, Withdrawn fog); every status keeps its own mark and label.
-  - Headings `font-display` (Instrument Serif, large); everything else Inter.
-  - Use the shared pieces: `.btn-primary/.btn-secondary/.btn-quiet` (pill buttons), `TextField/TextArea/Select/Checkbox`
-    (labels, hints and errors are wired for screen readers), `StatusBadge`, `StatusTrack`, `Timeline`,
-    `PageHeader`, `EmptyState`, `.ledger` tables, `.surface` cards, `useToast()` for confirmations.
-  - Soft gradients and shadows are allowed but restrained; no Bootstrap look, no bright colours outside the palette.
-    Glass (`.cv-glass`) only on a few decorative bubbles. Motion must respect reduced-motion (`.reveal`, `.page-in`;
-    infinite animations get `animation: none` there, see index.css).
-  - Background decorations (question marks, chat bubbles) only through `components/Decor.jsx`: aria-hidden,
-    pointer-events none, z-0 behind content, placed in empty margins; never over text, buttons or cards
-    (check with `node scripts/decor-check.js` in `src/frontend/` against `npm run preview`). Keep them sparse.
-  - Hover: `.card-lift` for cards, `.btn-arrow` for arrows in buttons. Line icons only where they add meaning.
-  - Motion rules (UI review 2026-12-19): custom hover effects only inside `@media (hover: hover) and (pointer: fine)`;
-    buttons press to `scale(0.97)`; app pages use `.page-in-fast` (180ms fade), the landing page `.page-in`; toasts use
-    CSS transitions (`.toast`, `.is-leaving`) and pause on hover or a hidden tab; animate only transform, opacity or
-    clip-path (chart bars use clip-path, not width/height), moving elements get `.cv-move`; never grow from `scale(0)`;
-    reduced motion removes movement but keeps short fades. Panels that open below their trigger (admin "Add"
-    forms, the phone menu) use `.drop-in`; opened `<details>` content uses `.details-in`. Durations come from the
-    `--dur-*` tokens in index.css (colour, press, panel, lift, reveal); typed numbers only for listed one-offs.
+- **Design rules: standard college ERP / student information system look (report §5.3.1, decided 2026-12-22;
+  replaced "Ice Blue + Tangerine"). Product truth in `PRODUCT.md`, visual system in `DESIGN.md`. Keep every page consistent:**
+  - Colours only from the tokens in `src/styles/index.css`: `page` (light grey background), `panel` (white panels),
+    `ink` / `ink-soft` (text), `brand` / `brand-dark` / `brand-tint` (the one institutional blue: header bar, primary
+    buttons, links, selection), `line` / `line-strong` (borders; line-strong is the 3:1 field border), and status pairs
+    `info`, `progress`, `escalated`, `success`, `danger`, `neutral` (each `-bg` tint with its dark text colour).
+    Colour beyond the blue appears only in status badges and messages. No other colours, gradients, glows or glass.
+  - Status badge colours live only in `components/status.jsx`; every status keeps its own mark and label.
+  - One system font stack (`--font-sans`), no web fonts; headings differ by weight (h1 24 px, h2 18 px, panel titles 16 px).
+  - Layout: blue header bar + white module-tab bar (`AppShell.jsx`); each page = `PageHeader` (title row, actions right),
+    then `.surface` panels with a `.panel-head` title strip, and `.ledger` tables. Public pages use `AuthLayout` or the
+    short portal home (`Landing.jsx`); no marketing hero, decorations, illustrations, eyebrow labels or big hero numbers.
+  - Use the shared pieces: `.btn-primary/.btn-secondary/.btn-quiet/.btn-danger` (rectangular), `TextField/TextArea/Select/
+    Checkbox`, `StatusBadge`, `StatusTrack`, `Timeline`, `PageHeader`, `EmptyState`, `.ledger`, `.surface`, `.panel-head`,
+    `useToast()`.
+  - Motion: only short fades (`cv-fade`, 150 ms) for pages, menus, toasts; no hover lifts, scroll reveals or loops.
+  - Wide tables sit in a `relative overflow-x-auto` box (the `relative` keeps screen-reader-only text from widening
+    the page on phones).
   - Improvement plans live in `plans/` (status table in `plans/README.md`).
 - `e2e/testcases.spec.js` runs the report's test cases (§6.4) through the interface. `scripts/smoke-live.js`
   checks a deployed site; `scripts/page-timing.js` measures page loads (report §6.6).

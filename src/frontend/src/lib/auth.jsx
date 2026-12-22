@@ -71,7 +71,7 @@ export const useAuth = () => useContext(AuthContext);
 export function RequireAuth({ roles, children }) {
   const { user, ready } = useAuth();
   const location = useLocation();
-  if (!ready) return <p className="px-6 py-24 text-center text-navy-soft">Loading…</p>;
+  if (!ready) return <p className="px-6 py-24 text-center text-ink-soft">Loading…</p>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (roles && !roles.includes(user.role)) return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
   return children;
