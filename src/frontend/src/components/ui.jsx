@@ -13,7 +13,7 @@ function FieldFrame({ id, label, hint, error, required, plain, children, classNa
     <div className={className}>
       <label htmlFor={id} className="label">
         {label}
-        {plain ? null : required ? <span className="sr-only"> (required)</span> : <span className="ml-1.5 font-normal text-navy-soft">optional</span>}
+        {plain ? null : required ? <span className="sr-only"> (required)</span> : <span className="ml-1.5 font-normal text-ink-soft">optional</span>}
       </label>
       {children}
       {hint && (
@@ -81,53 +81,40 @@ export function Checkbox({ label, hint, className = "", ...props }) {
 export function FormError({ error }) {
   if (!error) return null;
   return (
-    <div role="alert" className="flex gap-3 rounded-[var(--radius-ui)] border border-danger/40 bg-blush/50 px-4 py-3 text-sm">
-      <span className="dot-accent mt-1.5 flex-none" aria-hidden="true" />
+    <div role="alert" className="rounded-[var(--radius-ui)] border border-danger/40 bg-danger-bg px-4 py-2.5 text-sm text-danger">
       <p>{error.message || String(error)}</p>
     </div>
   );
 }
 
-export function PageHeader({ eyebrow, title, children, lead }) {
+// Page title row: title and an optional one-line description on the left, actions on the right.
+export function PageHeader({ title, children, lead }) {
   return (
-    <header className="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
-        <h1 className="text-4xl md:text-5xl">{title}</h1>
-        {lead && <p className="mt-4 text-lg text-navy-soft">{lead}</p>}
+    <header className="mb-6 flex flex-col gap-3 border-b border-line pb-4 md:flex-row md:items-end md:justify-between">
+      <div className="max-w-3xl">
+        <h1>{title}</h1>
+        {lead && <p className="mt-1 text-sm text-ink-soft">{lead}</p>}
       </div>
-      {children && <div className="flex flex-wrap gap-3">{children}</div>}
+      {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </header>
   );
 }
 
 export function EmptyState({ title, children, action }) {
   return (
-    <div className="surface-quiet px-6 py-12 text-center md:px-12">
-      <Ornament className="mx-auto mb-5" />
-      <h2 className="text-2xl">{title}</h2>
-      {children && <p className="mx-auto mt-2 max-w-md text-navy-soft">{children}</p>}
-      {action && <div className="mt-6">{action}</div>}
+    <div className="surface-quiet px-6 py-10 text-center">
+      <h2>{title}</h2>
+      {children && <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">{children}</p>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
 export function Loading({ label = "Loading" }) {
   return (
-    <p className="py-16 text-center text-navy-soft" role="status">
+    <p className="py-10 text-center text-sm text-ink-soft" role="status">
       {label}…
     </p>
-  );
-}
-
-// Thin rule, small diamond, thin rule: a quiet editorial divider.
-export function Ornament({ className = "" }) {
-  return (
-    <svg className={className} width="96" height="12" viewBox="0 0 96 12" aria-hidden="true">
-      <path d="M0 6h38M58 6h38" stroke="currentColor" strokeWidth="1" />
-      <path d="M48 1.5 52.5 6 48 10.5 43.5 6Z" fill="none" stroke="currentColor" strokeWidth="1" />
-      <circle cx="48" cy="6" r="1.4" fill="#F79C5C" />
-    </svg>
   );
 }
 
@@ -143,11 +130,11 @@ export function Pagination({ page, pageSize, total, onPage }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
   return (
-    <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pages">
+    <nav className="mt-4 flex items-center justify-between gap-4" aria-label="Pages">
       <button className="btn btn-secondary btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
         Previous
       </button>
-      <p className="text-sm text-navy-soft tabular">
+      <p className="text-sm text-ink-soft tabular">
         Page {page} of {pages}
       </p>
       <button className="btn btn-secondary btn-sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>

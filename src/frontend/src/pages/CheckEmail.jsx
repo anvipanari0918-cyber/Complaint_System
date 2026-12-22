@@ -21,12 +21,12 @@ export default function CheckEmail({ email, intro }) {
   };
 
   return (
-    <div className="space-y-5" role="status">
-      <p className="eyebrow">Check your inbox</p>
-      <p className="text-lg">
+    <div className="space-y-4" role="status">
+      <p className="rounded-[var(--radius-ui)] border border-success/30 bg-success-bg px-4 py-2.5 text-sm font-semibold text-success">Check your inbox</p>
+      <p>
         {intro} We sent a confirmation link to <strong className="break-all">{email}</strong>.
       </p>
-      <p className="text-navy-soft">Open the link within 48 hours to confirm your account. If it is not in your inbox, look in the spam folder.</p>
+      <p className="text-ink-soft">Open the link within 48 hours to confirm your account. If it is not in your inbox, look in the spam folder.</p>
       <FormError error={error} />
       {state === "sent" ? (
         <p className="font-semibold">A new link is on its way. Earlier links no longer work.</p>

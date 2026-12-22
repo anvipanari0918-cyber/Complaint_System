@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 // Short confirmations ("Status updated") in a polite live region, so screen readers announce them.
-// The toast rises from the bottom and leaves the same way; its timer pauses while it is hovered or
+// The toast fades in at the bottom and fades out again; its timer pauses while it is hovered or
 // the tab is hidden, so nobody loses a message they are still reading.
 const ToastContext = createContext(() => {});
 const SHOW_MS = 4500;
@@ -59,11 +59,10 @@ export function ToastProvider({ children }) {
         {msg && (
           <p
             key={msg.key}
-            className={`toast surface pointer-events-auto flex items-center gap-3 px-4 py-3 text-sm font-semibold ${leaving ? "is-leaving" : ""}`}
+            className={`toast pointer-events-auto flex items-center gap-3 rounded-[var(--radius-ui)] border border-success/30 bg-success-bg px-4 py-2.5 text-sm font-semibold text-success shadow-[var(--shadow-pop)] ${leaving ? "is-leaving" : ""}`}
             onPointerEnter={pause}
             onPointerLeave={resume}
           >
-            <span className="dot-accent" aria-hidden="true" />
             {msg.text}
           </p>
         )}

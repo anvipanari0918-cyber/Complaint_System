@@ -28,7 +28,7 @@ function useTooltip() {
   const hide = () => setTip(null);
   const layer = tip && (
     <div
-      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-[var(--radius-ui)] border border-line-strong bg-paper px-3 py-2 text-sm shadow-[var(--shadow-soft)]"
+      className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-[var(--radius-ui)] border border-line-strong bg-panel px-3 py-2 text-sm"
       style={{ left: tip.x, top: tip.y - 8 }}
       aria-hidden="true"
     >
@@ -44,7 +44,7 @@ function TipRow({ color, value, label }) {
     <p className="flex items-center gap-2 whitespace-nowrap">
       {color && <span className="inline-block h-0.5 w-3 rounded-full" style={{ background: color }} />}
       <strong className="tabular">{value}</strong>
-      <span className="text-navy-soft">{label}</span>
+      <span className="text-ink-soft">{label}</span>
     </p>
   );
 }
@@ -56,7 +56,7 @@ export function TableView({ caption, columns, rows }) {
         <span className="group-open:hidden">Show as a table</span>
         <span className="hidden group-open:inline">Hide the table</span>
       </summary>
-      <div className="mt-3 overflow-x-auto">
+      <div className="relative mt-3 overflow-x-auto">
         <table className="ledger">
           <caption className="sr-only">{caption}</caption>
           <thead>
@@ -130,7 +130,7 @@ export function BarList({ items, caption, format = (v) => v, valueLabel = "Compl
                   <span className="relative block h-5">
                     {it.value > 0 && (
                       <span
-                        className="cv-move absolute inset-y-0.5 left-0 w-full bg-chart-1 transition-[opacity,clip-path] duration-500 ease-[var(--ease-in-out-strong)] group-hover:opacity-80"
+                        className="absolute inset-y-0.5 left-0 w-full bg-chart-1 transition-[opacity,clip-path] duration-300 ease-out group-hover:opacity-80"
                         style={{ clipPath: `inset(0 calc(100% - max(${pct}%, 3px)) 0 0 round 0 4px 4px 0)` }}
                       />
                     )}
@@ -173,7 +173,7 @@ export function Columns({ series, points, caption, height = 200, table }) {
       <div ref={box} className="relative">
         <div className="grid grid-cols-[2.25rem_1fr] gap-2">
           {/* y-axis labels */}
-          <div className="relative text-right text-xs text-navy-soft tabular" style={{ height }} aria-hidden="true">
+          <div className="relative text-right text-xs text-ink-soft tabular" style={{ height }} aria-hidden="true">
             {ticks.map((t) => (
               <span key={t} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(t / top) * 100}%` }}>
                 {t}
@@ -183,7 +183,7 @@ export function Columns({ series, points, caption, height = 200, table }) {
           <div>
             <div className="relative" style={{ height }}>
               {ticks.map((t) => (
-                <span key={t} className={`absolute inset-x-0 h-px ${t === 0 ? "bg-navy" : "bg-grid"}`} style={{ bottom: `${(t / top) * 100}%` }} aria-hidden="true" />
+                <span key={t} className={`absolute inset-x-0 h-px ${t === 0 ? "bg-brand" : "bg-grid"}`} style={{ bottom: `${(t / top) * 100}%` }} aria-hidden="true" />
               ))}
               <ul className="absolute inset-0 flex items-end justify-around" aria-label={caption}>
                 {points.map((p) => {
@@ -200,7 +200,7 @@ export function Columns({ series, points, caption, height = 200, table }) {
                       key={p.key}
                       tabIndex={0}
                       aria-label={`${p.label}: ${series.map((s) => `${s.label} ${p.values[s.key]}`).join(", ")}`}
-                      className="group flex h-full flex-1 items-end justify-center gap-[2px] rounded-[4px] outline-offset-2 hover:bg-ice/40"
+                      className="group flex h-full flex-1 items-end justify-center gap-[2px] rounded-[4px] outline-offset-2 hover:bg-page"
                       onPointerMove={(e) => show(e, content)}
                       onPointerLeave={hide}
                       onFocus={(e) => show(e, content)}
@@ -209,7 +209,7 @@ export function Columns({ series, points, caption, height = 200, table }) {
                       {series.map((s) => (
                         <span
                           key={s.key}
-                          className="cv-move block h-full w-full max-w-4 transition-[clip-path] duration-500 ease-[var(--ease-in-out-strong)]"
+                          className="block h-full w-full max-w-4 transition-[clip-path] duration-300 ease-out"
                           style={{ clipPath: `inset(${100 - (p.values[s.key] / top) * 100}% 0 0 0 round 4px 4px 0 0)`, background: s.color }}
                         />
                       ))}
@@ -218,7 +218,7 @@ export function Columns({ series, points, caption, height = 200, table }) {
                 })}
               </ul>
             </div>
-            <div className="mt-2 flex justify-around text-xs text-navy-soft" aria-hidden="true">
+            <div className="mt-2 flex justify-around text-xs text-ink-soft" aria-hidden="true">
               {points.map((p) => (
                 <span key={p.key} className="flex-1 text-center">
                   {p.short || p.label}
@@ -237,13 +237,10 @@ export function Columns({ series, points, caption, height = 200, table }) {
 // A labelled figure for a KPI row: sans, proportional figures (dataviz: hero/stat values in sans).
 export function StatTile({ label, value, note, alert }) {
   return (
-    <div className={`surface p-5 ${alert ? "bg-apricot" : ""}`}>
-      <p className="text-sm text-navy-soft">{label}</p>
-      <p className="mt-2 flex items-center gap-2 text-[2rem] font-semibold leading-none tracking-tight">
-        {value}
-        {alert && <span className="dot-accent" aria-hidden="true" />}
-      </p>
-      {note && <p className="mt-2 text-xs text-navy-soft">{note}</p>}
-    </div>
+    <li className="px-4 py-3">
+      <p className="text-sm text-ink-soft">{label}</p>
+      <p className={`mt-0.5 text-2xl font-semibold tabular ${alert ? "text-danger" : ""}`}>{value}</p>
+      {note && <p className="mt-2 text-xs text-ink-soft">{note}</p>}
+    </li>
   );
 }

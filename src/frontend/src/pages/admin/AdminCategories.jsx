@@ -94,20 +94,18 @@ function Deadlines() {
   };
 
   return (
-    <section className="mt-20 grid gap-10 lg:grid-cols-12" aria-labelledby="dl-h">
-      <div className="lg:col-span-4">
-        <h2 id="dl-h" className="text-3xl">
-          Deadlines
-        </h2>
-        <p className="mt-3 text-navy-soft">Days allowed to resolve a complaint, counted from submission. A complaint still open after its deadline is escalated to the grievance cell at the next daily check, at 6:00 am.</p>
-      </div>
-      <form className="surface p-6 md:p-8 lg:col-span-7 lg:col-start-6" onSubmit={submit} noValidate>
+    <section className="surface mt-6" aria-labelledby="dl-h">
+      <h2 id="dl-h" className="panel-head">
+        Deadlines
+      </h2>
+      <form className="p-5" onSubmit={submit} noValidate>
+        <p className="mb-4 max-w-[75ch] text-sm text-ink-soft">Days allowed to resolve a complaint, counted from submission. A complaint still open after its deadline is escalated to the grievance cell at the next daily check, at 6:00 am.</p>
         <FormError error={error || saveError} />
         {!rules ? (
           <Loading />
         ) : (
           <>
-            <div className="grid gap-6 sm:grid-cols-3">
+            <div className="grid max-w-2xl gap-4 sm:grid-cols-3">
               {["HIGH", "MEDIUM", "LOW"].map((p) => (
                 <TextField
                   key={p}
@@ -124,8 +122,8 @@ function Deadlines() {
                 />
               ))}
             </div>
-            <p className="hint mt-5">High must be no longer than Medium, and Medium no longer than Low. Existing complaints keep their deadline.</p>
-            <button className="btn btn-primary mt-6" disabled={busy}>
+            <p className="hint mt-4">High must be no longer than Medium, and Medium no longer than Low. Existing complaints keep their deadline.</p>
+            <button className="btn btn-primary mt-4" disabled={busy}>
               {busy ? "Saving…" : "Save deadlines"}
             </button>
           </>
@@ -155,17 +153,18 @@ export default function AdminCategories() {
 
   return (
     <>
-      <PageHeader eyebrow="Grievance cell" title="Categories" lead="Each category decides who receives a new complaint and how fast it must be resolved.">
+      <PageHeader title="Categories" lead="Each category decides who receives a new complaint and how fast it must be resolved.">
         <button type="button" className="btn btn-primary" aria-expanded={adding} onClick={() => setAdding((a) => !a)}>
           {adding ? "Close" : "Add category"}
         </button>
       </PageHeader>
 
       {adding && (
-        <section className="surface drop-in mb-14 p-6 md:p-10" aria-labelledby="newcat-h">
-          <h2 id="newcat-h" className="mb-6 text-3xl">
+        <section className="surface drop-in mb-6" aria-labelledby="newcat-h">
+          <h2 id="newcat-h" className="panel-head">
             New category
           </h2>
+          <div className="p-5">
           <NewCategory
             people={people}
             onCreated={(c) => {
@@ -174,6 +173,7 @@ export default function AdminCategories() {
               reload();
             }}
           />
+          </div>
         </section>
       )}
 
@@ -181,8 +181,9 @@ export default function AdminCategories() {
       {!data ? (
         <Loading />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="ledger min-w-[50rem]">
+        <section className="surface overflow-hidden" aria-label="Categories">
+        <div className="relative overflow-x-auto">
+          <table className="ledger ledger-stack min-w-[50rem]">
             <thead>
               <tr>
                 <th scope="col">Category</th>
@@ -194,19 +195,16 @@ export default function AdminCategories() {
             <tbody>
               {data.categories.map((c) => (
                 <tr key={c.id} className={c.isActive ? "" : "opacity-70"}>
-                  <td className="max-w-xs">
+                  <td data-label="Category" className="max-w-xs">
                     <span className="flex items-center gap-2 font-semibold">
                       {c.name}
                       {c.isSensitive && (
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-navy-soft">
-                          <span className="dot-accent" aria-hidden="true" />
-                          Sensitive
-                        </span>
+                        <span className="rounded-[3px] bg-escalated-bg px-1.5 py-0.5 text-xs font-semibold text-escalated">Sensitive</span>
                       )}
                     </span>
-                    {c.description && <span className="mt-0.5 block text-sm text-navy-soft">{c.description}</span>}
+                    {c.description && <span className="mt-0.5 block text-sm text-ink-soft">{c.description}</span>}
                   </td>
-                  <td>
+                  <td data-label="Default priority">
                     <label htmlFor={`pr-${c.id}`} className="sr-only">
                       Default priority for {c.name}
                     </label>
@@ -225,7 +223,7 @@ export default function AdminCategories() {
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td data-label="Responsible person">
                     <label htmlFor={`st-${c.id}`} className="sr-only">
                       Responsible person for {c.name}
                     </label>
@@ -243,9 +241,9 @@ export default function AdminCategories() {
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td data-label="Shown to students">
                     {c.isSensitive ? (
-                      <span className="block max-w-[14rem] text-sm text-navy-soft">Always shown and always High, so students can always reach the grievance cell.</span>
+                      <span className="block max-w-[14rem] text-sm text-ink-soft">Always shown and always High, so students can always reach the grievance cell.</span>
                     ) : hiding === c.id ? (
                       <div className="max-w-[16rem] text-sm" role="status">
                         <p>Hide {c.name}? Students can no longer choose it. Complaints already filed keep it.</p>
@@ -284,6 +282,7 @@ export default function AdminCategories() {
             </tbody>
           </table>
         </div>
+        </section>
       )}
       <Deadlines />
     </>

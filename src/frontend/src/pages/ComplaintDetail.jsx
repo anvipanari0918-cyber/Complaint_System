@@ -36,14 +36,14 @@ function useAction(onDone) {
 
 function ActionBlock({ title, children, defaultOpen = false }) {
   return (
-    <details className="group border-t border-line py-5 first:border-t-0 first:pt-0" open={defaultOpen}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
+    <details className="group border-t border-line first:border-t-0" open={defaultOpen}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-semibold hover:bg-page [&::-webkit-details-marker]:hidden">
         {title}
-        <span className="text-xl leading-none text-navy-soft transition-transform duration-200 ease-[var(--ease-out-soft)] group-open:rotate-45" aria-hidden="true">
-          +
-        </span>
+        <svg className="flex-none text-ink-soft transition-transform duration-150 group-open:rotate-180" width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
+          <path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </summary>
-      <div className="details-in pt-5">{children}</div>
+      <div className="details-in px-4 pb-4 pt-1">{children}</div>
     </details>
   );
 }
@@ -54,7 +54,7 @@ function StatusForm({ c, role, onDone }) {
   const [remark, setRemark] = useState("");
   const [confirming, setConfirming] = useState(false);
   const { busy, error, run } = useAction(onDone);
-  if (!options.length) return <p className="text-sm text-navy-soft">{c.status === "SUBMITTED"
+  if (!options.length) return <p className="text-sm text-ink-soft">{c.status === "SUBMITTED"
           ? "Assign the complaint first; it then moves to Under review."
           : c.status === "ESCALATED"
             ? "Escalated complaints are handled by the grievance cell."
@@ -91,7 +91,7 @@ function StatusForm({ c, role, onDone }) {
         hint={required ? `Required: say what was done or why (${remark.trim().length}/${MIN_REMARK} characters minimum).` : "Shown on the student’s timeline."}
       />
       {confirming ? (
-        <div className="rounded-[var(--radius-ui)] border border-danger/40 bg-blush/60 p-4" role="alert">
+        <div className="rounded-[var(--radius-ui)] border border-danger/40 bg-danger-bg p-4" role="alert">
           <p className="text-sm">
             <strong>Reject this complaint?</strong> The student sees your remark, and a rejected complaint closes at once: it cannot be reopened.
           </p>
@@ -207,8 +207,8 @@ function StudentActions({ c, onDone }) {
   const canRaise = OPEN_STATUSES.includes(c.status) && c.priority !== "HIGH";
   if (!canWithdraw && !canReopen && !canRaise) return null;
   return (
-    <section className="surface p-6 md:p-7" aria-labelledby="actions-h">
-      <h2 id="actions-h" className="mb-5 text-2xl">
+    <section className="surface overflow-hidden" aria-labelledby="actions-h">
+      <h2 id="actions-h" className="panel-head">
         Your options
       </h2>
       {canReopen && (
@@ -259,7 +259,7 @@ function RatingInput({ value, onChange }) {
           <label key={n} className="group cursor-pointer">
             <input type="radio" name="rating" value={n} checked={value === n} onChange={() => onChange(n)} className="peer sr-only" />
             <span
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-line-strong text-lg font-semibold tabular transition-colors duration-200 group-hover:bg-ice peer-checked:border-navy peer-checked:bg-tangerine peer-checked:text-navy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy"
+              className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-ui)] border border-line-strong bg-panel font-semibold tabular transition-colors group-hover:border-brand peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
               aria-hidden="true"
             >
               {n}
@@ -280,12 +280,11 @@ function RatingInput({ value, onChange }) {
 function RatingShown({ feedback, mine }) {
   return (
     <div>
-      <p className="eyebrow">{mine ? "Your rating" : "Student's rating"}</p>
-      <p className="mt-3 flex items-baseline gap-3">
-        <span className="font-display text-5xl leading-none">{feedback.rating}</span>
-        <span className="text-navy-soft">out of 5 · {RATING_WORDS[feedback.rating]}</span>
+      <p className="text-sm font-semibold">{mine ? "Your rating" : "Student's rating"}</p>
+      <p className="mt-1">
+        <span className="text-xl font-semibold tabular">{feedback.rating}</span> <span className="text-ink-soft">out of 5 · {RATING_WORDS[feedback.rating]}</span>
       </p>
-      {feedback.comment && <p className="mt-4 border-l-2 border-line-strong pl-4 italic">“{feedback.comment}”</p>}
+      {feedback.comment && <p className="mt-2 rounded-[var(--radius-ui)] border border-line bg-page px-3 py-2 text-sm">“{feedback.comment}”</p>}
     </div>
   );
 }
@@ -300,19 +299,20 @@ function Feedback({ c, role, onDone }) {
 
   if (!c.feedback && !canRate) return null;
   return (
-    <section className="mt-8 rounded-[var(--radius-card)] bg-sage/70 p-6 md:p-8" aria-labelledby="fb-h">
-      <h2 id="fb-h" className="text-2xl md:text-3xl">
+    <section className="surface mt-6" aria-labelledby="fb-h">
+      <h2 id="fb-h" className="panel-head">
         {mine ? "How did we do?" : "Feedback"}
       </h2>
+      <div className="p-5">
       {canRate && editing ? (
         <form
-          className="mt-6 space-y-6"
+          className="space-y-5"
           onSubmit={(e) => {
             e.preventDefault();
             action.run(() => api(`/complaints/${c.code}/feedback`, { method: "POST", body: { rating, comment: comment.trim() || undefined } }), "Thank you for your rating");
           }}
         >
-          <p className="text-navy-soft">Your rating helps the grievance cell see which problems are handled well. The grievance cell sees it, together with your comment.</p>
+          <p className="text-sm text-ink-soft">Your rating helps the grievance cell see which problems are handled well. The grievance cell sees it, together with your comment.</p>
           <FormError error={action.error} />
           <RatingInput value={rating} onChange={setRating} />
           <TextArea label="Anything to add?" rows={3} maxLength={1000} value={comment} onChange={(e) => setComment(e.target.value)} />
@@ -328,7 +328,7 @@ function Feedback({ c, role, onDone }) {
           </div>
         </form>
       ) : (
-        <div className="mt-6">
+        <div>
           <RatingShown feedback={c.feedback} mine={mine} />
           {canRate && (
             <button type="button" className="link mt-5 text-sm" onClick={() => setEditing(true)}>
@@ -338,6 +338,7 @@ function Feedback({ c, role, onDone }) {
           {mine && c.closedAt && <p className="hint mt-4">The complaint is closed, so the rating is final.</p>}
         </div>
       )}
+      </div>
     </section>
   );
 }
@@ -347,8 +348,8 @@ function AdminActions({ c, role, onDone }) {
   const sensitive = useAction((res, msg) => onDone(res, msg));
   const open = OPEN_STATUSES.includes(c.status);
   return (
-    <section className="surface p-6 md:p-7" aria-labelledby="actions-h">
-      <h2 id="actions-h" className="mb-5 text-2xl">
+    <section className="surface overflow-hidden" aria-labelledby="actions-h">
+      <h2 id="actions-h" className="panel-head">
         Take action
       </h2>
       {open || nextStatuses(c.status, role).length ? (
@@ -384,7 +385,7 @@ function AdminActions({ c, role, onDone }) {
           )}
         </>
       ) : (
-        <p className="text-sm text-navy-soft">This complaint is closed.</p>
+        <p className="px-4 py-4 text-sm text-ink-soft">This complaint is closed.</p>
       )}
     </section>
   );
@@ -412,41 +413,42 @@ function Conversation({ c, role, onAdded }) {
     }
   };
   return (
-    <section aria-labelledby="conv-h" className="surface mt-8 p-6 md:p-8">
-      <h2 id="conv-h" className="border-b border-line pb-4 text-3xl">
+    <section aria-labelledby="conv-h" className="surface mt-6">
+      <h2 id="conv-h" className="panel-head">
         Conversation
       </h2>
+      <div className="px-5 pb-5">
       {c.comments.length === 0 ? (
-        <p className="py-6 text-navy-soft">No messages yet.</p>
+        <p className="py-5 text-sm text-ink-soft">No messages yet.</p>
       ) : (
         <ol className="divide-y divide-line">
           {c.comments.map((m) => (
-            <li key={m.id} className={`py-6 ${m.isInternal ? "-mx-4 border-l-2 border-dashed border-navy/50 bg-paper/70 px-4" : ""}`}>
+            <li key={m.id} className={`py-4 ${m.isInternal ? "-mx-5 border-y border-dashed border-progress/40 bg-progress-bg px-5" : ""}`}>
               <p className="flex flex-wrap items-baseline gap-x-3 text-sm">
                 <span className="font-semibold">{m.author.name}</span>
-                <span className="text-navy-soft">{m.author.role === "STUDENT" ? "Student" : m.author.role === "ADMIN" ? "Grievance cell" : "Former staff"}</span>
-                <time className="text-navy-soft" dateTime={m.createdAt} title={fmtDateTime(m.createdAt)}>
+                <span className="text-ink-soft">{m.author.role === "STUDENT" ? "Student" : m.author.role === "ADMIN" ? "Grievance cell" : "Former staff"}</span>
+                <time className="text-ink-soft" dateTime={m.createdAt} title={fmtDateTime(m.createdAt)}>
                   {relative(m.createdAt)}
                 </time>
-                {m.isInternal && <span className="eyebrow text-[0.65rem]">Internal note · not visible to the student</span>}
+                {m.isInternal && <span className="rounded-[3px] bg-panel px-1.5 py-0.5 text-xs font-semibold text-progress">Internal note · not visible to the student</span>}
               </p>
-              <p className="mt-2 whitespace-pre-line">{m.body}</p>
+              <p className="mt-1.5 whitespace-pre-line text-sm">{m.body}</p>
             </li>
           ))}
         </ol>
       )}
       {canWrite && (
-        <form onSubmit={submit} className="mt-6 space-y-4 border-t border-line-strong pt-6">
+        <form onSubmit={submit} className="space-y-4 border-t border-line pt-4">
           <FormError error={error} />
           {role !== "STUDENT" && (
             <fieldset>
               <legend className="label">Who should see it?</legend>
-              <div className="mt-2 inline-flex rounded-full border border-line-strong bg-paper p-1" role="radiogroup">
+              <div className="mt-1 inline-flex overflow-hidden rounded-[var(--radius-ui)] border border-line-strong bg-panel" role="radiogroup">
                 {[
                   [false, "Reply to the student"],
                   [true, "Internal note"],
                 ].map(([value, text]) => (
-                  <label key={text} className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-[var(--dur-colour)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-navy ${internal === value ? "bg-navy text-paper" : "text-navy"}`}>
+                  <label key={text} className={`cursor-pointer px-4 py-1.5 text-sm font-medium transition-colors duration-[var(--dur-colour)] has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-brand ${internal === value ? "bg-brand text-white" : "text-ink hover:bg-page"}`}>
                     <input type="radio" name="comment-mode" className="sr-only" checked={internal === value} onChange={() => setInternal(value)} />
                     {text}
                   </label>
@@ -454,7 +456,7 @@ function Conversation({ c, role, onAdded }) {
               </div>
             </fieldset>
           )}
-          <div className={internal ? "-mx-3 rounded-[var(--radius-ui)] border-2 border-dashed border-navy/40 bg-ice/50 p-3" : ""}>
+          <div className={internal ? "rounded-[var(--radius-ui)] border border-dashed border-progress/50 bg-progress-bg p-3" : ""}>
             <TextArea
               label={role === "STUDENT" ? "Add a message" : internal ? "Internal note" : "Reply to the student"}
               required
@@ -472,14 +474,15 @@ function Conversation({ c, role, onAdded }) {
           </div>
         </form>
       )}
+      </div>
     </section>
   );
 }
 
 function Detail({ label, children }) {
   return (
-    <div className="grid grid-cols-[8rem_1fr] gap-3 border-t border-line py-3.5 text-sm first:border-t-0">
-      <dt className="text-navy-soft">{label}</dt>
+    <div className="grid grid-cols-[7rem_1fr] gap-3 border-t border-line px-4 py-2.5 text-sm first:border-t-0">
+      <dt className="text-ink-soft">{label}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
   );
@@ -510,82 +513,61 @@ export default function ComplaintDetail() {
 
   return (
     <article>
-      <Link to="/app/complaints" className="link text-sm">
-        ← All complaints
-      </Link>
-      <header className="mt-6 grid gap-6 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-8">
-          <p className="code-tag text-sm text-navy-soft">{c.code}</p>
-          <h1 className="mt-2 text-4xl md:text-5xl">{c.title}</h1>
+      <nav aria-label="Breadcrumb" className="text-sm">
+        <Link to="/app/complaints" className="link">
+          {user.role === "STUDENT" ? "My complaints" : "Complaints"}
+        </Link>
+        <span className="mx-1.5 text-ink-soft" aria-hidden="true">
+          /
+        </span>
+        <span className="code-tag text-ink-soft">{c.code}</span>
+      </nav>
+      <header className="mt-3 flex flex-col gap-3 border-b border-line pb-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h1>{c.title}</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-4 md:col-span-4 md:justify-end">
+        <div className="flex flex-wrap items-center gap-3">
           {c.isAnonymous && <AnonymousTag />}
           <StatusBadge status={c.status} />
           <PriorityTag priority={c.priority} />
         </div>
       </header>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          <div className="surface p-6 md:p-8">
-          <StatusTrack status={c.status} timeline={c.timeline} />
-          {c.status === "ESCALATED" && (
-            <div className="mt-5 rounded-[var(--radius-ui)] bg-apricot px-4 py-3 text-sm">
-              <p className="font-semibold">The grievance cell has taken this complaint over.</p>
-              <p className="mt-1">
-                {user.role === "STUDENT"
-                  ? "Its deadline passed, so the college's grievance cell now handles it. They will assign it to someone or deal with it themselves, and you will get a notification and an email when anything changes. You do not need to do anything."
-                  : "Its deadline passed, so it went to the grievance cell. The grievance cell assigns it again or deals with it, with a new deadline."}
-              </p>
-            </div>
-          )}
-
-          <Feedback key={`${c.status}-${c.feedback?.rating ?? "none"}`} c={c} role={user.role} onDone={onDone} />
-
-          <section className="mt-10 border-t border-line pt-8" aria-labelledby="desc-h">
-            <h2 id="desc-h" className="eyebrow">
-              Description
-            </h2>
-            <p className="mt-4 whitespace-pre-line text-[1.05rem] leading-relaxed">{c.description}</p>
-            {c.attachments.length > 0 && (
-              <ul className="mt-8 divide-y divide-line border-y border-line" aria-label="Attachments">
-                {c.attachments.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-                    <span className="min-w-0 truncate">
-                      {a.fileName} <span className="text-navy-soft">· {fileSize(a.sizeBytes)}</span>
-                    </span>
-                    <button type="button" className="link flex-none" onClick={() => downloadAttachment(a.id, a.fileName).catch((e) => toast(e.message))}>
-                      Download<span className="sr-only"> {a.fileName}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+      <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start">
+        <section className="surface min-w-0 lg:col-span-8" aria-labelledby="progress-h">
+          <h2 id="progress-h" className="panel-head">
+            Progress
+          </h2>
+          <div className="p-5">
+            <StatusTrack status={c.status} timeline={c.timeline} />
+            {c.status === "ESCALATED" && (
+              <div className="mt-4 rounded-[var(--radius-ui)] border border-escalated/30 bg-escalated-bg px-4 py-3 text-sm">
+                <p className="font-semibold text-escalated">The grievance cell has taken this complaint over.</p>
+                <p className="mt-1">
+                  {user.role === "STUDENT"
+                    ? "Its deadline passed, so the college's grievance cell now handles it. They will assign it to someone or deal with it themselves, and you will get a notification and an email when anything changes. You do not need to do anything."
+                    : "Its deadline passed, so it went to the grievance cell. The grievance cell assigns it again or deals with it, with a new deadline."}
+                </p>
+              </div>
             )}
-          </section>
           </div>
-
-          <section className="surface mt-8 p-6 md:p-8" aria-labelledby="tl-h">
-            <h2 id="tl-h" className="mb-8 border-b border-line pb-4 text-3xl">
-              Timeline
-            </h2>
-            <Timeline items={c.timeline} />
-          </section>
-
-          <Conversation c={c} role={user.role} onAdded={(msg) => (reload(), toast(msg))} />
-        </div>
-
-        <aside className="space-y-6 lg:col-span-4">
-          <dl className="surface px-6 py-3">
+        </section>
+        <aside className="space-y-6 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1">
+          <section className="surface overflow-hidden" aria-labelledby="details-h">
+          <h2 id="details-h" className="panel-head">
+            Complaint details
+          </h2>
+          <dl>
             <Detail label="Category">{c.category.name}</Detail>
             <Detail label="Priority">
               {PRIORITY[c.priority]}
-              {c.priorityReason && <span className="block text-navy-soft">“{c.priorityReason}”</span>}
+              {c.priorityReason && <span className="block text-ink-soft">“{c.priorityReason}”</span>}
             </Detail>
             <Detail label="Raised by">
               {c.isAnonymous && user.role === "STUDENT" ? (
                 <>
                   You, anonymously
-                  <span className="block text-navy-soft">The grievance cell sees “Anonymous student”, never your name, roll number or email.</span>
+                  <span className="block text-ink-soft">The grievance cell sees “Anonymous student”, never your name, roll number or email.</span>
                 </>
               ) : (
                 c.student?.name
@@ -596,12 +578,51 @@ export default function ComplaintDetail() {
             <Detail label="Raised on">{fmtDateTime(c.createdAt)}</Detail>
             <Detail label="Deadline">
               {fmtDate(c.dueAt)}
-              {dueText(c) && <span className={`block ${c.isOverdue ? "font-semibold text-danger" : "text-navy-soft"}`}>{dueText(c)}</span>}
+              {dueText(c) && <span className={`block ${c.isOverdue ? "font-semibold text-danger" : "text-ink-soft"}`}>{dueText(c)}</span>}
             </Detail>
-            {c.reopenCount > 0 && <Detail label="Reopened">{c.reopenCount}×</Detail>}
+            {c.reopenCount > 0 && <Detail label="Reopened">{c.reopenCount} times</Detail>}
           </dl>
+          </section>
           {user.role === "STUDENT" ? <StudentActions c={c} onDone={onDone} /> : <AdminActions c={c} role={user.role} onDone={onDone} />}
         </aside>
+
+        <div className="min-w-0 lg:col-span-8 [&>*:first-child]:mt-0">
+          <Feedback key={`${c.status}-${c.feedback?.rating ?? "none"}`} c={c} role={user.role} onDone={onDone} />
+
+          <section className="surface mt-6" aria-labelledby="desc-h">
+            <h2 id="desc-h" className="panel-head">
+              Description
+            </h2>
+            <div className="p-5">
+              <p className="max-w-[75ch] whitespace-pre-line">{c.description}</p>
+              {c.attachments.length > 0 && (
+                <ul className="mt-5 divide-y divide-line border-y border-line" aria-label="Attachments">
+                  {c.attachments.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+                      <span className="min-w-0 truncate">
+                        {a.fileName} <span className="text-ink-soft">· {fileSize(a.sizeBytes)}</span>
+                      </span>
+                      <button type="button" className="link flex-none" onClick={() => downloadAttachment(a.id, a.fileName).catch((e) => toast(e.message))}>
+                        Download<span className="sr-only"> {a.fileName}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          <section className="surface mt-6" aria-labelledby="tl-h">
+            <h2 id="tl-h" className="panel-head">
+              Timeline
+            </h2>
+            <div className="p-5">
+              <Timeline items={c.timeline} />
+            </div>
+          </section>
+
+          <Conversation c={c} role={user.role} onAdded={(msg) => (reload(), toast(msg))} />
+        </div>
       </div>
     </article>
   );

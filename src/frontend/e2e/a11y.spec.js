@@ -56,23 +56,10 @@ test("the notification panel opens and closes with the keyboard", async ({ page 
   await expect(bell).toBeFocused();
 });
 
-test("background decorations are hidden from screen readers, never block clicks and stop under reduced motion", async ({ page }) => {
+test("the home page has no motion or decoration that could distract, and its main button works", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const facts = await page.evaluate(() =>
-    [...document.querySelectorAll(".cv-float")].map((el) => ({
-      hidden: Boolean(el.closest("[aria-hidden='true']")),
-      pointer: getComputedStyle(el).pointerEvents,
-      animation: getComputedStyle(el).animationName,
-    })),
-  );
-  expect(facts.length).toBeGreaterThan(5);
-  for (const f of facts) {
-    expect(f.hidden).toBe(true);
-    expect(f.pointer).toBe("none");
-    expect(f.animation).toBe("none");
-  }
-  // The hero button still works with the decorations around it.
+  expect(await page.locator(".cv-float, .reveal, [class*='Decor']").count()).toBe(0);
   await page.getByRole("link", { name: /^Raise a complaint/ }).first().click();
   await expect(page).toHaveURL(/\/register$/);
 });

@@ -61,14 +61,12 @@ function useReport(query) {
 
 function Section({ id, title, note, className = "", children }) {
   return (
-    <section aria-labelledby={id} className={`surface p-6 md:p-8 ${className}`}>
-      <div className="mb-6 border-b border-line pb-4">
-        <h2 id={id} className="text-2xl md:text-3xl">
-          {title}
-        </h2>
-        {note && <p className="mt-1 text-sm text-navy-soft">{note}</p>}
+    <section aria-labelledby={id} className={`surface ${className}`}>
+      <div className="panel-head flex-col items-start gap-0.5">
+        <h2 id={id}>{title}</h2>
+        {note && <p className="text-xs font-normal text-ink-soft">{note}</p>}
       </div>
-      {children}
+      <div className="p-5">{children}</div>
     </section>
   );
 }
@@ -95,7 +93,7 @@ export default function AdminReports() {
   const t = data?.totals;
   return (
     <>
-      <PageHeader eyebrow="Grievance cell" title="Reports" lead="How many complaints arrive, where they come from and how quickly they are put right.">
+      <PageHeader title="Reports" lead="How many complaints arrive, where they come from and how quickly they are put right.">
         <button type="button" className="btn btn-secondary" onClick={() => download("csv")} disabled={Boolean(busy)}>
           {busy === "csv" ? "Preparing…" : "Download CSV"}
         </button>
@@ -104,7 +102,7 @@ export default function AdminReports() {
         </button>
       </PageHeader>
 
-      <form className="surface mb-8 flex flex-wrap items-end gap-x-6 gap-y-4 p-5 md:px-7" aria-label="Report filters" onSubmit={(e) => e.preventDefault()}>
+      <form className="surface mb-6 flex flex-wrap items-end gap-x-5 gap-y-4 p-4" aria-label="Report filters" onSubmit={(e) => e.preventDefault()}>
         <Select plain label="Period" className="w-44" value={f.period} onChange={(e) => update({ period: e.target.value })}>
           {PERIODS.map((p) => (
             <option key={p.value} value={p.value}>
@@ -126,7 +124,7 @@ export default function AdminReports() {
             </option>
           ))}
         </Select>
-        <p className="pb-3 text-sm text-navy-soft" aria-live="polite">
+        <p className="pb-3 text-sm text-ink-soft" aria-live="polite">
           {loading && data ? "Updating…" : ""}
         </p>
       </form>
@@ -136,19 +134,19 @@ export default function AdminReports() {
         !error && <Loading />
       ) : (
         <div className={`transition-opacity duration-300 ${loading ? "opacity-60" : ""}`}>
-          <section aria-label="Key figures" className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+          <ul aria-label="Key figures" className="surface mb-6 grid grid-cols-2 overflow-hidden md:grid-cols-3 xl:grid-cols-6 [&>li]:-mb-px [&>li]:-mr-px [&>li]:border-b [&>li]:border-r [&>li]:border-line">
             <StatTile label="Complaints" value={t.total} />
             <StatTile label="Open now" value={t.open} note={t.escalated ? `${t.escalated} escalated` : null} />
             <StatTile label="Past the deadline" value={t.overdue} alert={t.overdue > 0} />
             <StatTile label="Average resolution" value={duration(data.resolution.avgHours)} note={data.resolution.count ? `median ${duration(data.resolution.medianHours)}` : null} />
             <StatTile label="Resolved on time" value={data.resolution.withinDeadlinePct == null ? "—" : `${data.resolution.withinDeadlinePct}%`} note={data.resolution.count ? `of ${data.resolution.count} resolved` : null} />
             <StatTile label="Average rating" value={data.rating.average == null ? "—" : `${data.rating.average}/5`} note={data.rating.count ? `${data.rating.count} ratings` : "no ratings yet"} />
-          </section>
+          </ul>
 
           {t.total === 0 ? (
             <EmptyState title="No complaints in this period">Choose a longer period or another category.</EmptyState>
           ) : (
-            <div className="grid gap-8 lg:grid-cols-12">
+            <div className="grid gap-6 lg:grid-cols-12">
               <Section id="cat-h" title="By category" note="Hover or focus a bar for open, resolved and time taken." className="lg:col-span-7">
                 <BarList
                   caption="Complaints by category"
@@ -207,7 +205,7 @@ export default function AdminReports() {
               </Section>
             </div>
           )}
-          <p className="mt-10 max-w-2xl text-sm text-navy-soft">
+          <p className="mt-6 max-w-2xl text-sm text-ink-soft">
             Resolution time runs from submission to resolution. Anonymous complaints are counted, but the CSV and PDF never name the student.
           </p>
         </div>

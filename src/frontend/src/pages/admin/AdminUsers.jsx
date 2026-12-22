@@ -88,7 +88,7 @@ function RoleCell({ u, onSave }) {
         ))}
       </select>
       {changed && (
-        <div className={`mt-2 rounded-[var(--radius-ui)] p-3 text-sm ${role === "ADMIN" ? "border border-danger/40 bg-blush/50" : "bg-ice/60"}`} role="status">
+        <div className={`mt-2 rounded-[var(--radius-ui)] p-3 text-sm ${role === "ADMIN" ? "border border-danger/40 bg-danger-bg" : "bg-page"}`} role="status">
           <p>
             Make {u.name} {ROLE_LABEL[role]}? {ROLE_EFFECT[role]}
           </p>
@@ -134,17 +134,18 @@ export default function AdminUsers() {
 
   return (
     <>
-      <PageHeader eyebrow="Grievance cell" title="People" lead="Students register themselves. Grievance cell accounts are created here.">
+      <PageHeader title="People" lead="Students register themselves. Grievance cell accounts are created here.">
         <button type="button" className="btn btn-primary" aria-expanded={showCreate} onClick={() => setShowCreate((s) => !s)}>
           {showCreate ? "Close" : "Add grievance cell account"}
         </button>
       </PageHeader>
 
       {showCreate && (
-        <section className="surface drop-in mb-14 p-6 md:p-10" aria-labelledby="create-h">
-          <h2 id="create-h" className="mb-6 text-3xl">
+        <section className="surface drop-in mb-6" aria-labelledby="create-h">
+          <h2 id="create-h" className="panel-head">
             New grievance cell account
           </h2>
+          <div className="p-5">
           <CreateForm
             onCreated={(u) => {
               toast(`Account created for ${u.name}`);
@@ -152,10 +153,11 @@ export default function AdminUsers() {
               reload();
             }}
           />
+          </div>
         </section>
       )}
 
-      <div className="mb-8 grid gap-5 border-b border-line-strong pb-8 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="surface mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <label htmlFor="uq" className="label">
             Search
@@ -177,8 +179,9 @@ export default function AdminUsers() {
         <Loading />
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="ledger min-w-[44rem]">
+          <section className="surface overflow-hidden" aria-label="People">
+          <div className="relative overflow-x-auto">
+            <table className="ledger ledger-stack min-w-[44rem]">
               <thead>
                 <tr>
                   <th scope="col">Name</th>
@@ -193,22 +196,22 @@ export default function AdminUsers() {
               <tbody>
                 {data.items.map((u) => (
                   <tr key={u.id}>
-                    <td>
+                    <td data-label="Name">
                       <span className="block font-semibold">{u.name}</span>
-                      <span className="block text-sm text-navy-soft">
+                      <span className="block text-sm text-ink-soft">
                         {u.email}
                         {u.rollNo ? ` · ${u.rollNo}` : ""}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Role">
                       {u.id === me.id ? (
                         ROLE_LABEL_ANY[u.role]
                       ) : (
                         <RoleCell key={`${u.id}-${u.role}`} u={u} onSave={(role) => patch(u, { role }, `${u.name} is now ${ROLE_LABEL[role]}`)} />
                       )}
                     </td>
-                    <td>{u.department || "—"}</td>
-                    <td>{u.isActive ? "Active" : <span className="font-semibold">Deactivated</span>}</td>
+                    <td data-label="Department">{u.department || "—"}</td>
+                    <td data-label="Status">{u.isActive ? <span className="rounded-[3px] bg-success-bg px-1.5 py-0.5 text-xs font-semibold text-success">Active</span> : <span className="rounded-[3px] bg-neutral-bg px-1.5 py-0.5 text-xs font-semibold text-neutral">Deactivated</span>}</td>
                     <td className="text-right">
                       {u.id !== me.id && (
                         <button
@@ -226,6 +229,7 @@ export default function AdminUsers() {
               </tbody>
             </table>
           </div>
+          </section>
           <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={(p) => setFilters({ ...filters, page: p })} />
         </>
       )}

@@ -38,13 +38,13 @@ export default function Register() {
 
   if (pending)
     return (
-      <AuthLayout title="One more step." lead="Confirm your college email to finish creating your account." side="Your concerns, on record, with a name and a date beside every reply.">
+      <AuthLayout title="One more step." lead="Confirm your college email to finish creating your account.">
         <CheckEmail email={pending} intro="Your account is ready." />
       </AuthLayout>
     );
 
   return (
-    <AuthLayout title="Create your account." lead="For students. It takes a minute, and you only do it once." side="Your concerns, on record, with a name and a date beside every reply.">
+    <AuthLayout title="Create your account." lead="For students. It takes a minute, and you only do it once.">
       <form onSubmit={submit} className="grid gap-6 sm:grid-cols-2" noValidate>
         <div className="sm:col-span-2">
           <FormError error={error} />
@@ -68,7 +68,7 @@ export default function Register() {
           <button className="btn btn-primary w-full" disabled={busy}>
             {busy ? "Creating account…" : "Create account"}
           </button>
-          <p className="mt-5 text-center text-sm text-navy-soft">
+          <p className="mt-5 text-center text-sm text-ink-soft">
             Already registered?{" "}
             <Link to="/login" className="link font-semibold">
               Log in

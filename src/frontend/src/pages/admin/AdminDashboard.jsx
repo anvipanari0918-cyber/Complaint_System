@@ -7,7 +7,7 @@ import { api } from "../../lib/api";
 import { useApi } from "../../lib/useApi";
 import { useAuth } from "../../lib/auth";
 import { STATUS_ORDER, STATUS } from "../../lib/format";
-import { PageHeader, Loading, EmptyState } from "../../components/ui";
+import { PageHeader, Loading } from "../../components/ui";
 import { StatusBadge } from "../../components/status";
 import ComplaintRows from "../../components/ComplaintRows";
 
@@ -24,6 +24,20 @@ function useStatusCounts() {
   return counts;
 }
 
+function Panel({ id, title, viewAll, children }) {
+  return (
+    <section className="surface overflow-hidden" aria-labelledby={id}>
+      <div className="panel-head">
+        <h2 id={id}>{title}</h2>
+        <Link to={viewAll} className="link text-sm">
+          View all
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
 export default function AdminDashboard() {
   const { user } = useAuth();
   const counts = useStatusCounts();
@@ -36,11 +50,11 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <PageHeader eyebrow="Grievance cell" title="Overview" lead="Your own queue, what is open, what is waiting for a person, and what has passed its deadline.">
+      <PageHeader title="Overview" lead="Your own queue, what is open, what is waiting for a person, and what has passed its deadline.">
         <Link to="/app/admin/reports" className="btn btn-secondary">
           Reports
         </Link>
-        <Link to="/app/complaints" className="btn btn-secondary">
+        <Link to="/app/complaints" className="btn btn-primary">
           All complaints
         </Link>
       </PageHeader>
@@ -48,29 +62,28 @@ export default function AdminDashboard() {
       {!counts ? (
         <Loading />
       ) : (
-        <section aria-labelledby="counts-h" className="mb-12 grid gap-4 lg:grid-cols-12">
+        <section aria-labelledby="counts-h" className="mb-6">
           <h2 id="counts-h" className="sr-only">
             Complaints by status
           </h2>
-          <div className="on-navy relative overflow-hidden rounded-[var(--radius-card)] bg-navy p-7 text-paper shadow-[var(--shadow-lift)] lg:col-span-4">
-            <span className="absolute -right-12 -top-14 h-40 w-40 rounded-full bg-mist/20" aria-hidden="true" />
-            <p className="relative font-display text-[5.5rem] leading-none tabular">{open}</p>
-            <p className="relative mt-3 text-ice/85">open complaints</p>
-            {counts.OVERDUE > 0 && (
-              <Link to="/app/complaints?overdue=true" className="relative mt-6 inline-flex items-center gap-2 font-semibold text-tangerine">
-                <span className="dot-accent" aria-hidden="true" />
-                {counts.OVERDUE} past the deadline
+          <ul className="surface grid grid-cols-2 divide-line sm:grid-cols-3 lg:grid-cols-9 lg:divide-x [&>li]:border-b [&>li]:border-line lg:[&>li]:border-b-0 [&>li:last-child]:col-span-2 [&>li:last-child]:border-b-0 sm:[&>li:last-child]:col-span-1">
+            <li className="px-4 py-3">
+              <Link to="/app/complaints?status=SUBMITTED,UNDER_REVIEW,IN_PROGRESS,ESCALATED" className="block">
+                <span className="block text-sm text-ink-soft">Open</span>
+                <span className="mt-0.5 block text-2xl font-semibold tabular">{open}</span>
               </Link>
-            )}
-          </div>
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-8">
+            </li>
+            <li className="px-4 py-3">
+              <Link to="/app/complaints?overdue=true" className="block">
+                <span className="block text-sm text-ink-soft">Past deadline</span>
+                <span className={`mt-0.5 block text-2xl font-semibold tabular ${counts.OVERDUE > 0 ? "text-danger" : ""}`}>{counts.OVERDUE ?? "—"}</span>
+              </Link>
+            </li>
             {STATUS_ORDER.map((s) => (
-              <li key={s}>
-                <Link to={`/app/complaints?status=${s}`} className="surface group block h-full p-5 transition-shadow hover:shadow-[var(--shadow-lift)]">
-                  <span className="block font-display text-4xl leading-none tabular">{counts[s] ?? "—"}</span>
-                  <span className="mt-3 block">
-                    <StatusBadge status={s} size="sm" />
-                  </span>
+              <li key={s} className="px-4 py-3">
+                <Link to={`/app/complaints?status=${s}`} className="block">
+                  <StatusBadge status={s} size="sm" />
+                  <span className="mt-1 block text-2xl font-semibold tabular">{counts[s] ?? "—"}</span>
                   <span className="sr-only">: view {STATUS[s].label} complaints</span>
                 </Link>
               </li>
@@ -79,58 +92,36 @@ export default function AdminDashboard() {
         </section>
       )}
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <section className="surface p-6 md:p-8 lg:col-span-12" aria-labelledby="mine-h">
-          <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line-strong pb-4">
-            <h2 id="mine-h" className="text-3xl">
-              Your queue
-            </h2>
-            <Link to={`/app/complaints?assignedTo=${user.id}`} className="link text-sm">
-              View all
-            </Link>
-          </div>
+      <div className="space-y-6">
+        <Panel id="mine-h" title="Your queue" viewAll={`/app/complaints?assignedTo=${user.id}`}>
           {mine.data?.items.length ? (
             <ComplaintRows items={mine.data.items} showStudent />
           ) : mine.data ? (
-            <p className="text-navy-soft">Nothing assigned to you is open. Complaints in the categories you are responsible for arrive here, sorted by deadline.</p>
+            <p className="px-4 py-6 text-sm text-ink-soft">Nothing assigned to you is open. Complaints in the categories you are responsible for arrive here, sorted by deadline.</p>
           ) : (
             <Loading />
           )}
-        </section>
-        <section className="surface p-6 md:p-8 lg:col-span-12" aria-labelledby="un-h">
-          <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line-strong pb-4">
-            <h2 id="un-h" className="text-3xl">
-              Waiting for a person
-            </h2>
-            <Link to="/app/complaints?assignedTo=none" className="link text-sm">
-              View all
-            </Link>
-          </div>
-          {unassigned.data?.items.length ? (
-            <ComplaintRows items={unassigned.data.items} showStudent />
-          ) : unassigned.data ? (
-            <EmptyState title="Everything is assigned">New complaints in categories without a responsible person will wait here.</EmptyState>
-          ) : (
-            <Loading />
-          )}
-        </section>
-        <section className="surface p-6 md:p-8 lg:col-span-12" aria-labelledby="esc-h">
-          <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-line-strong pb-4">
-            <h2 id="esc-h" className="text-3xl">
-              Escalated
-            </h2>
-            <Link to="/app/complaints?status=ESCALATED" className="link text-sm">
-              View all
-            </Link>
-          </div>
-          {escalated.data?.items.length ? (
-            <ComplaintRows items={escalated.data.items} showStudent showAssignee />
-          ) : escalated.data ? (
-            <p className="text-navy-soft">No escalated complaints. Complaints that pass their deadline appear here.</p>
-          ) : (
-            <Loading />
-          )}
-        </section>
+        </Panel>
+        <div className="space-y-6">
+          <Panel id="un-h" title="Waiting for a person" viewAll="/app/complaints?assignedTo=none">
+            {unassigned.data?.items.length ? (
+              <ComplaintRows items={unassigned.data.items} showStudent />
+            ) : unassigned.data ? (
+              <p className="px-4 py-6 text-sm text-ink-soft">Everything is assigned. New complaints in categories without a responsible person wait here.</p>
+            ) : (
+              <Loading />
+            )}
+          </Panel>
+          <Panel id="esc-h" title="Escalated" viewAll="/app/complaints?status=ESCALATED">
+            {escalated.data?.items.length ? (
+              <ComplaintRows items={escalated.data.items} showStudent showAssignee />
+            ) : escalated.data ? (
+              <p className="px-4 py-6 text-sm text-ink-soft">No escalated complaints. Complaints that pass their deadline appear here.</p>
+            ) : (
+              <Loading />
+            )}
+          </Panel>
+        </div>
       </div>
     </>
   );

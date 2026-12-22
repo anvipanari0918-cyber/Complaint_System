@@ -19,10 +19,11 @@ const LINKS = {
   ],
 };
 
+// Module tabs in the white menu bar under the header: the current one is underlined in blue.
 function navClass({ isActive }) {
   return [
-    "rounded-full px-3.5 py-1.5 text-[0.92rem] transition-colors",
-    isActive ? "bg-paper/10 font-semibold text-tangerine" : "text-ice/80 hover:bg-paper/5 hover:text-paper",
+    "-mb-px inline-flex items-center border-b-2 px-3 py-3 text-sm transition-colors",
+    isActive ? "border-brand font-semibold text-brand" : "border-transparent text-ink hover:border-line-strong hover:text-brand",
   ].join(" ");
 }
 
@@ -56,22 +57,28 @@ function UserMenu({ user, onLogout }) {
   }, [open]);
   return (
     <div className="relative" ref={ref}>
-      <button type="button" className="btn btn-quiet gap-2.5 px-1.5" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-mist text-sm font-semibold text-navy" aria-hidden="true">
+      <button type="button" className="btn btn-quiet gap-2 px-2 font-normal" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-xs font-semibold text-brand" aria-hidden="true">
           {initials(user.name)}
         </span>
+        <span className="max-w-[12rem] truncate text-sm" aria-hidden="true">
+          {user.name}
+        </span>
+        <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+          <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
         <span className="sr-only">Account menu for {user.name}</span>
       </button>
       {open && (
-        <div id={id} className="pop-in surface absolute right-0 z-40 mt-3 w-64 overflow-hidden text-navy">
-          <div className="border-b border-line px-5 py-4">
+        <div id={id} className="pop-in surface absolute right-0 z-40 mt-2 w-64 overflow-hidden text-ink shadow-[var(--shadow-pop)]">
+          <div className="border-b border-line px-4 py-3">
             <p className="font-semibold">{user.name}</p>
-            <p className="text-sm text-navy-soft">{ROLE_LABEL[user.role]}</p>
+            <p className="text-sm text-ink-soft">{ROLE_LABEL[user.role]}</p>
           </div>
-          <button type="button" className="block w-full px-5 py-3 text-left text-sm hover:bg-ice/60" onClick={() => (setOpen(false), navigate("/app/profile"))}>
+          <button type="button" className="block w-full px-4 py-2.5 text-left text-sm hover:bg-page" onClick={() => (setOpen(false), navigate("/app/profile"))}>
             Profile and password
           </button>
-          <button type="button" className="block w-full border-t border-line px-5 py-3 text-left text-sm hover:bg-ice/60" onClick={onLogout}>
+          <button type="button" className="block w-full border-t border-line px-4 py-2.5 text-left text-sm hover:bg-page" onClick={onLogout}>
             Log out
           </button>
         </div>
@@ -96,60 +103,57 @@ export default function AppShell() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-paper focus:px-4 focus:py-2 focus:font-semibold">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-panel focus:px-4 focus:py-2 focus:font-semibold">
         Skip to content
       </a>
-      <header className="on-navy sticky top-0 z-30 bg-navy text-paper shadow-[0_10px_30px_-18px_rgb(15_30_51/0.8)]">
-        <div className="mx-auto flex h-[4.5rem] max-w-6xl items-center justify-between gap-6 px-5 md:px-8">
-          <BrandLockup to={`/app`} />
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+      <header className="sticky top-0 z-30">
+        <div className="on-navy bg-brand text-white">
+          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <BrandLockup to={`/app`} />
+              <span className="hidden border-l border-white/40 pl-3 text-sm text-white/90 md:inline">{user.role === "ADMIN" ? "Grievance Cell" : "Student Portal"}</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <NotificationPanel />
+              <div className="hidden lg:block">
+                <UserMenu user={user} onLogout={doLogout} />
+              </div>
+              <button type="button" className="btn btn-quiet h-10 w-10 px-0 lg:hidden" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((o) => !o)}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                  {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+                </svg>
+                <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="hidden border-b border-line bg-panel lg:block">
+          <nav aria-label="Main" className="mx-auto flex max-w-7xl gap-1 px-4 md:px-6">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end={l.end} className={navClass}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-1.5">
-            {user.role === "STUDENT" && (
-              <NavLink to="/app/complaints/new" className="btn btn-primary btn-sm mr-2 hidden sm:inline-flex">
-                Raise a complaint
-              </NavLink>
-            )}
-            <NotificationPanel />
-            <div className="hidden lg:block">
-              <UserMenu user={user} onLogout={doLogout} />
-            </div>
-            <button type="button" className="btn btn-quiet h-11 w-11 px-0 lg:hidden" aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((o) => !o)}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
-              </svg>
-              <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
-            </button>
-          </div>
         </div>
         {menuOpen && (
-          <nav id="mobile-menu" aria-label="Main" className="drop-in border-t border-paper/15 px-5 pb-6 pt-2 lg:hidden">
+          <nav id="mobile-menu" aria-label="Main" className="drop-in border-b border-line bg-panel px-4 pb-4 lg:hidden">
             <ul>
               {links.map((l) => (
                 <li key={l.to}>
-                  <NavLink to={l.to} end={l.end} className={({ isActive }) => `flex items-center justify-between border-b border-paper/15 py-3.5 text-lg ${isActive ? "font-semibold text-tangerine" : "text-paper"}`}>
-                    {({ isActive }) => (
-                      <>
-                        {l.label}
-                        {isActive && <span className="dot-accent" aria-hidden="true" />}
-                      </>
-                    )}
+                  <NavLink to={l.to} end={l.end} className={({ isActive }) => `block border-b border-line py-3 ${isActive ? "font-semibold text-brand" : "text-ink"}`}>
+                    {l.label}
                   </NavLink>
                 </li>
               ))}
               <li>
-                <NavLink to="/app/profile" className="block border-b border-paper/15 py-3.5 text-lg text-paper">
+                <NavLink to="/app/profile" className="block border-b border-line py-3 text-ink">
                   Profile and password
                 </NavLink>
               </li>
             </ul>
-            <div className="mt-5 flex items-center justify-between gap-4">
-              <p className="text-sm text-ice/80">
+            <div className="mt-4 flex items-center justify-between gap-4">
+              <p className="text-sm text-ink-soft">
                 {user.name} · {ROLE_LABEL[user.role]}
               </p>
               <button type="button" className="btn btn-secondary btn-sm" onClick={doLogout}>
@@ -157,22 +161,22 @@ export default function AppShell() {
               </button>
             </div>
             {user.role === "STUDENT" && (
-              <NavLink to="/app/complaints/new" className="btn btn-primary mt-5 w-full sm:hidden">
+              <NavLink to="/app/complaints/new" className="btn btn-primary mt-4 w-full">
                 Raise a complaint
               </NavLink>
             )}
           </nav>
         )}
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-12 md:px-8 md:py-16" key={location.pathname}>
+      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-6 md:py-8" key={location.pathname}>
         <div className="page-in-fast">
           <Outlet />
         </div>
       </main>
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-sm text-navy-soft md:flex-row md:justify-between md:px-8">
-          <p>CampusVoice · Complaint and grievance tracking</p>
-          <p>Every complaint has a tracking ID, an owner and a deadline.</p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 text-xs text-ink-soft md:flex-row md:justify-between md:px-6">
+          <p>CampusVoice · Student complaint and grievance management</p>
+          <p>For help, contact the college grievance cell.</p>
         </div>
       </footer>
     </div>

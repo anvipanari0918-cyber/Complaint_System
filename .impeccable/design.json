@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-22T09:28:27.056750+00:00",
+  "title": "Design System: CampusVoice",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Office Grey",
+        "canonical": "#f3f5f8",
+        "tonalRamp": [
+          "#20252c",
+          "#313f54",
+          "#465977",
+          "#5a749b",
+          "#7e94b4",
+          "#a5b4ca",
+          "#cbd4e1",
+          "#f0f2f4"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Slate Ink",
+        "canonical": "#1d2733",
+        "tonalRamp": [
+          "#20262d",
+          "#304155",
+          "#445c78",
+          "#59779c",
+          "#7d96b5",
+          "#a4b6cb",
+          "#cbd5e1",
+          "#f0f2f4"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#556070",
+        "tonalRamp": [
+          "#232629",
+          "#39414b",
+          "#515c6b",
+          "#6a778b",
+          "#8b96a7",
+          "#aeb6c1",
+          "#d1d5dc",
+          "#f1f2f3"
+        ]
+      },
+      "brand": {
+        "role": "primary",
+        "displayName": "Institutional Blue",
+        "canonical": "#1d4e89",
+        "tonalRamp": [
+          "#172535",
+          "#173e6d",
+          "#21599c",
+          "#2b73ca",
+          "#5793db",
+          "#89b3e6",
+          "#bcd4f1",
+          "#edf2f7"
+        ]
+      },
+      "brand-dark": {
+        "role": "primary",
+        "displayName": "Pressed Blue",
+        "canonical": "#163d6b",
+        "tonalRamp": [
+          "#172535",
+          "#173f6e",
+          "#20599d",
+          "#2a74cb",
+          "#5693dc",
+          "#89b4e7",
+          "#bbd4f1",
+          "#edf2f7"
+        ]
+      },
+      "brand-tint": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "canonical": "#e8f0f9",
+        "tonalRamp": [
+          "#192534",
+          "#1b4069",
+          "#275b96",
+          "#3376c2",
+          "#5d95d5",
+          "#8eb5e1",
+          "#bed5ee",
+          "#eef2f7"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d6dce4",
+        "tonalRamp": [
+          "#22262b",
+          "#354050",
+          "#4b5c72",
+          "#617794",
+          "#8496ae",
+          "#a9b5c6",
+          "#ced5df",
+          "#f1f2f4"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#848fa0",
+        "tonalRamp": [
+          "#232629",
+          "#3a404b",
+          "#525c6a",
+          "#6b778a",
+          "#8c96a6",
+          "#aeb6c1",
+          "#d1d5db",
+          "#f1f2f3"
+        ]
+      },
+      "info-bg": {
+        "role": "status",
+        "displayName": "Under Review Tint",
+        "canonical": "#e8f0f9",
+        "tonalRamp": [
+          "#192534",
+          "#1b4069",
+          "#275b96",
+          "#3376c2",
+          "#5d95d5",
+          "#8eb5e1",
+          "#bed5ee",
+          "#eef2f7"
+        ]
+      },
+      "info": {
+        "role": "status",
+        "displayName": "Under Review Blue",
+        "canonical": "#1d4e89",
+        "tonalRamp": [
+          "#172535",
+          "#173e6d",
+          "#21599c",
+          "#2b73ca",
+          "#5793db",
+          "#89b3e6",
+          "#bcd4f1",
+          "#edf2f7"
+        ]
+      },
+      "progress-bg": {
+        "role": "status",
+        "displayName": "In Progress Tint",
+        "canonical": "#fdf3d8",
+        "tonalRamp": [
+          "#3b3012",
+          "#7e5e06",
+          "#b38509",
+          "#e9ad0c",
+          "#f5c33d",
+          "#f8d577",
+          "#fbe7b1",
+          "#f9f5eb"
+        ]
+      },
+      "progress": {
+        "role": "status",
+        "displayName": "In Progress Amber",
+        "canonical": "#6f5000",
+        "tonalRamp": [
+          "#3d300f",
+          "#856000",
+          "#bd8800",
+          "#f5b000",
+          "#ffc633",
+          "#ffd770",
+          "#ffe8ad",
+          "#faf6eb"
+        ]
+      },
+      "escalated-bg": {
+        "role": "status",
+        "displayName": "Escalated Tint",
+        "canonical": "#fde9dc",
+        "tonalRamp": [
+          "#3b2212",
+          "#7d3607",
+          "#b34c0a",
+          "#e8630d",
+          "#f4863e",
+          "#f7aa78",
+          "#fbceb2",
+          "#f9f1eb"
+        ]
+      },
+      "escalated": {
+        "role": "status",
+        "displayName": "Escalated Orange",
+        "canonical": "#8f3a0b",
+        "tonalRamp": [
+          "#3a2113",
+          "#7b3209",
+          "#af470d",
+          "#e35c11",
+          "#f08042",
+          "#f5a67a",
+          "#f9ccb3",
+          "#f9f0ec"
+        ]
+      },
+      "success-bg": {
+        "role": "status",
+        "displayName": "Resolved Tint",
+        "canonical": "#e4f2e8",
+        "tonalRamp": [
+          "#1e2e23",
+          "#2b5a38",
+          "#3d7f50",
+          "#50a568",
+          "#75bd8a",
+          "#9fd1ad",
+          "#c8e4d0",
+          "#f0f5f1"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Resolved Green",
+        "canonical": "#1d6332",
+        "tonalRamp": [
+          "#1a3321",
+          "#1e6734",
+          "#2b924a",
+          "#37bd60",
+          "#61d183",
+          "#91dfa8",
+          "#c0edcd",
+          "#eef6f1"
+        ]
+      },
+      "danger-bg": {
+        "role": "status",
+        "displayName": "Rejected Tint",
+        "canonical": "#fbe8e8",
+        "tonalRamp": [
+          "#361616",
+          "#711414",
+          "#a11c1c",
+          "#d12424",
+          "#e15151",
+          "#ea8585",
+          "#f3b9b9",
+          "#f8eded"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#381715",
+          "#751710",
+          "#a62016",
+          "#d82a1d",
+          "#e7564b",
+          "#ee8981",
+          "#f5bbb7",
+          "#f8edec"
+        ]
+      },
+      "neutral-bg": {
+        "role": "status",
+        "displayName": "Neutral Tint",
+        "canonical": "#eceff3",
+        "tonalRamp": [
+          "#21262b",
+          "#334051",
+          "#495b74",
+          "#5f7696",
+          "#8296b0",
+          "#a7b5c8",
+          "#cdd5df",
+          "#f1f2f4"
+        ]
+      },
+      "neutral": {
+        "role": "status",
+        "displayName": "Neutral Grey",
+        "canonical": "#4a5565",
+        "tonalRamp": [
+          "#23262a",
+          "#38404d",
+          "#505c6d",
+          "#68778d",
+          "#8996a9",
+          "#adb6c3",
+          "#d0d5dc",
+          "#f1f2f3"
+        ]
+      },
+      "chart-1": {
+        "role": "chart",
+        "displayName": "Chart Blue",
+        "canonical": "#1d4e89",
+        "tonalRamp": [
+          "#172535",
+          "#173e6d",
+          "#21599c",
+          "#2b73ca",
+          "#5793db",
+          "#89b3e6",
+          "#bcd4f1",
+          "#edf2f7"
+        ]
+      },
+      "chart-2": {
+        "role": "chart",
+        "displayName": "Chart Orange",
+        "canonical": "#b9561a",
+        "tonalRamp": [
+          "#382215",
+          "#743610",
+          "#a54d17",
+          "#d7641e",
+          "#e6864c",
+          "#edaa82",
+          "#f5cfb7",
+          "#f8f1ec"
+        ]
+      },
+      "grid": {
+        "role": "chart",
+        "displayName": "Chart Grid",
+        "canonical": "#e5e9ef",
+        "tonalRamp": [
+          "#21252c",
+          "#333f52",
+          "#485a75",
+          "#5d7598",
+          "#8194b1",
+          "#a7b4c9",
+          "#ccd4e0",
+          "#f0f2f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page title in PageHeader, one per page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings (h2) outside panels, empty-state titles."
+      },
+      "panel-title": {
+        "displayName": "Panel Title",
+        "purpose": "Panel title strips and h3."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Counts in the count strip and stat tiles; never larger than 24 px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text and leads."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Ledger cells, module tabs."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels and button text."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Table header cells, hints, field errors, badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop",
+        "value": "0 4px 12px rgb(29 39 51 / 0.14)",
+        "purpose": "Only for floating layers: user menu, notification panel, toast."
+      }
+    ],
+    "motion": [
+      {
+        "name": "cv-fade-page",
+        "value": "cv-fade 150ms ease",
+        "purpose": "Page content fading in."
+      },
+      {
+        "name": "dur-colour",
+        "value": "120ms ease",
+        "purpose": "Hover colour and background changes."
+      },
+      {
+        "name": "dur-press",
+        "value": "120ms ease",
+        "purpose": "Focus ring and field border changes."
+      },
+      {
+        "name": "dur-panel",
+        "value": "160ms ease",
+        "purpose": "Menus, popovers and opened details fading in."
+      },
+      {
+        "name": "toast",
+        "value": "opacity 200ms ease",
+        "purpose": "Toast fades in and out."
+      },
+      {
+        "name": "ease-out-soft",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Declared easing token."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "1ms",
+        "purpose": "All animation and transition durations under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action in an area: Raise a complaint, Save, Student Login.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Raise a complaint</button>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.5rem;padding:.5rem 1rem;border-radius:var(--radius-ui);border:1px solid transparent;font:600 .875rem/1.2 \"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease;}.ds-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}.ds-btn:disabled{opacity:.55;cursor:not-allowed;}.ds-btn-primary{background:var(--color-brand);color:#fff;}.ds-btn-primary:hover,.ds-btn-primary:active{background:var(--color-brand-dark);}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Second action beside a primary: Reports, Admin Login, Previous/Next.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Reports</button>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.5rem;padding:.5rem 1rem;border-radius:var(--radius-ui);border:1px solid transparent;font:600 .875rem/1.2 \"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease;}.ds-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}.ds-btn:disabled{opacity:.55;cursor:not-allowed;}.ds-btn-secondary{background:#fff;color:var(--color-ink);border-color:var(--color-line-strong);}.ds-btn-secondary:hover{background:#f3f5f8;border-color:var(--color-ink-soft);}.ds-btn-secondary:active{background:#eceff3;}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Final destructive action, such as rejecting a complaint.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Reject complaint</button>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.5rem;padding:.5rem 1rem;border-radius:var(--radius-ui);border:1px solid transparent;font:600 .875rem/1.2 \"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;cursor:pointer;transition:background-color 120ms ease,border-color 120ms ease,color 120ms ease;}.ds-btn:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}.ds-btn:disabled{opacity:.55;cursor:not-allowed;}.ds-btn-danger{background:#b42318;color:#fff;border-color:#b42318;}.ds-btn-danger:hover,.ds-btn-danger:active{background:color-mix(in oklab,#b42318 85%,black);}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled form field with hint; blue border and ring on focus, red border on error.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-subj\">Subject</label><input id=\"ds-subj\" class=\"ds-input\" placeholder=\"Short summary\"><p class=\"ds-hint\">Up to 120 characters.</p></div>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-field{max-width:22rem;}.ds-label{display:block;font-size:.875rem;font-weight:600;margin-bottom:.3rem;}.ds-input{box-sizing:border-box;width:100%;min-height:2.5rem;padding:.45rem .65rem;background:#fff;color:var(--color-ink);border:1px solid var(--color-line-strong);border-radius:var(--radius-ui);font:inherit;transition:box-shadow 120ms ease,border-color 120ms ease;}.ds-input:hover{border-color:var(--color-ink-soft);}.ds-input:focus-visible{outline:none;border-color:var(--color-brand);box-shadow:0 0 0 3px rgb(29 78 137 / .25);}.ds-input:active{border-color:var(--color-brand);}.ds-hint{margin:.375rem 0 0;font-size:.8125rem;color:var(--color-ink-soft);}"
+    },
+    {
+      "name": "Header Bar and Module Tabs",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Blue portal bar with mark, wordmark and portal name over the white module-tab bar.",
+      "html": "<header><div class=\"ds-bar\"><span class=\"ds-lockup\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M16 3.5c7.2 0 12.5 4.9 12.5 11.3S23.2 26 16 26c-1.4 0-2.7-.2-4-.5L6 28.5l1.6-5.2C5 21.3 3.5 18.3 3.5 14.8 3.5 8.4 8.8 3.5 16 3.5Z\" fill=\"#FFFFFF\"/><path d=\"m10.8 15 3.6 3.6 7-7.4\" fill=\"none\" stroke=\"#1D4E89\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>CampusVoice</span><span class=\"ds-portal\">Grievance Cell</span></div><nav class=\"ds-tabs\"><a class=\"ds-tab is-active\" href=\"#\">Overview</a><a class=\"ds-tab\" href=\"#\">Complaints</a><a class=\"ds-tab\" href=\"#\">Reports</a></nav></header>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-bar{display:flex;align-items:center;gap:12px;height:56px;padding:0 16px;background:var(--color-brand);color:#fff;}.ds-lockup{display:flex;align-items:center;gap:8px;font-size:1.125rem;font-weight:600;}.ds-portal{border-left:1px solid rgb(255 255 255 / .4);padding-left:12px;font-size:.875rem;color:rgb(255 255 255 / .9);}.ds-tabs{display:flex;gap:4px;padding:0 16px;background:#fff;border-bottom:1px solid var(--color-line);}.ds-tab{margin-bottom:-1px;display:inline-flex;padding:12px;font-size:.875rem;color:var(--color-ink);text-decoration:none;border-bottom:2px solid transparent;transition:color 120ms ease,border-color 120ms ease;}.ds-tab:hover{color:var(--color-brand);border-bottom-color:var(--color-line-strong);}.ds-tab:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}.ds-tab:active{color:var(--color-brand-dark);}.ds-tab.is-active{color:var(--color-brand);font-weight:600;border-bottom-color:var(--color-brand);}"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Tinted status tag with its own shape mark and label; colours only from the status pairs.",
+      "html": "<span class=\"ds-badge ds-review\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.3\"/><path d=\"M5 1a4 4 0 0 1 0 8Z\" fill=\"currentColor\"/></svg>Under review</span> <span class=\"ds-badge ds-resolved\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"5\" r=\"4.5\" fill=\"currentColor\"/><path d=\"M3 5.2 4.4 6.6 7.2 3.6\" fill=\"none\" stroke=\"#FFFFFF\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Resolved</span> <span class=\"ds-badge ds-escalated\"><svg width=\"10\" height=\"10\" viewBox=\"0 0 10 10\" aria-hidden=\"true\"><circle cx=\"5\" cy=\"5\" r=\"4.5\" fill=\"currentColor\"/></svg>Escalated</span>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:3px;padding:2px 10px;font-size:.8125rem;font-weight:600;}.ds-review{background:#e8f0f9;color:#1d4e89;}.ds-resolved{background:#e4f2e8;color:#1d6332;}.ds-escalated{background:#fde9dc;color:#8f3a0b;}"
+    },
+    {
+      "name": "Panel with Ledger Table",
+      "kind": "card",
+      "refersTo": "surface",
+      "description": "White bordered panel, grey title strip, and a ledger table with grey header row and hairline rows.",
+      "html": "<section class=\"ds-surface\"><div class=\"ds-head\"><h2>Your queue</h2><a class=\"ds-link\" href=\"#\">View all</a></div><table class=\"ds-ledger\"><thead><tr><th>Complaint ID</th><th>Subject</th><th>Deadline</th></tr></thead><tbody><tr><td class=\"ds-code\">CV-2026-000004</td><td><a class=\"ds-link\" href=\"#\">[TEST] Projector in room 204 not working</a></td><td>Due in 2 days</td></tr></tbody></table></section>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-surface{background:#fff;border:1px solid var(--color-line);border-radius:var(--radius-card);overflow:hidden;}.ds-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1rem;background:#f8f9fb;border-bottom:1px solid var(--color-line);}.ds-head h2{margin:0;font-size:1rem;font-weight:600;}.ds-link{color:var(--color-brand);text-decoration:underline;text-decoration-color:rgb(29 78 137 / .4);text-underline-offset:.18em;}.ds-link:hover{text-decoration-color:currentColor;}.ds-link:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}.ds-link:active{color:var(--color-brand-dark);}.ds-ledger{width:100%;border-collapse:collapse;font-size:.875rem;}.ds-ledger th{text-align:left;font-size:.8125rem;font-weight:600;background:#f0f2f5;padding:.55rem .75rem;border-bottom:1px solid var(--color-line);}.ds-ledger td{padding:.6rem .75rem;border-bottom:1px solid var(--color-line);vertical-align:top;}.ds-ledger tbody tr:hover{background:#f6f8fb;}.ds-code{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;}"
+    },
+    {
+      "name": "Count Strip",
+      "kind": "custom",
+      "refersTo": "surface",
+      "description": "One bordered strip of count cells divided by hairlines; label over a 24 px tabular figure.",
+      "html": "<ul class=\"ds-strip\"><li><a href=\"#\"><span class=\"ds-k\">Open</span><span class=\"ds-v\">5</span></a></li><li><a href=\"#\"><span class=\"ds-k\">Past deadline</span><span class=\"ds-v ds-alert\">1</span></a></li><li><a href=\"#\"><span class=\"ds-k\">Resolved</span><span class=\"ds-v\">0</span></a></li></ul>",
+      "css": ":host{--color-page:#f3f5f8;--color-panel:#ffffff;--color-ink:#1d2733;--color-ink-soft:#556070;--color-brand:#1d4e89;--color-brand-dark:#163d6b;--color-line:#d6dce4;--color-line-strong:#848fa0;--radius-ui:4px;--radius-card:6px;font-family:\"Segoe UI\", Roboto, \"Noto Sans\", \"Helvetica Neue\", Arial, system-ui, sans-serif;color:var(--color-ink);}.ds-strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--color-line);border-radius:var(--radius-card);}.ds-strip li+li{border-left:1px solid var(--color-line);}.ds-strip a{display:block;padding:12px 16px;color:inherit;text-decoration:none;transition:background-color 120ms ease;}.ds-strip a:hover{background:#f6f8fb;}.ds-strip a:focus-visible{outline:2px solid var(--color-brand);outline-offset:2px;}.ds-strip a:active{background:#f0f2f5;}.ds-k{display:block;font-size:.875rem;color:var(--color-ink-soft);}.ds-v{display:block;margin-top:2px;font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums;}.ds-alert{color:#b42318;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The College Office Register",
+    "overview": "CampusVoice looks like the screens a college already runs on: the university ERP or student information system that students check for results and office staff keep open all day. A blue header bar carries the mark and the user menu, a white menu bar lists the modules, and every page below is a title row followed by bordered white panels holding tables, forms and a status history. Nothing on screen is there to impress; everything is there to be read, filled in or acted on. Convention is the goal, and craft is measured against good university portals, not against marketing sites.\n\nThe system is flat, light and formal. One institutional blue does all the brand work (header, primary buttons, links, selection, the active tab and the progress track); colour beyond it appears only as status, and every status keeps its own mark and its own label so meaning never rests on hue. One system font stack, sizes from 12 to 24 px, hierarchy by weight. Motion is limited to short fades as things appear.\n\nRejected on purpose: the AI landing-page look (serif display headlines, pastel glows, floating ornaments, glass, eyebrow labels, showy motion), marketing heroes, decorative illustrations, big hero numbers and the earlier \"Ice Blue + Tangerine\" world.",
+    "keyCharacteristics": [
+      "Blue header bar over a white module-tab bar on every signed-in page.",
+      "Light grey page, white panels with a 1 px cool-grey border and a 6 px radius, no shadows on panels.",
+      "Panels open with a grey title strip (`.panel-head`); data sits in `.ledger` tables with grey header rows and hairline rows.",
+      "One blue; status colour only as light tint with dark text of the same hue, always with a mark and a label.",
+      "One system font stack, weight steps only, tabular figures for IDs and counts.",
+      "Short fades only (150 to 200 ms); reduced motion cuts them to 1 ms."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "The institutional blue is the only brand colour; any other hue on screen must be a status, an error or a chart mark.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint-and-Mark Rule",
+        "body": "Status colour is always a light tint with dark text of the same hue (5.5:1 or better), and always travels with its own shape mark and its text label; badge colours live only in `components/status.jsx`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight-Not-Face Rule",
+        "body": "Headings differ from body text by weight and a few pixels only: h1 24 px, h2 18 px, panel titles 16 px, all 600; no display face, no italics for emphasis, no letter-spaced capitals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Reference-Number Rule",
+        "body": "Complaint IDs (`CV-YYYY-NNNNNN`) and counts use tabular figures and never wrap (`.code-tag`, `.tabular`).",
+        "section": "typography"
+      },
+      {
+        "name": "The Border-Not-Shadow Rule",
+        "body": "If it sits on the page, it gets a border; only something that floats over content (a menu, a popover, a toast) may cast the one `pop` shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** take every colour from the tokens in `src/styles/index.css`: page, panel, ink, ink-soft, brand, brand-dark, brand-tint, line, line-strong and the six status pairs.",
+      "**Do** build each page as `PageHeader`, then `.surface` panels with a `.panel-head` strip, then `.ledger` tables, inside `AppShell` (signed in) or `AuthLayout` / the short portal home (public).",
+      "**Do** use the shared pieces: `.btn-primary/.btn-secondary/.btn-quiet/.btn-danger`, `TextField/TextArea/Select/Checkbox`, `StatusBadge`, `StatusTrack`, `Timeline`, `EmptyState`, `useToast()`.",
+      "**Do** give every status its mark and label, and keep badge colours in `components/status.jsx` only.",
+      "**Do** put wide tables in a `relative overflow-x-auto` box and use `.ledger-stack` for settings tables on phones.",
+      "**Do** keep one count strip per page, with figures no larger than 24 px.",
+      "**Do** limit motion to the `cv-fade` fade (150 ms pages, 160 ms menus, 200 ms toast) and respect reduced motion."
+    ],
+    "donts": [
+      "**Don't** add a second brand colour, gradients, glows, glass or `backdrop-filter`.",
+      "**Don't** use web fonts, serif or display faces, italics for emphasis, or letter-spaced uppercase eyebrow labels.",
+      "**Don't** add a marketing hero, illustrations, decorative ornaments or big hero numbers; the public home stays a short portal page.",
+      "**Don't** put shadows on panels, cards or buttons; only menus, popovers and the toast use `pop` (`0 4px 12px rgb(29 39 51 / 0.14)`).",
+      "**Don't** round past 6 px on rectangles or make pill buttons.",
+      "**Don't** add hover lifts, scroll reveals, looping animation or movement on hover.",
+      "**Don't** show an institute name or logo; the CampusVoice mark in `components/Brand.jsx` is the only brand."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "3ff358ee4d5e723ac197d95cfd8802206a3f51437abe564bf1e9297e314a3742"
+  }
+}

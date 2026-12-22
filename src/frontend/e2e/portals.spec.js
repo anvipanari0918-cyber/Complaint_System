@@ -13,7 +13,8 @@ async function logInOn(page, path, email, emailLabel) {
 test("the login page offers only Student Login and Admin Login (FR-3)", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Log in", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Log in", exact: true })).toBeVisible();
   const student = page.getByRole("link", { name: "Student Login" });
   const admin = page.getByRole("link", { name: "Admin Login" });
   await expect(student).toBeVisible();
@@ -24,10 +25,10 @@ test("the login page offers only Student Login and Admin Login (FR-3)", async ({
   expect(Math.abs(a.height - b.height)).toBeLessThan(2);
 
   await student.click();
-  await expect(page.getByRole("heading", { name: "Raise and track your complaints." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Student Login" })).toBeVisible();
   await page.goBack();
   await page.getByRole("link", { name: "Admin Login" }).click();
-  await expect(page.getByRole("heading", { name: "Grievance cell." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Admin Login" })).toBeVisible();
   await expect(page.getByRole("link", { name: /Create/ })).toHaveCount(0);
   await page.goBack();
   await expect(page.getByRole("link", { name: /Staff/ })).toHaveCount(0);
@@ -36,11 +37,11 @@ test("the login page offers only Student Login and Admin Login (FR-3)", async ({
 test("the home page offers Student Login and Admin Login, and nothing for staff (FR-3)", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /staff/i })).toHaveCount(0);
-  await page.getByRole("link", { name: /Open admin login/ }).click();
-  await expect(page.getByRole("heading", { name: "Grievance cell." })).toBeVisible();
+  await page.locator("#portals").getByRole("link", { name: "Admin Login" }).click();
+  await expect(page.getByRole("heading", { name: "Admin Login" })).toBeVisible();
   await page.goBack();
-  await page.getByRole("link", { name: /Open student login/ }).click();
-  await expect(page.getByRole("heading", { name: "Raise and track your complaints." })).toBeVisible();
+  await page.locator("#portals").getByRole("link", { name: "Student Login" }).click();
+  await expect(page.getByRole("heading", { name: "Student Login" })).toBeVisible();
 });
 
 test("a student logs in on Student Login and reaches the complaint pages (FR-3)", async ({ page }) => {
@@ -64,7 +65,7 @@ test("a grievance cell member logs in on Admin Login and sees their own queue (F
 
 test("the staff login page no longer exists", async ({ page }) => {
   await page.goto("/staff");
-  await expect(page.getByRole("heading", { name: "Nothing filed under this address." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
 test("Admin Login refuses a student account and points to Student Login (FR-3)", async ({ page }) => {
@@ -80,7 +81,7 @@ test("Admin Login refuses a student account and points to Student Login (FR-3)",
   await page.getByLabel("Password").fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Log in" }).click();
   await page.getByRole("alert").getByRole("link", { name: "Student Login" }).click();
-  await expect(page.getByRole("heading", { name: "Raise and track your complaints." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Student Login" })).toBeVisible();
 });
 
 test("Student Login refuses the admin account and points to Admin Login (FR-3)", async ({ page }) => {

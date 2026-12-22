@@ -16,7 +16,8 @@ There are no sample logins: create the first admin with `npm run setup` in `src/
 
 ## Design
 
-Ice Blue + Tangerine design tokens are in `src/styles/index.css`; rules in the root `CLAUDE.md` and report §5.3.1.
+A standard college ERP look (decided 2026-12-22): design tokens in `src/styles/index.css`; rules in the root `CLAUDE.md`,
+`DESIGN.md` and report §5.3.1. System fonts only, no web fonts.
 
 ## Build
 
@@ -38,8 +39,8 @@ to `test-mail/`, where the tests read them and follow their links.
 | File | What it checks |
 | --- | --- |
 | `e2e/journey.spec.js` | Register and confirm email, raise a complaint with a photo, the grievance cell member for Hostel resolves it, student is notified; anonymity; assignment; access control; rating; reports and CSV/PDF downloads; deadlines; password reset |
-| `e2e/a11y.spec.js` | axe-core (WCAG 2.1 A/AA) on 17 pages; background decorations (hidden, not clickable, still under reduced motion); skip link, focus outline, keyboard use of the notification panel |
-| `e2e/responsive.spec.js` | Phone-sized screen: no sideways scrolling, mobile menu |
+| `e2e/a11y.spec.js` | axe-core (WCAG 2.1 A/AA) on every page; no decorative motion on the home page; skip link, focus outline, keyboard use of the notification panel |
+| `e2e/responsive.spec.js` | Phone-sized screen: no sideways scrolling (measured against the device width), mobile menu |
 | `e2e/testcases.spec.js` | Report test cases through the interface: missing category (TC-2), wrong file types (TC-9), escalation (TC-4), password change signs out other sessions (TC-10) |
 
 ## Checking a deployed site

@@ -24,7 +24,6 @@ The application was built and tested with the tools in @tab:devtools. Versions a
     [Jest, Supertest], [30.5, 7.3], [Unit and API tests],
     [React, React Router], [19.3, 7.18], [User interface and page routing],
     [Vite, Tailwind CSS], [8.4, 4.3], [Development server, build, styling],
-    [Instrument Serif, Inter], [Fontsource 5.3], [Fonts, bundled with the application],
     [Playwright, axe-core], [1.63, 4.14], [Browser tests and accessibility checks],
     [Git], [—], [Version control],
   ),
@@ -132,63 +131,60 @@ The web application is in `src/frontend/`. It is built with React 19, React Rout
 
 === Visual Design
 
-CampusVoice is designed as an independent product rather than for one institute, so it carries its own name and mark and no college branding. The visual design aims at the look of a modern software product: large, elegant serif headings, a clean sans-serif for everything else, soft white cards on an ice-blue background, and a dark navy navigation bar. It was changed to this "Ice Blue and Tangerine" scheme after Phase 6 (it replaced an earlier editorial design built around one institute's colours). The main decisions are listed in @tab:design-system.
+CampusVoice is designed as an independent product rather than for one institute, so it carries its own name and mark and no college branding. On 2026-12-22 the team replaced the earlier "Ice Blue and Tangerine" look, with its large serif headings, soft colour fields, floating decorations and showy motion, by the plain look of a standard college ERP or student information system, because that is what students and office staff already use every day and what an official grievance portal is expected to look like. The main decisions are listed in @tab:design-system.
 
 #figure(
   table(
     columns: (auto, 1fr),
     table.header([*Element*], [*Decision*]),
-    [Colour], [Ice blue `#D9EEF4` as the main background; soft white `#F7FAF8` for cards, forms, statistics and panels; deep navy `#172B46` for text, the navigation bar and borders; tangerine `#FFB17A` only for primary buttons, important actions and highlights; muted blue `#8AB9C9` as a secondary accent. Sage `#DCEFE4` marks success and soft apricot `#FBE8D8` warnings.],
-    [Contrast], [Measured with the WCAG formula: navy on ice blue 11.9:1, on soft white 13.6:1 and on tangerine 8.0:1; the secondary text colour `#4A5B73` on ice blue 5.8:1; tangerine on navy 8.0:1. All are above the 4.5:1 minimum for normal text. Tangerine and muted blue are too light for text on the light backgrounds (1.5:1 and 1.8:1), so there they are only used as fills behind navy text. Error messages use a dark red `#9B3A2E` (6.6:1 on soft white).],
-    [Typography], [Instrument Serif for headings, in large sizes with a strong size scale; Inter for body text, navigation, forms, tables and figures. Both fonts are bundled with the application (no external font service), so pages work without outside requests.],
-    [Spacing and layout], [Generous margins and section padding; dashboards and forms are built from soft white cards with 20 px corners and soft shadows; buttons are fully rounded. Layouts stay deliberately uneven (for example a wide main column beside a narrower side column).],
-    [Details], [Very soft tangerine and blue colour fields and blurred light behind the page and the hero; floating question marks (students' concerns) and chat bubbles (conversations with the institution) in navy, blue-grey `#8295A9` and peach, some bubbles with a typing indicator or message lines and a few with a light frosted-glass look; minimal line icons on the three commitment cards; line illustrations drawn in navy with one tangerine accent; and the CampusVoice mark (a tangerine speech bubble with a navy tick). No bright colours outside the palette.],
-    [Components], [One set of buttons, form fields, status badges, timelines, cards and panels, used on every page. Keyboard focus is shown by a navy outline on light backgrounds and a tangerine one on navy.],
-    [Motion], [Short transitions on buttons and links; the main button rises slightly with a peach glow and its arrow moves forward; cards lift slightly with a light peach glow on hover; a gentle fade-in of sections while scrolling; the background question marks and bubbles drift slowly, each at its own speed and direction. Buttons press in slightly when clicked, app pages change with a short 180 ms fade, and confirmation messages slide in and pause while the pointer is over them. When the user's system asks for reduced motion, all movement stops and only short fades remain.],
+    [Colour], [Light grey `#F3F5F8` page; white panels with thin cool-grey borders `#D6DCE4`; one institutional blue `#1D4E89` for the header bar, primary buttons, links and selection; dark slate `#1D2733` for text and `#556070` for secondary text. Colour beyond that appears only in status badges and messages, always as a light tint with dark text of the same hue.],
+    [Contrast], [Measured with the WCAG formula: text on the page 13.8:1; secondary text 5.8:1 on the page and 6.4:1 on white; white on the blue 8.4:1; each status text on its own tint 5.5:1 or more; error red `#B42318` on white 6.6:1; form-field borders 3.2:1 on white. All text is above the 4.5:1 minimum, and field borders above the 3:1 minimum for controls.],
+    [Typography], [One system font stack (Segoe UI on Windows, Roboto on Android, Noto Sans or Arial elsewhere), so nothing has to be downloaded on slow connections. Sizes from 13 to 24 px; headings differ by weight, not by a decorative typeface.],
+    [Layout], [A blue header bar with the mark, the portal name, notifications and the account menu, and a white menu bar of module tabs underneath (a phone shows a menu button instead). Each page has a title row with its actions on the right, then titled panels and tables. Panels have 6 px corners and no shadows; buttons are rectangular with 4 px corners.],
+    [Components], [One set of buttons, form fields, status badges, tables, timelines and panels, used on every page. Tables have a grey header row and thin row lines. Keyboard focus is shown by a blue outline on light backgrounds and a white one on the blue bar.],
+    [Motion], [Only short fades (150 ms) when a page, menu or message appears; no movement on scrolling or hovering. With reduced motion switched on, the fades are cut to almost nothing.],
   ),
   caption: [Design system],
 ) <tab:design-system>
 
 === Status Indicators
 
-Each of the seven statuses has a text label, a colour and its own mark (@tab:status-colours). The marks are an empty circle for Submitted, a half-filled circle for Under Review, a mostly filled circle for In Progress, a solid circle for Escalated, a tick for Resolved, a crossed circle for Rejected and a dashed circle for Withdrawn. The meaning therefore never depends on colour alone, which helps colour-blind users and printed copies. A four-step progress tracker (Submitted, Under Review, In Progress, Resolved) appears on the dashboard, the complaint page and the confirmation screen. Completed stages are navy circles with a tick, the current stage is a tangerine circle with a soft pulsing glow (dark orange when escalated), and later stages are outlined; the connecting lines fill in as the complaint moves on. A rejected or withdrawn complaint shows a crossed circle in the last place. Screen readers hear each stage with "(done)" or "(current)".
+Each of the seven statuses has a text label, a colour and its own mark (@tab:status-colours). The marks are an empty circle for Submitted, a half-filled circle for Under Review, a mostly filled circle for In Progress, a solid circle for Escalated, a tick for Resolved, a crossed circle for Rejected and a dashed circle for Withdrawn. The meaning therefore never depends on colour alone, which helps colour-blind users and printed copies. A four-step progress tracker (Submitted, Under Review, In Progress, Resolved) appears on the dashboard, the complaint page and the confirmation screen. Completed stages are blue circles with a tick, the current stage is a blue ring with a dot (orange when escalated), and later stages are outlined. A rejected or withdrawn complaint shows a crossed circle in the last place. Screen readers hear each stage with "(done)" or "(current)".
 
 #figure(
   table(
-    columns: (auto, auto, 1fr),
-    table.header([*Status*], [*Colour*], [*Group*]),
-    [Submitted], [Tangerine `#FFB17A`], [Pending],
-    [Under Review], [Light tangerine `#FBD2B3`], [Pending],
-    [In Progress], [Muted blue `#8AB9C9`], [In progress],
-    [Escalated], [Soft apricot `#FBE8D8` with a dark orange outline], [Warning],
-    [Resolved], [Sage `#DCEFE4`], [Resolved],
-    [Rejected], [Blush `#F2C5C5`], [Rejected],
-    [Withdrawn], [Light grey `#E5E7EB`], [Closed],
+    columns: (auto, auto, auto),
+    table.header([*Status*], [*Badge background*], [*Text and mark*]),
+    [Submitted], [Light grey `#ECEFF3`], [Slate `#4A5565`],
+    [Under Review], [Light blue `#E8F0F9`], [Blue `#1D4E89`],
+    [In Progress], [Light amber `#FDF3D8`], [Dark amber `#6F5000`],
+    [Escalated], [Light orange `#FDE9DC`], [Dark orange `#8F3A0B`],
+    [Resolved], [Light green `#E4F2E8`], [Dark green `#1D6332`],
+    [Rejected], [Light red `#FBE8E8`], [Red `#B42318`],
+    [Withdrawn], [Light grey `#ECEFF3`], [Slate `#4A5565`, dashed mark],
   ),
-  caption: [Status colours; the label is always navy text],
+  caption: [Status colours],
 ) <tab:status-colours>
 
-The decorations are drawn with plain HTML and CSS keyframe animations (no animation library), in one component (`components/Decor.jsx`). They are hidden from screen readers, never receive clicks, sit behind the content, and are placed only in the empty margins of each section; the ones in the side margins appear only on wide screens, and phones show three small ones. An automated check measured every decoration against the text, buttons and cards at five screen widths (1440, 1280, 1024, 768 and 390 pixels) and found no overlap.
-
-Since the design critique of 2026-12-19, the progress track marks a step as done only when the complaint's history shows it was reached. An escalated complaint is shown on the last step it reached, with the line "Now with the grievance cell" and a short explanation of what happens next, rather than as a separate step.
+The progress track marks a step as done only when the complaint's history shows it was reached. An escalated complaint is shown on the last step it reached, with the line "Escalated to the grievance cell" and a short explanation of what happens next, rather than as a separate step.
 
 === Pages
 
-The application has a public part and a signed-in part. The signed-in part has a navigation bar that changes with the role, a notification panel and an account menu; on phones, the navigation folds into a menu button.
+The application has a public part and a signed-in part. The signed-in part has a blue header bar with notifications and an account menu, and a menu bar of module tabs that changes with the role; on phones, the menu folds into a menu button.
 
-- *Landing page* (@fig:screen-landing, @fig:screen-landing-mobile): a navy navigation bar with three links, Log in and Get started; a split hero with the headline "Every voice on campus deserves an answer", a short explanation, one main tangerine button (Raise a complaint) and a preview of the student dashboard; two cards, *Student Login* and *Admin Login*, shown to visitors who are not logged in; three cards for confidentiality, accountability and transparency; how the process works; the meaning of each status on a navy band; and the privacy commitment for sensitive complaints on a tangerine panel.
-- *Login pages* (@fig:screen-login, @fig:screen-portal-student, @fig:screen-portal-admin; FR-3): the login page (`/login`) offers two equal buttons, *Student Login* (tangerine) and *Admin Login* (navy), each with a line icon, a one-line description and an arrow that moves on hover; There is no staff login (the staff role was removed on 2026-12-21). Each button opens a login page of its own (`/student`, `/admin`) that explains what that role can do. Each login page accepts only its own role: another account is not signed in, and the page names the right login instead (for example, a student on *Admin Login* is pointed to *Student Login*). This is a front-door check only; the server still checks the role on every page and request. A visitor sent to log in from a protected page returns to that page after logging in. The home page also shows both logins to visitors who are not logged in.
+- *Home page* (@fig:screen-landing, @fig:screen-landing-mobile): a short portal page rather than a marketing landing page: a panel saying what CampusVoice is, with *Raise a complaint* and *Track an existing complaint*; a numbered "How it works" list; a table of what each status means; a *Log in* panel with *Student Login*, *Admin Login* and a link to create a student account; and a panel of important information (the ragging route, anonymity, deadlines, who can register).
+- *Login pages* (@fig:screen-login, @fig:screen-portal-student, @fig:screen-portal-admin; FR-3): the login page (`/login`) offers two equal bordered tiles, *Student Login* and *Admin Login*, each with a line icon and a one-line description. There is no staff login (the staff role was removed on 2026-12-21). Each button opens a login page of its own (`/student`, `/admin`) that explains what that role can do. Each login page accepts only its own role: another account is not signed in, and the page names the right login instead (for example, a student on *Admin Login* is pointed to *Student Login*). This is a front-door check only; the server still checks the role on every page and request. A visitor sent to log in from a protected page returns to that page after logging in. The home page also shows both logins to visitors who are not logged in.
 - *Login and registration*: students register with their college email and roll number and confirm the address through an emailed link; grievance cell accounts are created by an admin. Pages for a forgotten password, a new password and email confirmation complete this part.
-- *Student overview* (@fig:screen-student): a greeting, the number of open complaints, the latest complaint with its progress and last remark, recent notifications and the full list.
-- *New complaint* (@fig:screen-new): category, title, description, location and up to three attachments, checked in the browser for type and size before upload; options to raise it anonymously or mark it urgent with a reason. A sensitive category shows a note that it goes straight to the grievance cell. After submission, the tracking ID is shown in large type, with a button to copy it.
-- *Complaint page* (@fig:screen-detail-student, @fig:screen-detail-admin): progress bar, description, attachments, timeline with remarks, conversation and a side panel. The side panel shows what the current user may do: students can reopen, mark as urgent or withdraw; the grievance cell can change the status (a remark of at least 20 characters is required before Resolved or Rejected can be saved), reply, write internal notes, assign it, change its priority or move it to the ragging category.
-- *Grievance cell overview* (@fig:screen-admin): a navy card with the number of open complaints and those past their deadline, a card for each status, and cards listing the member's own queue of open complaints sorted by deadline, with overdue ones in red (FR-17), complaints waiting to be assigned and escalated complaints.
+- *Student dashboard* (@fig:screen-student): counts of the student's complaints (total, open, resolved), a table of their complaints, the latest complaint with its progress and last remark, and recent notifications.
+- *New complaint* (@fig:screen-new): category, title, description, location and up to three attachments, checked in the browser for type and size before upload; options to raise it anonymously or mark it urgent with a reason. A sensitive category shows a note that it goes straight to the grievance cell. After submission, a confirmation panel shows the tracking ID, with a button to copy it.
+- *Complaint page* (@fig:screen-detail-student, @fig:screen-detail-admin): titled panels for progress, description and attachments, timeline with remarks and conversation, and a side column with the complaint details and the actions. The side panel shows what the current user may do: students can reopen, mark as urgent or withdraw; the grievance cell can change the status (a remark of at least 20 characters is required before Resolved or Rejected can be saved), reply, write internal notes, assign it, change its priority or move it to the ragging category.
+- *Grievance cell overview* (@fig:screen-admin): one strip of counts (open, past the deadline, and each status), and tables listing the member's own queue of open complaints sorted by deadline, with overdue ones in red (FR-17), complaints waiting to be assigned and escalated complaints.
 - *Complaint list*: one page for all roles, with search, filters for status, priority, category, assignment and overdue complaints, and pagination. Filters are kept in the address, so a filtered view can be bookmarked.
 - *People and categories* (@fig:screen-categories): the grievance cell creates accounts for its members, changes roles, deactivates accounts, sets each category's default priority, responsible person and visibility, and sets the deadline for each priority (@fig:screen-deadlines).
 - *Reports* (@fig:screen-reports): the grievance cell's charts and downloads, described in §5.5.
 - *Profile*: name, department, phone and password.
 
-The screenshots in this section were taken during development with demonstration data (marked "[DEMO]"), which has since been removed from the system; they are not real complaints. The login pages (2026-12-21) contain no complaint data. The grievance cell overview and its complaint page were retaken on 2026-12-21, after the staff role was removed, with the automated tests' test fixtures, whose complaints are marked "[TEST]"; they are not real complaints either.
+All screenshots were retaken on 2026-12-22 after the redesign, with the automated tests' fixtures, whose complaints are marked "[TEST]"; they are not real complaints. Only the status-change email (@fig:screen-email) is older: it was taken with demonstration data and shows the earlier look of the emails.
 
 #figure(image("../figures/screens/landing.png", width: 100%), caption: [Landing page (desktop)]) <fig:screen-landing>
 
@@ -285,7 +281,7 @@ When the grievance cell moves an escalated complaint back to In Progress, the co
 
 == Feedback, Dashboard and Reports
 
-The screenshots in this section were taken during development, with 45 demonstration complaints spread over five months so that the charts had something to show. Every demonstration complaint and remark was marked "[DEMO]", and this data has since been removed from the system. *The figures in these screenshots are not results of the system's use.*
+The screenshots in this section were retaken on 2026-12-22 with the automated tests' fixtures (five complaints marked "[TEST]"; for @fig:screen-feedback one of them was moved to Resolved through the API first). *The figures in these screenshots are not results of the system's use.*
 
 === Feedback
 
@@ -293,7 +289,7 @@ When a complaint is resolved, the student's complaint page asks "How did we do?"
 
 The student can change the rating until the complaint is closed, 7 days after resolution (BR-7). This is a change from the design, where a rating could be given only once: a student who reopens a complaint and then gets a better answer can now say so.
 
-#figure(image("../figures/screens/complaint-feedback.png", width: 100%), caption: [Rating a resolved complaint (demonstration data)]) <fig:screen-feedback>
+#figure(image("../figures/screens/complaint-feedback.png", width: 100%), caption: [Rating a resolved complaint (test fixtures)]) <fig:screen-feedback>
 
 === Reports Page
 
@@ -306,9 +302,9 @@ The grievance cell's Reports page (@fig:screen-reports) shows the figures of FR-
 
 The charts are built from plain HTML and CSS in the application's own style, not with a chart library, so they use the same fonts and colours as the rest of the system and add nothing to the page size. Bars are thin with a hairline grid. Pointing at a bar, or reaching it with the Tab key, shows its exact figures, and screen readers read the same figures. Every chart has a "Show as a table" option with the same numbers, so nothing depends on colour or on seeing the chart.
 
-The two colours for submitted and resolved complaints (blue `#1F74A0` and dark orange `#C4682B`, deeper shades of the muted blue and tangerine) were checked with a palette checker for contrast against both background colours and for the difference between them under the common forms of colour blindness. The palette's own tangerine and muted blue are too light to show data on the light backgrounds.
+The two colours for submitted and resolved complaints are the institutional blue `#1D4E89` and a dark orange `#B9561A`. Checked on 2026-12-22 with a small script: against the white panels the charts sit on, their contrast is 8.4:1 and 4.8:1, and under simulated protanopia, deuteranopia and tritanopia they stay clearly different (colour distance ΔE 82 to 95).
 
-#figure(image("../figures/screens/admin-reports.png", width: 88%), caption: [Reports page (demonstration data)]) <fig:screen-reports>
+#figure(image("../figures/screens/admin-reports.png", width: 88%), caption: [Reports page (test fixtures)]) <fig:screen-reports>
 
 === Exports
 
