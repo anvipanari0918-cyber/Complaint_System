@@ -26,3 +26,14 @@ tmp-mail/
 
 # Load test output (keep chosen runs in docs/test-results/)
 src/backend/scripts/load-test-result-*.json
+
+# Python (ml/): caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Logs and local downloads
+*.log
+/CampusVoice.zip
